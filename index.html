@@ -9,6 +9,7 @@
 <title>Garde-robe</title>
 <link rel="manifest" href="manifest.json">
 <style>
+
 :root {
   --bg:#f6f5f2; --surface:#e3ebe6; --border:#3f4a45; --text:#1c1f1d;
   --muted:#3f4a45; --accent:#5f7f6b; --tag-bg:#e3ebe6;
@@ -16,6 +17,161 @@
   --r:12px; --rs:8px;
   --mono:'Courier New',Courier,monospace;
 }
+
+/* THEMES */
+
+:root[data-theme="sauge"]{
+  --bg:#f6f5f2;
+  --surface:#e3ebe6;
+  --text:#1c1f1d;
+  --muted:#3f4a45;
+  --border:#3f4a45;
+  --accent:#5f7f6b;
+  --tag-bg:#e3ebe6;
+  --neg:#1c1f1d;
+  --neg-bg:#e3ebe6;
+
+  --bg-dark:#121613;
+  --surface-dark:#1c221f;
+  --text-dark:#e6ece8;
+  --muted-dark:#a7b3ab;
+  --accent-dark:#7fa88f;
+  --border-dark:#2a332d;
+}
+
+:root[data-theme="terracotta"]{
+  --bg:#fbf4ef;
+  --surface:#f0ded6;
+  --text:#1f1a18;
+  --muted:#4b332c;
+  --border:#4b332c;
+  --accent:#c06a4a;
+  --tag-bg:#f0ded6;
+  --neg:#1f1a18;
+  --neg-bg:#f0ded6;
+
+  --bg-dark:#171210;
+  --surface-dark:#241a16;
+  --text-dark:#f1e7e2;
+  --muted-dark:#c7a79a;
+  --accent-dark:#d07a5b;
+  --border-dark:#3a2c27;
+}
+
+:root[data-theme="rose"]{
+  --bg:#faf5f6;
+  --surface:#f0e1e5;
+  --text:#1e1a1b;
+  --muted:#4b3a3d;
+  --border:#4b3a3d;
+  --accent:#c07a8a;
+  --tag-bg:#f0e1e5;
+  --neg:#1e1a1b;
+  --neg-bg:#f0e1e5;
+
+  --bg-dark:#151113;
+  --surface-dark:#24181c;
+  --text-dark:#f2e6ea;
+  --muted-dark:#c9a3ad;
+  --accent-dark:#d18a9b;
+  --border-dark:#3a2c33;
+}
+
+:root[data-theme="rouge"]{
+  --bg:#faf4f6;
+  --surface:#f0dfe3;
+  --text:#1a1416;
+  --muted:#4a2b33;
+  --border:#4a2b33;
+  --accent:#c23f57;
+  --tag-bg:#f0dfe3;
+  --neg:#1a1416;
+  --neg-bg:#f0dfe3;
+
+  --bg-dark:#141013;
+  --surface-dark:#24151a;
+  --text-dark:#f3e6ea;
+  --muted-dark:#c47a8a;
+  --accent-dark:#d14a63;
+  --border-dark:#3c2c32;
+}
+
+:root[data-theme="bleu"]{
+  --bg:#f6f7f5;
+  --surface:#e6edf3;
+  --text:#15181d;
+  --muted:#2f3e50;
+  --border:#2f3e50;
+  --accent:#4b6f8a;
+  --tag-bg:#e6edf3;
+  --neg:#15181d;
+  --neg-bg:#e6edf3;
+
+  --bg-dark:#0f1216;
+  --surface-dark:#18202a;
+  --text-dark:#e6edf4;
+  --muted-dark:#9fb3c7;
+  --accent-dark:#5f87a3;
+  --border-dark:#1b2630;
+}
+
+:root[data-theme="neutre"]{
+  --bg:#f4f3f0;
+  --surface:#e6e3dd;
+  --text:#141313;
+  --muted:#3a3733;
+  --border:#3a3733;
+  --accent:#7a6f63;
+  --tag-bg:#e6e3dd;
+  --neg:#141313;
+  --neg-bg:#e6e3dd;
+
+  --bg-dark:#11100f;
+  --surface-dark:#1b1a18;
+  --text-dark:#e7e5e2;
+  --muted-dark:#a39b92;
+  --accent-dark:#8a7c70;
+  --border-dark:#2b2925;
+}
+
+:root[data-theme="violet"]{
+  --bg:#f6f3fb;
+  --surface:#e7def3;
+  --text:#17131c;
+  --muted:#3f3550;
+  --border:#3f3550;
+  --accent:#6b4fa3;
+  --tag-bg:#e7def3;
+  --neg:#17131c;
+  --neg-bg:#e7def3;
+
+  --bg-dark:#120f17;
+  --surface-dark:#1d1626;
+  --text-dark:#efe9f7;
+  --muted-dark:#b8a9d6;
+  --accent-dark:#8b6ccf;
+  --border-dark:#2f2438;
+}
+
+:root[data-theme="ivoire"]{
+  --bg:#fffaf0;
+  --surface:#f2e9dd;
+  --text:#1c1a18;
+  --muted:#5a5247;
+  --border:#5a5247;
+  --accent:#b8895c;
+  --tag-bg:#f2e9dd;
+  --neg:#1c1a18;
+  --neg-bg:#f2e9dd;
+
+  --bg-dark:#151311;
+  --surface-dark:#221e1a;
+  --text-dark:#f4efe6;
+  --muted-dark:#c7b9a6;
+  --accent-dark:#c29a73;
+  --border-dark:#3b372f;
+}
+  
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;overflow:hidden;background:var(--bg);}
 body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;font-size:16px;line-height:1.4;}
@@ -188,6 +344,17 @@ label,
 .btn,
 .stat-lbl {font-size: 12px;}
 .sheet h2 {font-size: 20px;}
+
+/*MODE NUIT*/
+:root[data-mode="dark"]{
+  --bg: var(--bg-dark);
+  --surface: var(--surface-dark);
+  --text: var(--text-dark);
+  --muted: var(--muted-dark);
+  --accent: var(--accent-dark);
+  --border: var(--border-dark);
+}
+  
 </style>
 </head>
 <body>
@@ -343,6 +510,33 @@ label,
   <h2>statistiques</h2>
   <div id="stats-content"></div>
   <div class="sep"></div>
+  <p class="section-lbl">apparence</p>
+  <!-- Sélecteur de thème -->
+  <div class="row-between">
+    <div>
+      <div class="row-between-label">Couleur du thème</div>
+      <div class="row-between-sub">Personnaliser l'accentuation</div>
+    </div>
+    <select id="theme-select" class="input" style="width: auto; margin-bottom: 0; padding: 5px 10px;" onchange="changeTheme(this.value)">
+      <option value="sauge">Sauge</option>
+      <option value="terracotta">Terracotta</option>
+      <option value="rose">Rose</option>
+      <option value="rouge">Rouge</option>
+      <option value="bleu">Bleu</option>
+      <option value="neutre">Neutre</option>
+      <option value="violet">Violet</option>
+      <option value="ivoire">Ivoire</option>
+    </select>
+  </div>
+  <!-- Interrupteur Mode Nuit -->
+  <div class="row-between">
+    <div>
+      <div class="row-between-label">Mode Nuit</div>
+      <div class="row-between-sub">Superposer le thème sombre</div>
+    </div>
+    <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode(this.checked)" style="width: 18px; height: 18px; accent-color: var(--accent);">
+  </div>
+  <div class="sep"></div>
   <p class="section-lbl">données</p>
   <div class="row-between">
     <div><div class="row-between-label">exporter</div><div class="row-between-sub">sauvegarde JSON complète</div></div>
@@ -378,6 +572,48 @@ label,
 </div>
 
 <script>
+
+// ════════════════════════════════════════════════
+// GESTION DES THÈMES ET DU MODE NUIT
+// ════════════════════════════════════════════════
+
+// Changer le thème de couleur
+function changeTheme(themeName) {
+  document.documentElement.setAttribute('data-theme', themeName);
+  localStorage.setItem('wardrobe_theme', themeName);
+}
+
+// Activer / Désactiver le mode nuit
+function toggleDarkMode(isDark) {
+  if (isDark) {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    localStorage.setItem('wardrobe_dark_mode', 'true');
+  } else {
+    document.documentElement.removeAttribute('data-mode');
+    localStorage.setItem('wardrobe_dark_mode', 'false');
+  }
+}
+
+// Charger les préférences au démarrage de l'application
+function loadThemePreferences() {
+  const savedTheme = localStorage.getItem('wardrobe_theme') || 'sauge';
+  const isDark = localStorage.getItem('wardrobe_dark_mode') === 'true';
+
+  // Mettre à jour les variables système
+  changeTheme(savedTheme);
+  toggleDarkMode(isDark);
+
+  // Mettre à jour l'état visuel des boutons/sélecteurs dans les paramètres
+  const themeSelect = document.getElementById('theme-select');
+  const darkModeToggle = document.getElementById('dark-mode-toggle');
+  
+  if (themeSelect) themeSelect.value = savedTheme;
+  if (darkModeToggle) darkModeToggle.checked = isDark;
+}
+
+// Exécuter le chargement des préférences dès que la page est prête
+document.addEventListener('DOMContentLoaded', loadThemePreferences);
+  
 // ════════════════════════════════════════════════
 // TAXONOMY
 // ════════════════════════════════════════════════
@@ -488,7 +724,8 @@ let items=[],outfits={},weather={city:'',data:null,fetched:0},locationHistory=[]
 let activeInclTags=[],activeExclTags=[],currentId=null,outfitDay=null;
 let calView='today',calYear,calMonth,diceResult=[];
 let multiSelectMode=false,multiSelected=new Set();
-let todayOffset=0; // FIX 8 — navigation jour
+let todayOffset=0;
+let currentTheme = 'theme-sauge-light';
 
 const today=new Date();
 calYear=today.getFullYear(); calMonth=today.getMonth();

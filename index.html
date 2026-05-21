@@ -1317,7 +1317,6 @@ function renderStats(){
   html+=barSection('type',['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']);
   html+=barSection('saison',['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver']);
   const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
-  if(negItems.length)html+=section('à traiter',[`<p style="font-family:var(--mono);font-size:12px;color:var(--neg)">${negItems.length} pièce${negItems.length>1?'s':''} nécessite${negItems.length>1?'nt':''} attention</p>`].join(''));
   el.innerHTML=html;
 }
 

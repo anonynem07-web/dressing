@@ -319,7 +319,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .bar-val{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:28px;text-align:right;}
 
 /* ── Dice ── */
-/* FIX 10 — générateur style Whering : colonnes de photos */
+/*  — générateur style Whering : colonnes de photos */
 #dice-cols{display:flex;gap:8px;margin-bottom:1rem;min-height:200px;justify-content:center;align-items:flex-start;}
 .dice-col{display:flex;flex-direction:column;gap:6px;flex:1;max-width:80px;}
 .dice-col-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px;}
@@ -951,7 +951,7 @@ function openDetail(id){
     <div class="stat-cell"><div class="stat-num">${item.wears}</div><div class="stat-lbl">ports</div></div>
     <div class="stat-cell"><div class="stat-num">${freq?freq+'j':'—'}</div><div class="stat-lbl">fréquence</div></div>
     <div class="stat-cell"><div class="stat-num">${item.wearDates.length?new Date(Math.max(...item.wearDates)).toLocaleDateString('fr',{day:'numeric',month:'short'}):'—'}</div><div class="stat-lbl">dernier port</div></div>`;
-  // FIX 3 — afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres)
+  //  — afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres)
   const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));
   document.getElementById('detail-tags-display').innerHTML=leafTags.map(t=>`<span class="d-tag${isNegTag(t)?' neg':''}">${t}</span>`).join('');
   const coItems={};
@@ -1081,7 +1081,7 @@ function openOutfitDay(dateStr){
   canvas=document.getElementById('montage-canvas');
   const wrap=document.getElementById('canvas-wrap');
   
-  // FIX RETINA / HIGH DPI : Optimisation de la résolution
+  // RETINA / HIGH DPI : Optimisation de la résolution
   const dpr = window.devicePixelRatio || 1;
   const cssWidth = wrap.offsetWidth || 320;
   const cssHeight = cssWidth / 0.75;
@@ -1210,7 +1210,7 @@ async function deleteOutfit(){
 }
 
 // ════════════════════════════════════════════════
-// DICE — FIX 10 : colonnes par catégorie style Whering
+// DICE —  : colonnes par catégorie style Whering
 // ════════════════════════════════════════════════
 const DICE_COLS=[
   {id:'haut-bas',labels:['haut','une-pièce'],label:'haut / robe',types:['haut','une-piece']},

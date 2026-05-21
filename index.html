@@ -207,7 +207,7 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 #wardrobe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
 .g-item{aspect-ratio:1;border-radius:var(--rs);overflow:hidden;cursor:pointer;background:var(--surface);position:relative;}
 .g-item.selected-multi::after{content:'✓';position:absolute;inset:0;background:rgba(196,124,90,.55);color:#fffaf0;display:flex;align-items:center;justify-content:center;font-size:22px;font-family:var(--mono);}
-.g-item img{width:100%;height:100%;object-fit:contain;display:block;}
+.g-item img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;}
 .g-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));}
 .g-item-tag{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.9);}
 
@@ -251,7 +251,12 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:1.25rem 1rem 2rem;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .sheet.tall{max-height:96vh;}
 .sheet-handle{width:36px;height:3px;background:var(--border);border-radius:2px;margin:0 auto 1rem;}
-.sheet h2{font-size:17px;font-weight:bold;font-style:italic;margin-bottom:.875rem;color:var(--text);}
+.sheet h2{font-size:20px;font-weight:bold;font-style:normal;margin-bottom:.875rem;color:var(--text);}
+
+/* Correctifs de fond pour les tenues, c'est un peu forcer la main */
+.outfit-entry { background: var(--surface); padding: 10px; border-radius: var(--rs); margin-bottom: 6px; border: none; }
+.cal-grid { background: var(--surface); padding: 6px; border-radius: var(--r); }
+.today-outfit-area { background: var(--bg); border: 1px solid var(--border); }
 
 /* ── Buttons ── */
 .btn{width:100%;padding:11px;border-radius:var(--rs);font-family:var(--mono);font-size:11px;letter-spacing:.05em;cursor:pointer;margin-bottom:6px;text-transform:uppercase;}
@@ -300,7 +305,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
 .canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--tag-bg);color:var(--muted);cursor:pointer;}
 .piece-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:.875rem;max-height:160px;overflow-y:auto;}
-.piece-opt{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--border);}
+.piece-opt{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--bg);}
 .piece-opt img{width:100%;height:100%;object-fit:contain;display:block;}
 .piece-opt.on-canvas{border-color:var(--accent);}
 
@@ -382,6 +387,7 @@ label,
     <div class="screen-header">
       <button class="screen-header-btn" onclick="openStatsInv()">◎ stats</button>
       <div style="flex:1"></div>
+      <button class="screen-header-btn" onclick="toggleGridColumns()" id="grid-view-btn" style="margin-right: 12px;">⊞ vue</button>
       <button class="screen-header-btn" onclick="openFilterSheet()">⊟ filtrer</button>
     </div>
     <div id="filter-bar"><div class="filter-scroll" id="active-filters-row"></div></div>
@@ -470,33 +476,58 @@ label,
 
 <!-- Outfit day -->
 <div class="overlay" id="ov-outfit">
-<div class="sheet tall">
-  <div class="sheet-handle"></div>
-  <h2 id="outfit-day-title">tenue</h2>
-  <p class="section-lbl">pièces</p>
-  <div class="piece-selector" id="outfit-piece-selector"></div>
-  <p class="section-lbl">montage</p>
-  <div id="canvas-wrap"><canvas id="montage-canvas"></canvas></div>
-  <div class="canvas-toolbar">
+<div class="sheet tall" style="max-height:98vh; display:flex; flex-direction:column; padding-bottom:1rem;">
+  <div class="sheet-handle" style="flex-shrink:0;"></div>
+  <h2 id="outfit-day-title" style="flex-shrink:0; margin-bottom:4px;">tenue</h2>
+  
+  <!-- Moteur de recherche / Filtre rapide par tag -->
+  <div style="display:flex; gap:6px; margin-bottom:6px; flex-shrink:0;">
+    <input type="text" id="outfit-tag-filter" class="input" placeholder="Filtrer les pièces par tag (ex: noir, haut)..." style="margin-bottom:0; font-size:11px; padding:6px;" oninput="filterOutfitPieces(this.value)">
+  </div>
+
+  <div class="piece-selector" id="outfit-piece-selector" style="max-height:110px; background:var(--bg); border-radius:var(--rs); padding:4px; margin-bottom:6px;"></div>
+  
+  <div id="canvas-wrap" style="aspect-ratio:1.1; margin-bottom:6px;"><canvas id="montage-canvas"></canvas></div>
+  
+  <div class="canvas-toolbar" style="margin-bottom:8px; justify-content:center; gap:4px;">
     <button onclick="canvasClear()">effacer</button>
     <button onclick="canvasRemoveSelected()">retirer</button>
     <button onclick="canvasRotate(-15)">↺ 15°</button>
     <button onclick="canvasRotate(15)">↻ 15°</button>
     <button onclick="canvasScale(.9)">−</button>
     <button onclick="canvasScale(1.1)">+</button>
-    <button onclick="saveOutfitCanvas()">💾 enregistrer</button>
   </div>
-  <button class="btn btn-d btn-sm" id="btn-del-outfit" onclick="deleteOutfit()" style="display:none;margin-bottom:6px;">effacer cette tenue</button>
-  <button class="btn btn-s" onclick="closeAll()">fermer</button>
+  
+  <div style="margin-top:auto; display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+    <button class="btn btn-p" id="btn-save-outfit-canvas" onclick="saveOutfitCanvas()">Enregistrer la tenue</button>
+    <button class="btn btn-d btn-sm" id="btn-del-outfit" onclick="deleteOutfit()" style="display:none; width:100%; padding:11px; margin-bottom:0;">effacer cette tenue</button>
+    <button class="btn btn-s" onclick="closeAll()" style="margin-bottom:0;">fermer</button>
+  </div>
 </div>
 </div>
 
 <!-- Dice -->
 <div class="overlay" id="ov-dice">
-<div class="sheet">
+<div class="sheet tall" style="max-height:95vh; display:flex; flex-direction:column;">
   <div class="sheet-handle"></div>
   <h2>suggestion de tenue</h2>
-  <div id="dice-cols"></div>
+  
+  <!-- Options de filtrage avancées du générateur -->
+  <div style="background:var(--bg); padding:10px; border-radius:var(--rs); margin-bottom:12px; font-size:11px;">
+    <p class="section-lbl" style="margin-bottom:4px;">Inclure les catégories :</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-haut" checked style="accent-color:var(--accent)"> Hauts</label>
+      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-bas" checked style="accent-color:var(--accent)"> Bas</label>
+      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-chaussures" checked style="accent-color:var(--accent)"> Chaussures</label>
+      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-acc" style="accent-color:var(--accent)"> Accessoires</label>
+    </div>
+    
+    <label class="section-lbl" style="margin-bottom:2px;">Filtrer par tag additionnel :</label>
+    <input type="text" id="dice-tag-filter" class="input" placeholder="Ex: hiver, rouge, soiree..." style="padding:5px; font-size:11px; margin-bottom:0;">
+  </div>
+
+  <div id="dice-cols" style="flex:1; overflow-y:auto;"></div>
+  
   <button class="btn btn-p" onclick="rollDice()">⚄ nouvelle suggestion</button>
   <button class="btn btn-s" onclick="useDiceOutfit()">porter aujourd'hui</button>
   <button class="btn btn-s" onclick="closeAll()">fermer</button>
@@ -748,7 +779,7 @@ async function loadData(){items=(await idbGet('items'))||[];outfits=(await idbGe
 async function saveData(){await idbSet('items',items);await idbSet('outfits',outfits);await idbSet('weather',weather);await idbSet('locHistory',locationHistory);await idbSet('activeInclTags',activeInclTags);await idbSet('activeExclTags',activeExclTags);}
 
 // ════════════════════════════════════════════════
-// TAXONOMY UI — FIX 3 : catégories-mères cochables
+// TAXONOMY : catégories-mères cochables
 // ════════════════════════════════════════════════
 function buildTaxUI(container, checkedIds, mode='check'){
   container.innerHTML='';
@@ -839,7 +870,7 @@ async function saveNewItems(){
 }
 
 // ════════════════════════════════════════════════
-// MULTI-SELECT — FIX 4&5
+// MULTI-SELECT
 // ════════════════════════════════════════════════
 function enterMultiSelect(id){
   multiSelectMode=true;multiSelected=new Set([id]);
@@ -969,12 +1000,12 @@ function renderCalendar(){
   document.getElementById('cal-view-btn').textContent=labels[calView];
   const el=document.getElementById('cal-content');
 
-  // FIX 8 — vue tenue du jour avec navigation ←→
+  // vue tenue du jour avec navigation ←→
   if(calView==='today'){
     const d=dateFromOffset(todayOffset);
     const ds=fmtDate(d);
     const o=outfits[ds];
-    // FIX 9 — afficher snapshot canvas si disponible, sinon thumbs
+    // afficher snapshot canvas si disponible, sinon thumbs
     let outfitHtml='';
     if(o&&o.snapshot){
       outfitHtml=`<img class="today-snapshot" src="${o.snapshot}" alt="tenue">`;
@@ -1014,7 +1045,7 @@ function renderCalendar(){
     html+='<p class="section-lbl" style="margin-top:.75rem">historique</p>';
     html+=entries.length?entries.map(([ds,o])=>{
       const[,m,day]=ds.split('-');
-      // FIX 9 — afficher snapshot dans liste si dispo
+      // afficher snapshot dans liste si dispo
       const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
       return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
     }).join(''):'<p class="empty" style="padding:1rem 0">aucune tenue ce mois</p>';
@@ -1038,6 +1069,87 @@ function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if
 // ════════════════════════════════════════════════
 let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
 
+function openOutfitDay(dateStr){
+  outfitDay=dateStr;
+  const[,m,d]=dateStr.split('-');
+  document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
+  const o=outfits[dateStr],selIds=(o&&o.pieces)?o.pieces:[];
+  document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
+  document.getElementById('outfit-piece-selector').innerHTML=items.map(item=>
+    `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
+  
+  canvas=document.getElementById('montage-canvas');
+  const wrap=document.getElementById('canvas-wrap');
+  
+  // FIX RETINA / HIGH DPI : Optimisation de la résolution
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = wrap.offsetWidth || 320;
+  const cssHeight = cssWidth / 0.75;
+  
+  canvas.width = cssWidth * dpr;
+  canvas.height = cssHeight * dpr;
+  canvas.style.width = cssWidth + 'px';
+  canvas.style.height = cssHeight + 'px';
+  
+  ctx=canvas.getContext('2d');
+  ctx.scale(dpr, dpr); // Met à l'échelle le contexte pour le dessin haute résolution
+  
+  canvasPieces=[];
+  const loadPieces=selIds.map((id,idx)=>new Promise(res=>{
+    const item=items.find(i=>i.id===id);if(!item)return res();
+    const img=new Image();
+    img.onload=()=>{
+      const size=cssWidth*0.28;
+      canvasPieces.push({id,img,x:40+(idx%3)*((cssWidth-80)/3),y:40+Math.floor(idx/3)*((cssHeight-80)/3),w:size,h:size,rot:0,selected:false});
+      res();
+    };
+    img.src=item.photo;
+  }));
+  Promise.all(loadPieces).then(drawCanvas);
+  setupCanvasEvents();open('ov-outfit');
+}
+
+function drawCanvas(){
+  if(!ctx)return;
+  // Nettoie la zone en se basant sur les dimensions CSS réelles transmises à ctx.scale
+  const dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+  
+  canvasPieces.forEach(p=>{
+    ctx.save();
+    ctx.translate(p.x+p.w/2,p.y+p.h/2);
+    ctx.rotate(p.rot*Math.PI/180);
+    ctx.drawImage(p.img,-p.w/2,-p.h/2,p.w,p.h);
+    if(p.selected){
+      ctx.strokeStyle='#c47c5a';
+      ctx.lineWidth=2;
+      ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h);
+    }
+    ctx.restore();
+  });
+}
+  
+function filterOutfitPieces(query) {
+  const cleanQuery = query.toLowerCase().trim();
+  const options = document.querySelectorAll('#outfit-piece-selector .piece-opt');
+  
+  options.forEach(opt => {
+    const itemId = opt.getAttribute('data-id');
+    // Si votre logique stocke les objets vêtements globaux dans un tableau (ex: `wardrobeItems`) :
+    const item = typeof wardrobeItems !== 'undefined' ? wardrobeItems.find(i => i.id == itemId) : null;
+    
+    if (!cleanQuery) {
+      opt.style.display = 'block';
+    } else if (item && item.tags) {
+      const match = item.tags.some(t => t.toLowerCase().includes(cleanQuery));
+      opt.style.display = match ? 'block' : 'none';
+    } else {
+      // Sécurité par défaut si les objets ne sont pas encore chargés globalement
+      opt.style.display = 'block';
+    }
+  });
+}
+  
 function openOutfitDay(dateStr){
   outfitDay=dateStr;
   const[,m,d]=dateStr.split('-');
@@ -1110,12 +1222,44 @@ const DICE_COLS=[
 
 function openDice(){diceResult=[];renderDice();open('ov-dice');rollDice();}
 
-function rollDice(){
-  const byTypes=types=>items.filter(i=>types.some(t=>i.tags.includes(t)));
-  const pick=arr=>arr.length?arr[Math.floor(Math.random()*arr.length)]:null;
-  diceResult=DICE_COLS.map(col=>{
-    if(col.id==='bas'&&diceResult[0]&&items.find(i=>i.id===diceResult[0]?.id)?.tags.includes('une-piece'))return null;
-    return pick(byTypes(col.types));
+function rollDice() {
+  // 1. Récupération des filtres de l'interface utilisateur
+  const inclHaut = document.getElementById('dice-cfg-haut').checked;
+  const inclBas = document.getElementById('dice-cfg-bas').checked;
+  const inclChaussures = document.getElementById('dice-cfg-chaussures').checked;
+  const inclAcc = document.getElementById('dice-cfg-acc').checked;
+  const tagFilter = document.getElementById('dice-tag-filter').value.toLowerCase().trim();
+  // Mappage entre l'ID de la colonne et l'état d'activation de la case à cocher
+  const configCategories = {
+    'haut-bas': inclHaut,
+    'bas': inclBas,
+    'chaussures': inclChaussures,
+    'accessoires': inclAcc,
+    'couche': true // Garder la catégorie couche (vestes, etc.) active par défaut ou liée à votre convenance
+  };
+  // Fonction de filtrage avancée incluant le type ET les tags optionnels
+  const byTypesAndTags = (types, colId) => {
+    // Si la catégorie est décochée par l'utilisateur, on renvoie une liste vide (rien ne sera choisi)
+    if (!configCategories[colId]) return [];
+    return items.filter(i => {
+      // Vérifie d'abord si le vêtement correspond au type de la colonne
+      const matchType = types.some(t => i.tags.includes(t));
+      if (!matchType) return false;
+      // S'il y a un tag recherché textuellement, on vérifie s'il est présent dans les tags du vêtement
+      if (tagFilter) {
+        return i.tags.some(t => t.toLowerCase().includes(tagFilter));
+      }
+      return true;
+    });
+  };
+  const pick = arr => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+  // 2. Génération du résultat pièce par pièce en appliquant les restrictions
+  diceResult = DICE_COLS.map(col => {
+    // Règle spéciale si une robe/combinaison (une-piece) est déjà sélectionnée dans la première colonne
+    if (col.id === 'bas' && diceResult[0] && items.find(i => i.id === diceResult[0]?.id)?.tags.includes('une-piece')) {
+      return null;
+    }
+    return pick(byTypesAndTags(col.types, col.id));
   });
   renderDice();
 }

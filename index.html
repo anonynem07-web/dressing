@@ -210,7 +210,6 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .g-item img{width:100%;height:100%;object-fit:contain;display:block;}
 .g-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));}
 .g-item-tag{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.9);}
-.g-item-neg{position:absolute;top:4px;right:4px;background:var(--neg);border-radius:4px;width:8px;height:8px;}
 
 /* ── Multi-select toolbar ── */
 #multi-toolbar{display:none;background:var(--surface);border-bottom:1px solid var(--border);padding:.5rem 1rem;flex-shrink:0;align-items:center;gap:8px;}
@@ -267,15 +266,16 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .input:focus{outline:none;border-color:var(--accent);}
 
 /* ── Taxonomy ── */
-.tax-section{margin-bottom:.5rem;}
-.tax-section-header{display:flex;align-items:center;gap:8px;padding:.35rem 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.tax-section{margin-bottom:2px;}
+.tax-section-header{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.tax-children .tax-section-header{border-bottom:none;} /* Retire la ligne des sous-critères */
 .tax-section-header input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
 .tax-section-toggle{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:1;}
 .tax-section-arrow{font-size:13px;color:var(--muted);transition:transform .2s;flex-shrink:0;background:none;border:none;cursor:pointer;padding:0 4px;}
 .tax-section.open .tax-section-arrow{transform:rotate(90deg);}
 .tax-children{display:none;padding-left:1.25rem;}
 .tax-section.open > .tax-children{display:block;}
-.tax-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:none;}
+.tax-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:none;}
 .tax-row:last-child{border-bottom:none;}
 .tax-row label{margin:0;font-size:12px;color:var(--text);cursor:pointer;flex:1;}
 .tax-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
@@ -537,6 +537,12 @@ label,
     <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode(this.checked)" style="width: 18px; height: 18px; accent-color: var(--accent);">
   </div>
   <div class="sep"></div>
+  <p class="section-lbl">tags personnalisés</p>
+  <div class="row-between">
+    <input class="input" id="new-tag-input" type="text" placeholder="Nouveau tag..." style="margin-bottom:0; flex:1; margin-right:8px;">
+    <button class="btn btn-p btn-sm" onclick="addCustomTag()">Ajouter</button>
+  </div>
+  <div class="sep"></div>
   <p class="section-lbl">données</p>
   <div class="row-between">
     <div><div class="row-between-label">exporter</div><div class="row-between-sub">sauvegarde JSON complète</div></div>
@@ -659,7 +665,8 @@ const TAXONOMY = [
       {id:'acc-costume',label:'Accessoires de costume',children:[{id:'cravate',label:'Cravate'},{id:'noeud-pap',label:'Nœud papillon'},{id:'bretelles',label:'Bretelles'}]},
       {id:'sac',label:'Sac',children:[{id:'tote',label:'Tote bag'},{id:'pochette',label:'Pochette'},{id:'sac-cuir',label:'Sac en cuir'}]},
       {id:'cheveux',label:'Cheveux',children:[{id:'peigne',label:'Peigne'},{id:'pince',label:'Pince'},{id:'serre-tete',label:'Serre-tête',children:[{id:'bandeau',label:'Bandeau'}]},{id:'barrette',label:'Barrette'},{id:'elastique',label:'Élastique',children:[{id:'chouchou',label:'Chouchou'}]}]},
-      {id:'bijou',label:'Bijou',children:[{id:'boutons-manchette',label:'Boutons de manchette'},{id:'broche',label:'Broche / épingle'},{id:'bracelet',label:'Bracelet'},{id:'collier',label:'Collier'},{id:'boucles',label:"Boucles d'oreille"},{id:'montre',label:'Montre'},{id:'bague',label:'Bague'}]}
+      {id:'bijou',label:'Bijou',children:[{id:'boutons-manchette',label:'Boutons de manchette'},{id:'broche',label:'Broche / épingle'},{id:'bracelet',label:'Bracelet'},{id:'collier',label:'Collier'},{id:'boucles',label:"Boucles d'oreille"},{id:'montre',label:'Montre'},{id:'bague',label:'Bague'}]}, 
+      {id:'eventail',label:'Éventail'}
     ]},
     {id:'autres',label:'Autres',children:[
       {id:'maillot',label:'Maillot de bain',children:[{id:'bikini',label:'Bikini'},{id:'pareo',label:'Paréo'}]},
@@ -1194,6 +1201,51 @@ function exportData(){const blob=new Blob([JSON.stringify({items,outfits},null,2
 document.getElementById('file-import').addEventListener('change',function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=async e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d.items))throw 0;if(!confirm(`Importer ${d.items.length} vêtement(s) ? Les données actuelles seront remplacées.`))return;items=d.items;outfits=d.outfits||{};await saveData();closeAll();renderInventory();}catch{alert('Fichier invalide.');}};r.readAsText(f);});
 async function clearAll(){if(!confirm('Tout effacer ?'))return;items=[];outfits={};await saveData();closeAll();renderInventory();}
 
+// ════════════════════════════════════════════════
+// TAGS PERSONNALISÉS MANUELS
+// ════════════════════════════════════════════════
+
+// Ajouter un tag depuis les paramètres
+function addCustomTag() {
+  const input = document.getElementById('new-tag-input');
+  const val = input.value.trim();
+  if (!val) return;
+  
+  let customTags = JSON.parse(localStorage.getItem('wardrobe_custom_tags') || '[]');
+  
+  if (!customTags.includes(val)) {
+    customTags.push(val);
+    localStorage.setItem('wardrobe_custom_tags', JSON.stringify(customTags));
+    
+    // Alerte et rechargement de la page pour mettre à jour tous les formulaires
+    alert('Le tag "' + val + '" a été ajouté ! La page va se recharger pour l\'afficher.');
+    location.reload();
+  } else {
+    alert('Ce tag existe déjà.');
+  }
+}
+
+// Injecter les tags personnalisés dans la taxonomie
+function injectCustomTags() {
+  let customTags = JSON.parse(localStorage.getItem('wardrobe_custom_tags') || '[]');
+  if (customTags.length === 0) return;
+  
+  let customRoot = TAXONOMY.find(t => t.id === 'custom_root');
+  if (!customRoot) {
+    customRoot = { id: 'custom_root', label: 'Tags personnalisés', rootOnly: true, children: [] };
+    TAXONOMY.push(customRoot);
+  }
+  
+  customRoot.children = customTags.map(tag => {
+    // Crée un ID propre (sans accents ni espaces)
+    const safeId = 'custom_' + tag.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-');
+    return { id: safeId, label: tag };
+  });
+}
+
+// Lancer l'injection au tout début
+injectCustomTags();
+  
 // ════════════════════════════════════════════════
 // UI HELPERS
 // ════════════════════════════════════════════════

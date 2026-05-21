@@ -5,361 +5,212 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f5f0ea">
+<meta name="theme-color" content="#f6f5f2">
 <title>Garde-robe</title>
 <link rel="manifest" href="manifest.json">
 <style>
-
+/* ── Tokens ── */
 :root {
   --bg:#f6f5f2; --surface:#e3ebe6; --border:#3f4a45; --text:#1c1f1d;
-  --muted:#3f4a45; --accent:#5f7f6b; --tag-bg:#e3ebe6;
-  --neg:#1c1f1d; --neg-bg:#e3ebe6;
+  --muted:#3f4a45; --accent:#5f7f6b; --tag-bg:#d4dfd8;
+  --neg:#c0392b; --neg-bg:#fdf0ee;
   --r:12px; --rs:8px;
   --mono:'Courier New',Courier,monospace;
+  --grid-cols:3;
 }
+:root[data-theme="terracotta"]{--bg:#fbf4ef;--surface:#f0ded6;--text:#1f1a18;--muted:#4b332c;--border:#4b332c;--accent:#c06a4a;--tag-bg:#e8cfc6;--bg-dark:#171210;--surface-dark:#241a16;--text-dark:#f1e7e2;--muted-dark:#c7a79a;--accent-dark:#d07a5b;--border-dark:#3a2c27;}
+:root[data-theme="rose"]{--bg:#faf5f6;--surface:#f0e1e5;--text:#1e1a1b;--muted:#4b3a3d;--border:#4b3a3d;--accent:#c07a8a;--tag-bg:#e5d0d6;--bg-dark:#151113;--surface-dark:#24181c;--text-dark:#f2e6ea;--muted-dark:#c9a3ad;--accent-dark:#d18a9b;--border-dark:#3a2c33;}
+:root[data-theme="bleu"]{--bg:#f6f7f5;--surface:#e6edf3;--text:#15181d;--muted:#2f3e50;--border:#2f3e50;--accent:#4b6f8a;--tag-bg:#d4e0ea;--bg-dark:#0f1216;--surface-dark:#18202a;--text-dark:#e6edf4;--muted-dark:#9fb3c7;--accent-dark:#5f87a3;--border-dark:#1b2630;}
+:root[data-theme="neutre"]{--bg:#f4f3f0;--surface:#e6e3dd;--text:#141313;--muted:#3a3733;--border:#3a3733;--accent:#7a6f63;--tag-bg:#d8d4cd;--bg-dark:#11100f;--surface-dark:#1b1a18;--text-dark:#e7e5e2;--muted-dark:#a39b92;--accent-dark:#8a7c70;--border-dark:#2b2925;}
+:root[data-theme="violet"]{--bg:#f6f3fb;--surface:#e7def3;--text:#17131c;--muted:#3f3550;--border:#3f3550;--accent:#6b4fa3;--tag-bg:#d9d0ec;--bg-dark:#120f17;--surface-dark:#1d1626;--text-dark:#efe9f7;--muted-dark:#b8a9d6;--accent-dark:#8b6ccf;--border-dark:#2f2438;}
+:root[data-theme="sauge"]{--bg:#f6f5f2;--surface:#e3ebe6;--text:#1c1f1d;--muted:#3f4a45;--border:#3f4a45;--accent:#5f7f6b;--tag-bg:#d4dfd8;--bg-dark:#121613;--surface-dark:#1c221f;--text-dark:#e6ece8;--muted-dark:#a7b3ab;--accent-dark:#7fa88f;--border-dark:#2a332d;}
+:root[data-mode="dark"]{--bg:var(--bg-dark,#121613);--surface:var(--surface-dark,#1c221f);--text:var(--text-dark,#e6ece8);--muted:var(--muted-dark,#a7b3ab);--accent:var(--accent-dark,#7fa88f);--border:var(--border-dark,#2a332d);--tag-bg:var(--surface-dark,#1c221f);--neg:#e05a5a;--neg-bg:#2a1a1a;}
 
-/* THEMES */
-
-:root[data-theme="sauge"]{
-  --bg:#f6f5f2;
-  --surface:#e3ebe6;
-  --text:#1c1f1d;
-  --muted:#3f4a45;
-  --border:#3f4a45;
-  --accent:#5f7f6b;
-  --tag-bg:#e3ebe6;
-  --neg:#1c1f1d;
-  --neg-bg:#e3ebe6;
-
-  --bg-dark:#121613;
-  --surface-dark:#1c221f;
-  --text-dark:#e6ece8;
-  --muted-dark:#a7b3ab;
-  --accent-dark:#7fa88f;
-  --border-dark:#2a332d;
-}
-
-:root[data-theme="terracotta"]{
-  --bg:#fbf4ef;
-  --surface:#f0ded6;
-  --text:#1f1a18;
-  --muted:#4b332c;
-  --border:#4b332c;
-  --accent:#c06a4a;
-  --tag-bg:#f0ded6;
-  --neg:#1f1a18;
-  --neg-bg:#f0ded6;
-
-  --bg-dark:#171210;
-  --surface-dark:#241a16;
-  --text-dark:#f1e7e2;
-  --muted-dark:#c7a79a;
-  --accent-dark:#d07a5b;
-  --border-dark:#3a2c27;
-}
-
-:root[data-theme="rose"]{
-  --bg:#faf5f6;
-  --surface:#f0e1e5;
-  --text:#1e1a1b;
-  --muted:#4b3a3d;
-  --border:#4b3a3d;
-  --accent:#c07a8a;
-  --tag-bg:#f0e1e5;
-  --neg:#1e1a1b;
-  --neg-bg:#f0e1e5;
-
-  --bg-dark:#151113;
-  --surface-dark:#24181c;
-  --text-dark:#f2e6ea;
-  --muted-dark:#c9a3ad;
-  --accent-dark:#d18a9b;
-  --border-dark:#3a2c33;
-}
-
-:root[data-theme="rouge"]{
-  --bg:#faf4f6;
-  --surface:#f0dfe3;
-  --text:#1a1416;
-  --muted:#4a2b33;
-  --border:#4a2b33;
-  --accent:#c23f57;
-  --tag-bg:#f0dfe3;
-  --neg:#1a1416;
-  --neg-bg:#f0dfe3;
-
-  --bg-dark:#141013;
-  --surface-dark:#24151a;
-  --text-dark:#f3e6ea;
-  --muted-dark:#c47a8a;
-  --accent-dark:#d14a63;
-  --border-dark:#3c2c32;
-}
-
-:root[data-theme="bleu"]{
-  --bg:#f6f7f5;
-  --surface:#e6edf3;
-  --text:#15181d;
-  --muted:#2f3e50;
-  --border:#2f3e50;
-  --accent:#4b6f8a;
-  --tag-bg:#e6edf3;
-  --neg:#15181d;
-  --neg-bg:#e6edf3;
-
-  --bg-dark:#0f1216;
-  --surface-dark:#18202a;
-  --text-dark:#e6edf4;
-  --muted-dark:#9fb3c7;
-  --accent-dark:#5f87a3;
-  --border-dark:#1b2630;
-}
-
-:root[data-theme="neutre"]{
-  --bg:#f4f3f0;
-  --surface:#e6e3dd;
-  --text:#141313;
-  --muted:#3a3733;
-  --border:#3a3733;
-  --accent:#7a6f63;
-  --tag-bg:#e6e3dd;
-  --neg:#141313;
-  --neg-bg:#e6e3dd;
-
-  --bg-dark:#11100f;
-  --surface-dark:#1b1a18;
-  --text-dark:#e7e5e2;
-  --muted-dark:#a39b92;
-  --accent-dark:#8a7c70;
-  --border-dark:#2b2925;
-}
-
-:root[data-theme="violet"]{
-  --bg:#f6f3fb;
-  --surface:#e7def3;
-  --text:#17131c;
-  --muted:#3f3550;
-  --border:#3f3550;
-  --accent:#6b4fa3;
-  --tag-bg:#e7def3;
-  --neg:#17131c;
-  --neg-bg:#e7def3;
-
-  --bg-dark:#120f17;
-  --surface-dark:#1d1626;
-  --text-dark:#efe9f7;
-  --muted-dark:#b8a9d6;
-  --accent-dark:#8b6ccf;
-  --border-dark:#2f2438;
-}
-
-:root[data-theme="ivoire"]{
-  --bg:#fffaf0;
-  --surface:#f2e9dd;
-  --text:#1c1a18;
-  --muted:#5a5247;
-  --border:#5a5247;
-  --accent:#b8895c;
-  --tag-bg:#f2e9dd;
-  --neg:#1c1a18;
-  --neg-bg:#f2e9dd;
-
-  --bg-dark:#151311;
-  --surface-dark:#221e1a;
-  --text-dark:#f4efe6;
-  --muted-dark:#c7b9a6;
-  --accent-dark:#c29a73;
-  --border-dark:#3b372f;
-}
-  
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;overflow:hidden;background:var(--bg);}
-body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;font-size:16px;line-height:1.4;}
+body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;}
 
-/* ── Top bar ── */
-#topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem .4rem;gap:.5rem;}
-#weather-btn{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--tag-bg);border:none;border-radius:20px;padding:4px 10px;cursor:pointer;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;}
-#stats-global-btn{font-family:var(--mono);font-size:22px;background:none;border:none;cursor:pointer;color:var(--muted);padding:6px;transform:scale(1.2);}
+/* ── Topbar ── */
+#topbar{flex-shrink:0;display:flex;align-items:center;padding:.6rem 1rem .3rem;gap:.5rem;}
+#weather-btn{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--tag-bg);border:none;border-radius:20px;padding:4px 10px;cursor:pointer;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;flex:1;}
+#stats-global-btn{font-size:24px;background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;line-height:1;}
 
 /* ── Tabs ── */
-#tabbar{flex-shrink:0;display:flex;align-items:center;border-bottom:1px solid var(--border);padding:0 1rem;}
-.tab{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.55rem 0;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s;}
+#tabbar{flex-shrink:0;display:flex;align-items:center;border-bottom:1.5px solid var(--border);padding:0 1rem;}
+/* Georgia bold sur les onglets */
+.tab{font-family:Georgia,serif;font-weight:bold;font-size:13px;color:var(--muted);padding:.55rem 0;border:none;background:none;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;cursor:pointer;transition:color .15s;letter-spacing:.01em;}
 .tab.active{color:var(--text);border-bottom-color:var(--accent);}
 #tab-sep{flex:1;display:flex;justify-content:center;}
-#dice-btn{font-size:22px;background:none;border:none;cursor:pointer;padding:4px 8px;line-height:1;color:var(--text);}
+/* dé plus grand */
+#dice-btn{font-size:30px;background:none;border:none;cursor:pointer;padding:2px 10px;line-height:1;color:var(--text);}
 
 /* ── Screens ── */
 #screens{flex:1;overflow:hidden;position:relative;}
 .screen{display:none;position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:.75rem 1rem 5rem;}
 .screen.active{display:block;}
-.screen-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
-.screen-header-btn{font-size:14px;background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;font-family:var(--mono);}
+.screen-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
+.screen-header-btn{font-size:12px;background:none;border:none;cursor:pointer;color:var(--muted);padding:4px 6px;font-family:var(--mono);}
 
 /* ── Filter bar ── */
-#filter-bar{margin-bottom:.75rem;}
-.filter-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+#filter-bar{margin-bottom:.6rem;}
+.filter-scroll{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none;}
 .filter-scroll::-webkit-scrollbar{display:none;}
-.f-pill{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--tag-bg);color:var(--muted);border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;}
-.f-pill.active{background:var(--accent);color:#fffaf0;}
-.f-pill.neg-active{background:var(--neg);color:#fffaf0;}
+.f-pill{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:20px;background:var(--tag-bg);color:var(--muted);border:1px solid var(--border);cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.f-pill.active{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+.f-pill.neg-active{background:var(--neg);color:#fff;border-color:var(--neg);}
 
 /* ── Grid ── */
-#wardrobe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+#wardrobe-grid{display:grid;grid-template-columns:repeat(var(--grid-cols),1fr);gap:5px;}
 .g-item{aspect-ratio:1;border-radius:var(--rs);overflow:hidden;cursor:pointer;background:var(--surface);position:relative;}
-.g-item.selected-multi::after{content:'✓';position:absolute;inset:0;background:rgba(196,124,90,.55);color:#fffaf0;display:flex;align-items:center;justify-content:center;font-size:22px;font-family:var(--mono);}
-.g-item img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;}
-.g-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));}
-.g-item-tag{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.9);}
+.g-item.selected-multi::after{content:'✓';position:absolute;inset:0;background:rgba(95,127,107,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.g-item img{width:100%;height:100%;object-fit:contain;display:block;}
+.g-item-neg{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--neg);}
 
-/* ── Multi-select toolbar ── */
-#multi-toolbar{display:none;background:var(--surface);border-bottom:1px solid var(--border);padding:.5rem 1rem;flex-shrink:0;align-items:center;gap:8px;}
+/* ── Multi toolbar ── */
+#multi-toolbar{display:none;background:var(--surface);border-bottom:1px solid var(--border);padding:.4rem 1rem;flex-shrink:0;align-items:center;gap:8px;}
 #multi-toolbar.visible{display:flex;}
-#multi-count{font-family:var(--mono);font-size:12px;color:var(--muted);flex:1;}
+#multi-count{font-family:var(--mono);font-size:11px;color:var(--muted);flex:1;}
+
+/*  — FAB carré arrondi */
+#fab{position:fixed;bottom:1.5rem;right:1rem;width:48px;height:48px;border-radius:12px;background:var(--accent);color:var(--bg);border:none;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.2);z-index:50;line-height:1;}
 
 /* ── Calendar ── */
 .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
-.cal-nav-btn{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px 8px;}
+.cal-nav-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:4px 8px;}
 .cal-nav-title{font-family:var(--mono);font-size:13px;}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:1rem;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:1rem;background:var(--surface);padding:6px;border-radius:var(--r);}
 .cal-head{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;padding:3px 0;}
 .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;border-radius:6px;cursor:pointer;position:relative;color:var(--muted);}
 .cal-day.in-month{color:var(--text);}
-.cal-day.today{background:var(--accent);color:#fffaf0!important;}
+.cal-day.today{background:var(--accent);color:var(--bg)!important;}
 .cal-day.has-outfit::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent);}
-.cal-day.today.has-outfit::after{background:#fffaf0;}
-.outfit-entry{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;}
-.outfit-entry:last-child{border-bottom:none;}
+.cal-day.today.has-outfit::after{background:var(--bg);}
+.outfit-entry{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:var(--rs);background:var(--surface);margin-bottom:5px;cursor:pointer;}
 .outfit-date{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:38px;}
 .outfit-thumbs{display:flex;gap:3px;}
-.outfit-thumb{width:36px;height:36px;border-radius:5px;object-fit:contain;background:var(--surface);}
-
-/* ── Today view ── */
-.today-outfit-area{background:var(--surface);border-radius:var(--r);padding:1rem;margin-bottom:1rem;border:1px solid var(--border);}
+.outfit-thumb{width:36px;height:36px;border-radius:5px;object-fit:contain;background:var(--bg);}
+.today-outfit-area{background:var(--bg);border-radius:var(--r);padding:1rem;margin-bottom:1rem;border:1px solid var(--border);}
 .today-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
-.today-nav-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1;}
+.today-nav-btn{background:none;border:none;font-size:24px;cursor:pointer;color:var(--muted);padding:2px 10px;line-height:1;}
 .today-label{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:center;flex:1;}
 .today-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem;}
-.today-snapshot{width:100%;border-radius:var(--rs);margin-bottom:.75rem;display:block;}
+/*  — snapshot sur fond transparent/bg */
+.today-snapshot{width:100%;border-radius:var(--rs);margin-bottom:.75rem;display:block;background:var(--bg);}
 .today-thumb{width:56px;height:56px;border-radius:8px;object-fit:contain;background:var(--surface);}
-
-/* ── FAB ── */
-#fab{position:fixed;bottom:1.5rem;right:1rem;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fffaf0;border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.18);z-index:50;}
 
 /* ── Overlays ── */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:flex-end;justify-content:center;}
 .overlay.open{display:flex;}
 .sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:1.25rem 1rem 2rem;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .sheet.tall{max-height:96vh;}
-.sheet-handle{width:36px;height:3px;background:var(--border);border-radius:2px;margin:0 auto 1rem;}
-.sheet h2{font-size:20px;font-weight:bold;font-style:normal;margin-bottom:.875rem;color:var(--text);}
-
-/* Correctifs de fond pour les tenues, c'est un peu forcer la main */
-.outfit-entry { background: var(--surface); padding: 10px; border-radius: var(--rs); margin-bottom: 6px; border: none; }
-.cal-grid { background: var(--surface); padding: 6px; border-radius: var(--r); }
-.today-outfit-area { background: var(--bg); border: 1px solid var(--border); }
+.sheet-handle{width:36px;height:3px;background:var(--border);border-radius:2px;margin:0 auto 1rem;opacity:.4;}
+.sheet h2{font-family:Georgia,serif;font-size:19px;font-weight:bold;margin-bottom:.875rem;color:var(--text);}
 
 /* ── Buttons ── */
-.btn{width:100%;padding:11px;border-radius:var(--rs);font-family:var(--mono);font-size:11px;letter-spacing:.05em;cursor:pointer;margin-bottom:6px;text-transform:uppercase;}
-.btn-p{background:var(--accent);color:#fff;border:none;}
-.btn-s{background:transparent;color:var(--muted);border:1px solid var(--border);}
-.btn-d{background:transparent;color:var(--neg);border:1px solid #dfc5c5;}
-.btn-sm{padding:7px 14px;width:auto;font-size:10px;}
+.btn{width:100%;padding:11px;border-radius:var(--rs);font-family:var(--mono);font-size:11px;letter-spacing:.05em;cursor:pointer;margin-bottom:6px;text-transform:uppercase;background:transparent;}
+.btn-p{background:var(--accent);color:var(--bg);border:none;}
+.btn-s{color:var(--muted);border:1px solid var(--border);}
+.btn-d{color:var(--neg);border:1px solid var(--neg);opacity:.8;}
+.btn-sm{padding:6px 12px;width:auto;font-size:10px;}
 
 /* ── Form ── */
-label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;margin-bottom:4px;letter-spacing:.04em;}
+label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;margin-bottom:4px;letter-spacing:.03em;}
 .input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:var(--mono);background:var(--bg);color:var(--text);margin-bottom:.75rem;}
 .input:focus{outline:none;border-color:var(--accent);}
+select.input{cursor:pointer;}
 
 /* ── Taxonomy ── */
 .tax-section{margin-bottom:2px;}
-.tax-section-header{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;}
-.tax-children .tax-section-header{border-bottom:none;} /* Retire la ligne des sous-critères */
-.tax-section-header input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
-.tax-section-toggle{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:1;}
+.tax-section-header{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.tax-children .tax-section-header{border-bottom:none;}
+/*  — cases à cocher couleur surface */
+.tax-section-header input[type=checkbox],.tax-row input[type=checkbox]{
+  width:16px;height:16px;flex-shrink:0;cursor:pointer;
+  accent-color:var(--accent);
+  background:var(--bg);
+}
+/*  — majuscules seulement sur 1ère génération de Type */
+.tax-section-toggle{font-family:var(--mono);font-size:11px;color:var(--muted);flex:1;text-transform:none;letter-spacing:.01em;}
+.tax-top-gen .tax-section-toggle{text-transform:uppercase;letter-spacing:.07em;font-size:10px;}
 .tax-section-arrow{font-size:13px;color:var(--muted);transition:transform .2s;flex-shrink:0;background:none;border:none;cursor:pointer;padding:0 4px;}
-.tax-section.open .tax-section-arrow{transform:rotate(90deg);}
-.tax-children{display:none;padding-left:1.25rem;}
-.tax-section.open > .tax-children{display:block;}
-.tax-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:none;}
-.tax-row:last-child{border-bottom:none;}
+.tax-section.open>.tax-section-arrow,.tax-section.open .tax-section-arrow:first-of-type{transform:none;}
+.tax-section.open>.tax-section-header .tax-section-arrow{transform:rotate(90deg);}
+.tax-children{display:none;padding-left:1rem;}
+.tax-section.open>.tax-children{display:block;}
+.tax-row{display:flex;align-items:center;gap:8px;padding:6px 0;}
 .tax-row label{margin:0;font-size:12px;color:var(--text);cursor:pointer;flex:1;}
-.tax-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
-.tax-neg .tax-row label{color:var(--neg);}
-.tax-neg .tax-section-toggle{color:var(--neg);}
+/* neg tags lisibles en mode nuit */
+.tax-neg .tax-section-toggle,.tax-neg .tax-row label{color:var(--neg);}
 
 /* ── Detail ── */
 .detail-photo{width:100%;aspect-ratio:1;object-fit:contain;border-radius:var(--r);margin-bottom:.875rem;background:var(--bg);}
-.detail-tags {display:flex;flex-wrap:wrap;gap:6px;padding:0;background:transparent;border:none;}
-.d-tag {font-family: var(--mono);font-size: 11px;padding: 4px 10px;border-radius: 20px;background: var(--bg);color: var(--text);border: 1px solid transparent;}
-.d-tag.neg {background: var(--bg);color: var(--neg);border: 1px solid var(--accent);}
+.detail-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.875rem;}
+.d-tag{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:20px;background:var(--tag-bg);color:var(--muted);}
+.d-tag.neg{background:var(--neg-bg);color:var(--neg);}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.875rem;}
 .stat-cell{background:var(--tag-bg);border-radius:var(--rs);padding:.6rem;text-align:center;}
 .stat-num{font-family:var(--mono);font-size:18px;font-weight:bold;color:var(--text);}
 .stat-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px;}
 .worn-with-row{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:.875rem;}
-.worn-with-thumb{width:48px;height:48px;border-radius:7px;object-fit:contain;flex-shrink:0;cursor:pointer;}
+.worn-with-thumb{width:48px;height:48px;border-radius:7px;object-fit:contain;flex-shrink:0;cursor:pointer;background:var(--bg);}
 
-/* ── Canvas ── */
-#canvas-wrap{position:relative;width:100%;aspect-ratio:.75;background:#f0eeeb;border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
+/* ── Canvas outfit ── */
+#canvas-wrap{position:relative;width:100%;aspect-ratio:1;/*  — ratio 1:1 pour éviter déformation */
+  /*  — fond bg pas noir */
+  background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.75rem;touch-action:none;}
 #montage-canvas{position:absolute;inset:0;width:100%;height:100%;}
-.canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
-.canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--tag-bg);color:var(--muted);cursor:pointer;}
-.piece-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:.875rem;max-height:160px;overflow-y:auto;}
-.piece-opt{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--bg);}
+.canvas-toolbar{display:flex;gap:5px;margin-bottom:.75rem;flex-wrap:wrap;justify-content:center;}
+.canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--tag-bg);color:var(--muted);cursor:pointer;}
+.piece-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:.75rem;max-height:140px;overflow-y:auto;background:var(--bg);border-radius:var(--rs);padding:4px;}
+.piece-opt{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--surface);}
 .piece-opt img{width:100%;height:100%;object-fit:contain;display:block;}
 .piece-opt.on-canvas{border-color:var(--accent);}
+.piece-opt.hidden-piece{display:none;}
+
+/* ── Piece filter (tag autocomplete) ── */
+.piece-filter-wrap{position:relative;margin-bottom:.5rem;}
+.piece-filter-wrap .input{margin-bottom:0;}
+#piece-suggestions{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:0 0 var(--rs) var(--rs);z-index:10;max-height:120px;overflow-y:auto;display:none;}
+.piece-sug-item{padding:6px 10px;font-family:var(--mono);font-size:11px;cursor:pointer;color:var(--text);}
+.piece-sug-item:hover{background:var(--tag-bg);}
+.active-piece-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:.5rem;}
+.piece-tag-chip{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:12px;background:var(--accent);color:var(--bg);cursor:pointer;}
 
 /* ── Stats ── */
 .stats-section{margin-bottom:1.25rem;}
-.stats-section h3{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
+.stats-section h3{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;border-bottom:1px solid var(--border);padding-bottom:4px;}
 .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
 .bar-label{font-family:var(--mono);font-size:11px;color:var(--text);min-width:90px;flex-shrink:0;}
-.bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
-.bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s;}
-.bar-val{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:28px;text-align:right;}
+.bar-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;opacity:.5;}
+.bar-fill{height:100%;background:var(--accent);border-radius:3px;}
+.bar-val{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:26px;text-align:right;}
 
 /* ── Dice ── */
-/* FIX 10 — générateur style Whering : colonnes de photos */
-#dice-cols{display:flex;gap:8px;margin-bottom:1rem;min-height:200px;justify-content:center;align-items:flex-start;}
-.dice-col{display:flex;flex-direction:column;gap:6px;flex:1;max-width:80px;}
-.dice-col-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px;}
+#dice-cols{display:flex;gap:8px;margin-bottom:1rem;min-height:160px;justify-content:center;align-items:flex-start;}
+.dice-col{display:flex;flex-direction:column;gap:5px;flex:1;max-width:80px;}
+.dice-col-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;letter-spacing:.04em;text-transform:uppercase;}
 .dice-item{width:100%;aspect-ratio:1;border-radius:8px;object-fit:contain;background:var(--surface);cursor:pointer;border:2px solid transparent;display:block;}
 .dice-item.selected{border-color:var(--accent);}
-.dice-item-empty{width:100%;aspect-ratio:1;border-radius:8px;background:var(--tag-bg);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--border);cursor:pointer;}
+.dice-item-empty{width:100%;aspect-ratio:1;border-radius:8px;background:var(--tag-bg);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--border);cursor:pointer;}
+
+/* ── Dice filters ── */
+.dice-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.5rem;}
+.dice-filter-pill{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:12px;background:var(--tag-bg);color:var(--muted);border:1px solid var(--border);cursor:pointer;white-space:nowrap;}
+.dice-filter-pill.on{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+.dice-filter-pill.off{background:var(--neg-bg);color:var(--neg);border-color:var(--neg);}
 
 /* ── Misc ── */
 .empty{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;padding:3rem 1rem;}
-.section-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;}
+.section-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
 input[type=file]{display:none;}
-.sep{height:1px;background:var(--border);margin:.75rem 0;}
+.sep{height:1px;background:var(--border);margin:.75rem 0;opacity:.4;}
 .row-between{display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;}
-.row-between-label{font-family:var(--mono);font-size:12px;font-weight:bold;}
+.row-between-label{font-family:var(--mono);font-size:12px;font-weight:bold;color:var(--text);}
 .row-between-sub{font-family:var(--mono);font-size:10px;color:var(--muted);}
 .loc-history{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.75rem;}
 .loc-chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--tag-bg);color:var(--muted);border:none;cursor:pointer;}
-
-.g-item-tag,
-.f-pill,
-.tab,
-.cal-head,
-.cal-day,
-.section-lbl,
-label,
-.input,
-.btn,
-.stat-lbl {font-size: 12px;}
-.sheet h2 {font-size: 20px;}
-
-/*MODE NUIT*/
-:root[data-mode="dark"]{
-  --bg: var(--bg-dark);
-  --surface: var(--surface-dark);
-  --text: var(--text-dark);
-  --muted: var(--muted-dark);
-  --accent: var(--accent-dark);
-  --border: var(--border-dark);
-}
-  
+/* theme select lisible en dark mode */
+#theme-select{color:var(--text);background:var(--bg);}
 </style>
 </head>
 <body>
@@ -370,12 +221,11 @@ label,
 </div>
 
 <div id="tabbar">
-  <button class="tab active" id="tab-inv" onclick="switchTab('inv')">garde-robe</button>
+  <button class="tab active" id="tab-inv" onclick="switchTab('inv')">Garde-robe</button>
   <div id="tab-sep"><button id="dice-btn" title="Générer une tenue" onclick="openDice()">⚄</button></div>
-  <button class="tab" id="tab-cal" onclick="switchTab('cal')">tenues</button>
+  <button class="tab" id="tab-cal" onclick="switchTab('cal')">Tenues</button>
 </div>
 
-<!-- Multi-select toolbar (hidden by default) -->
 <div id="multi-toolbar">
   <span id="multi-count">0 sélectionné(s)</span>
   <button class="btn btn-p btn-sm" onclick="openMultiTag()">tagger</button>
@@ -387,7 +237,8 @@ label,
     <div class="screen-header">
       <button class="screen-header-btn" onclick="openStatsInv()">◎ stats</button>
       <div style="flex:1"></div>
-      <button class="screen-header-btn" onclick="toggleGridColumns()" id="grid-view-btn" style="margin-right: 12px;">⊞ vue</button>
+      <!--  — bouton colonnes fonctionnel -->
+      <button class="screen-header-btn" id="grid-view-btn" onclick="cycleGridCols()" style="margin-right:8px;">⊞ <span id="grid-col-label">3</span></button>
       <button class="screen-header-btn" onclick="openFilterSheet()">⊟ filtrer</button>
     </div>
     <div id="filter-bar"><div class="filter-scroll" id="active-filters-row"></div></div>
@@ -405,11 +256,10 @@ label,
 </div>
 
 <button id="fab" onclick="openAdd()">+</button>
-
 <input type="file" id="file-new" accept="image/*" multiple>
 <input type="file" id="file-import" accept="application/json,.json">
 
-<!-- Add item -->
+<!-- ══ ADD ══ -->
 <div class="overlay" id="ov-add">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
@@ -422,7 +272,7 @@ label,
 </div>
 </div>
 
-<!-- Item detail -->
+<!-- ══ DETAIL ══ -->
 <div class="overlay" id="ov-detail">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
@@ -439,7 +289,7 @@ label,
 </div>
 </div>
 
-<!-- Edit tags -->
+<!-- ══ EDIT TAGS ══ -->
 <div class="overlay" id="ov-edit-tags">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
@@ -450,23 +300,24 @@ label,
 </div>
 </div>
 
-<!-- Multi-tag -->
+<!-- ══ MULTI-TAG ══ -->
 <div class="overlay" id="ov-multi-tag">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
   <h2 id="multi-tag-title">tagger la sélection</h2>
-  <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:.75rem;">Les tags cochés seront <strong style="color:var(--text)">ajoutés</strong> aux articles sélectionnés sans toucher à leurs tags existants.</p>
+  <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:.75rem;">Les tags cochés seront <strong style="color:var(--text)">ajoutés</strong> sans modifier les tags existants.</p>
   <div id="multi-tax-wrap"></div>
   <button class="btn btn-p" onclick="saveMultiTags()">appliquer</button>
   <button class="btn btn-s" onclick="closeAll()">annuler</button>
 </div>
 </div>
 
-<!-- Filter -->
+<!-- ══ FILTER ══ -->
 <div class="overlay" id="ov-filter">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
   <h2>filtrer la garde-robe</h2>
+  <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:.75rem;">Tags normaux = inclure. Tags rouges (État/Taille) = exclure.</p>
   <div id="filter-tax-wrap"></div>
   <button class="btn btn-p" onclick="applyFilters()">appliquer</button>
   <button class="btn btn-s" onclick="clearFilters()">tout effacer</button>
@@ -474,109 +325,91 @@ label,
 </div>
 </div>
 
-<!-- Outfit day -->
+<!-- ══ OUTFIT DAY ══ -->
 <div class="overlay" id="ov-outfit">
-<div class="sheet tall" style="max-height:98vh; display:flex; flex-direction:column; padding-bottom:1rem;">
-  <div class="sheet-handle" style="flex-shrink:0;"></div>
-  <h2 id="outfit-day-title" style="flex-shrink:0; margin-bottom:4px;">tenue</h2>
-  
-  <!-- Moteur de recherche / Filtre rapide par tag -->
-  <div style="display:flex; gap:6px; margin-bottom:6px; flex-shrink:0;">
-    <input type="text" id="outfit-tag-filter" class="input" placeholder="Filtrer les pièces par tag (ex: noir, haut)..." style="margin-bottom:0; font-size:11px; padding:6px;" oninput="filterOutfitPieces(this.value)">
+<div class="sheet tall" style="display:flex;flex-direction:column;max-height:98vh;padding-bottom:.75rem;">
+  <div class="sheet-handle" style="flex-shrink:0"></div>
+  <h2 id="outfit-day-title" style="flex-shrink:0">tenue</h2>
+  <!--  — filtre pièces par tag avec autocomplete -->
+  <div class="piece-filter-wrap" style="flex-shrink:0">
+    <input type="text" id="piece-filter-input" class="input" placeholder="Filtrer par tag… (ex: noir, haut)" autocomplete="off" oninput="onPieceFilterInput(this.value)" onkeydown="onPieceFilterKey(event)">
+    <div id="piece-suggestions"></div>
   </div>
-
-  <div class="piece-selector" id="outfit-piece-selector" style="max-height:110px; background:var(--bg); border-radius:var(--rs); padding:4px; margin-bottom:6px;"></div>
-  
-  <div id="canvas-wrap" style="aspect-ratio:1.1; margin-bottom:6px;"><canvas id="montage-canvas"></canvas></div>
-  
-  <div class="canvas-toolbar" style="margin-bottom:8px; justify-content:center; gap:4px;">
+  <div class="active-piece-tags" id="active-piece-tags" style="flex-shrink:0"></div>
+  <div class="piece-selector" id="outfit-piece-selector" style="flex-shrink:0"></div>
+  <div id="canvas-wrap" style="flex:1;min-height:0;aspect-ratio:unset;"><canvas id="montage-canvas"></canvas></div>
+  <div class="canvas-toolbar" style="flex-shrink:0">
     <button onclick="canvasClear()">effacer</button>
     <button onclick="canvasRemoveSelected()">retirer</button>
-    <button onclick="canvasRotate(-15)">↺ 15°</button>
-    <button onclick="canvasRotate(15)">↻ 15°</button>
-    <button onclick="canvasScale(.9)">−</button>
-    <button onclick="canvasScale(1.1)">+</button>
+    <button onclick="canvasRotate(-15)">↺15°</button>
+    <button onclick="canvasRotate(15)">↻15°</button>
+    <button onclick="canvasScale(.85)">−</button>
+    <button onclick="canvasScale(1.15)">+</button>
   </div>
-  
-  <div style="margin-top:auto; display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
-    <button class="btn btn-p" id="btn-save-outfit-canvas" onclick="saveOutfitCanvas()">Enregistrer la tenue</button>
-    <button class="btn btn-d btn-sm" id="btn-del-outfit" onclick="deleteOutfit()" style="display:none; width:100%; padding:11px; margin-bottom:0;">effacer cette tenue</button>
-    <button class="btn btn-s" onclick="closeAll()" style="margin-bottom:0;">fermer</button>
+  <div style="flex-shrink:0;display:flex;flex-direction:column;gap:4px;">
+    <button class="btn btn-p" onclick="saveOutfitCanvas()">enregistrer la tenue</button>
+    <button class="btn btn-d btn-sm" id="btn-del-outfit" onclick="deleteOutfit()" style="display:none;width:100%;padding:10px;">effacer cette tenue</button>
+    <button class="btn btn-s" onclick="closeAll()">fermer</button>
   </div>
 </div>
 </div>
 
-<!-- Dice -->
+<!-- ══ DICE ══ -->
 <div class="overlay" id="ov-dice">
-<div class="sheet tall" style="max-height:95vh; display:flex; flex-direction:column;">
+<div class="sheet tall" style="display:flex;flex-direction:column;max-height:96vh;">
   <div class="sheet-handle"></div>
   <h2>suggestion de tenue</h2>
-  
-  <!-- Options de filtrage avancées du générateur -->
-  <div style="background:var(--bg); padding:10px; border-radius:var(--rs); margin-bottom:12px; font-size:11px;">
-    <p class="section-lbl" style="margin-bottom:4px;">Inclure les catégories :</p>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-haut" checked style="accent-color:var(--accent)"> Hauts</label>
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-bas" checked style="accent-color:var(--accent)"> Bas</label>
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-chaussures" checked style="accent-color:var(--accent)"> Chaussures</label>
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-acc" style="accent-color:var(--accent)"> Accessoires</label>
-    </div>
-    
-    <label class="section-lbl" style="margin-bottom:2px;">Filtrer par tag additionnel :</label>
-    <input type="text" id="dice-tag-filter" class="input" placeholder="Ex: hiver, rouge, soiree..." style="padding:5px; font-size:11px; margin-bottom:0;">
+  <!-- Filtres positifs et négatifs -->
+  <div style="background:var(--bg);border-radius:var(--rs);padding:.75rem;margin-bottom:.75rem;">
+    <p class="section-lbl" style="margin-bottom:.4rem">inclure</p>
+    <div class="dice-filter-row" id="dice-incl-row"></div>
+    <p class="section-lbl" style="margin-top:.5rem;margin-bottom:.4rem">exclure</p>
+    <div class="dice-filter-row" id="dice-excl-row"></div>
   </div>
-
-  <div id="dice-cols" style="flex:1; overflow-y:auto;"></div>
-  
+  <div id="dice-cols" style="flex:1;overflow-y:auto;"></div>
   <button class="btn btn-p" onclick="rollDice()">⚄ nouvelle suggestion</button>
   <button class="btn btn-s" onclick="useDiceOutfit()">porter aujourd'hui</button>
   <button class="btn btn-s" onclick="closeAll()">fermer</button>
 </div>
 </div>
 
-<!-- Stats -->
+<!-- ══ STATS ══ -->
 <div class="overlay" id="ov-stats">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
-  <h2>statistiques</h2>
+  <h2>statistiques & réglages</h2>
   <div id="stats-content"></div>
   <div class="sep"></div>
   <p class="section-lbl">apparence</p>
-  <!-- Sélecteur de thème -->
   <div class="row-between">
-    <div>
-      <div class="row-between-label">Couleur du thème</div>
-      <div class="row-between-sub">Personnaliser l'accentuation</div>
-    </div>
-    <select id="theme-select" class="input" style="width: auto; margin-bottom: 0; padding: 5px 10px;" onchange="changeTheme(this.value)">
+    <div><div class="row-between-label">Thème</div></div>
+    <!--dark mode — select lisible -->
+    <select id="theme-select" class="input" style="width:auto;margin-bottom:0;padding:5px 10px;" onchange="changeTheme(this.value)">
       <option value="sauge">Sauge</option>
       <option value="terracotta">Terracotta</option>
       <option value="rose">Rose</option>
-      <option value="rouge">Rouge</option>
       <option value="bleu">Bleu</option>
       <option value="neutre">Neutre</option>
       <option value="violet">Violet</option>
-      <option value="ivoire">Ivoire</option>
     </select>
   </div>
-  <!-- Interrupteur Mode Nuit -->
   <div class="row-between">
-    <div>
-      <div class="row-between-label">Mode Nuit</div>
-      <div class="row-between-sub">Superposer le thème sombre</div>
-    </div>
-    <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode(this.checked)" style="width: 18px; height: 18px; accent-color: var(--accent);">
+    <div><div class="row-between-label">Mode nuit</div></div>
+    <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode(this.checked)" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;">
   </div>
   <div class="sep"></div>
+  <!--tags personnalisés dans une catégorie précise -->
   <p class="section-lbl">tags personnalisés</p>
-  <div class="row-between">
-    <input class="input" id="new-tag-input" type="text" placeholder="Nouveau tag..." style="margin-bottom:0; flex:1; margin-right:8px;">
-    <button class="btn btn-p btn-sm" onclick="addCustomTag()">Ajouter</button>
+  <div style="display:flex;gap:6px;margin-bottom:.5rem;flex-wrap:wrap;">
+    <input class="input" id="new-tag-input" type="text" placeholder="Nouveau tag…" style="margin-bottom:0;flex:1;min-width:120px;">
+    <select id="new-tag-category" class="input" style="margin-bottom:0;flex:1;min-width:120px;padding:9px 8px;"></select>
   </div>
+  <button class="btn btn-p btn-sm" onclick="addCustomTag()" style="margin-bottom:.75rem;">Ajouter ce tag</button>
+  <div id="custom-tags-list" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.5rem;"></div>
   <div class="sep"></div>
   <p class="section-lbl">données</p>
   <div class="row-between">
-    <div><div class="row-between-label">exporter</div><div class="row-between-sub">sauvegarde JSON complète</div></div>
+    <div><div class="row-between-label">exporter</div><div class="row-between-sub">sauvegarde JSON</div></div>
     <button class="btn btn-s btn-sm" onclick="exportData()">exporter</button>
   </div>
   <div class="sep"></div>
@@ -585,16 +418,11 @@ label,
     <button class="btn btn-s btn-sm" onclick="document.getElementById('file-import').click()">importer</button>
   </div>
   <div class="sep"></div>
-  <div class="row-between">
-    <div><div class="row-between-label">tout effacer</div><div class="row-between-sub">irréversible</div></div>
-    <button class="btn btn-d btn-sm" onclick="clearAll()">effacer</button>
-  </div>
-  <div class="sep"></div>
   <button class="btn btn-s" onclick="closeAll()">fermer</button>
 </div>
 </div>
 
-<!-- Weather -->
+<!-- ══ WEATHER ══ -->
 <div class="overlay" id="ov-weather">
 <div class="sheet">
   <div class="sheet-handle"></div>
@@ -609,101 +437,58 @@ label,
 </div>
 
 <script>
-
-// ════════════════════════════════════════════════
-// GESTION DES THÈMES ET DU MODE NUIT
-// ════════════════════════════════════════════════
-
-// Changer le thème de couleur
-function changeTheme(themeName) {
-  document.documentElement.setAttribute('data-theme', themeName);
-  localStorage.setItem('wardrobe_theme', themeName);
-}
-
-// Activer / Désactiver le mode nuit
-function toggleDarkMode(isDark) {
-  if (isDark) {
-    document.documentElement.setAttribute('data-mode', 'dark');
-    localStorage.setItem('wardrobe_dark_mode', 'true');
-  } else {
-    document.documentElement.removeAttribute('data-mode');
-    localStorage.setItem('wardrobe_dark_mode', 'false');
-  }
-}
-
-// Charger les préférences au démarrage de l'application
-function loadThemePreferences() {
-  const savedTheme = localStorage.getItem('wardrobe_theme') || 'sauge';
-  const isDark = localStorage.getItem('wardrobe_dark_mode') === 'true';
-
-  // Mettre à jour les variables système
-  changeTheme(savedTheme);
-  toggleDarkMode(isDark);
-
-  // Mettre à jour l'état visuel des boutons/sélecteurs dans les paramètres
-  const themeSelect = document.getElementById('theme-select');
-  const darkModeToggle = document.getElementById('dark-mode-toggle');
-  
-  if (themeSelect) themeSelect.value = savedTheme;
-  if (darkModeToggle) darkModeToggle.checked = isDark;
-}
-
-// Exécuter le chargement des préférences dès que la page est prête
-document.addEventListener('DOMContentLoaded', loadThemePreferences);
-  
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // TAXONOMY
-// ════════════════════════════════════════════════
-const TAXONOMY = [
+// ══════════════════════════════════════════════════
+const TAXONOMY_BASE = [
   {id:'poches',label:'Poches'},{id:'epaules-nues',label:'Épaules nues'},
   {id:'capuche',label:'Capuche'},{id:'ensemble',label:'Ensemble'},{id:'soiree',label:'Soirée'},
   {id:'type',label:'Type de vêtement',rootOnly:true,children:[
-    {id:'haut',label:'Haut',children:[
+    {id:'haut',label:'Haut',topGen:true,children:[
       {id:'chemise',label:'Chemise',children:[{id:'blouse',label:'Blouse'},{id:'chemise-mc',label:'Chemise manches courtes'}]},
       {id:'tshirt',label:'T-shirt',children:[{id:'debardeur',label:'Débardeur'},{id:'crop-top',label:'Crop-top'},{id:'tshirt-ml',label:'T-shirt manches longues'}]},
       {id:'sous-pull',label:'Sous-pull',children:[{id:'col-roule',label:'Col roulé'}]},
       {id:'autre-haut',label:'Autre haut',children:[{id:'body',label:'Body'},{id:'haut-elabore',label:'Haut élaboré'}]}
     ]},
-    {id:'bas',label:'Bas',children:[
+    {id:'bas',label:'Bas',topGen:true,children:[
       {id:'jupe',label:'Jupe',children:[{id:'jupe-courte',label:'Jupe courte'},{id:'jupe-tailleur',label:'Jupe tailleur'},{id:'jupe-ample',label:'Jupe ample'},{id:'jupe-longue',label:'Jupe longue'}]},
       {id:'shorts',label:'Shorts',children:[{id:'bermuda',label:'Bermuda'},{id:'jupe-culotte',label:'Jupe-culotte'}]},
       {id:'pantalons',label:'Pantalons',children:[{id:'jeans',label:'Jeans'},{id:'velours-cote',label:'Velours côtelé'},{id:'pantalon-fluide',label:'Pantalon fluide'},{id:'pantalon-noue',label:'Pantalon qui se noue'}]}
     ]},
-    {id:'une-piece',label:'Une pièce',children:[
+    {id:'une-piece',label:'Une pièce',topGen:true,children:[
       {id:'robe',label:'Robe',children:[{id:'robe-courte',label:'Robe courte'},{id:'robe-genoux',label:'Robe aux genoux'},{id:'robe-longue',label:'Robe longue'},{id:'robe-formelle',label:'Robe formelle'}]},
       {id:'combinaison',label:'Combinaison'},{id:'tunique',label:'Tunique'}
     ]},
-    {id:'couche',label:'Couche supplémentaire',children:[
+    {id:'couche',label:'Couche supplémentaire',topGen:true,children:[
       {id:'pull',label:'Pull',children:[{id:'sweater',label:'Sweater'},{id:'tricot',label:'Tricot'}]},
       {id:'gilet',label:'Gilet',children:[{id:'veston',label:'Veston'},{id:'veste-legere',label:'Veste légère / boléro'}]},
       {id:'echarpe',label:'Écharpe',children:[{id:'foulard',label:'Foulard'},{id:'chale',label:'Châle'}]}
     ]},
-    {id:'exterieur',label:'Extérieur',children:[
+    {id:'exterieur',label:'Extérieur',topGen:true,children:[
       {id:'veste',label:'Veste',children:[{id:'veste-costume',label:'Veste de costume'}]},
       {id:'manteau',label:'Manteau',children:[{id:'impermeable',label:'Imperméable'}]},
       {id:'cape',label:'Cape',children:[{id:'cape-longue',label:'Cape longue'}]},
       {id:'chapeau',label:'Chapeau',children:[{id:'bonnet',label:'Bonnet'},{id:'casquette',label:'Casquette'},{id:'beret',label:'Béret'}]},
       {id:'gants',label:'Gants'},{id:'lunettes-soleil',label:'Lunettes de soleil'}
     ]},
-    {id:'chaussures',label:'Chaussures',children:[
+    {id:'chaussures',label:'Chaussures',topGen:true,children:[
       {id:'talons',label:'Talons'},
       {id:'ch-ouvertes',label:'Chaussures ouvertes',children:[{id:'escarpins',label:'Escarpins'},{id:'ballerines',label:'Ballerines'},{id:'sandales',label:'Sandales',children:[{id:'tongs',label:'Tongs'}]},{id:'sabots',label:'Sabots'},{id:'espadrilles',label:'Espadrilles'}]},
       {id:'ch-fermees',label:'Chaussures fermées',children:[{id:'bottes',label:'Bottes'},{id:'bottines',label:'Bottines'},{id:'lacets',label:'Chaussures à lacets'},{id:'mocassins',label:'Mocassins'}]},
       {id:'ch-informelles',label:'Chaussures informelles',children:[{id:'baskets',label:'Baskets'},{id:'tennis',label:'Tennis'},{id:'bottes-pluie',label:'Bottes de pluie'}]}
     ]},
-    {id:'accessoires',label:'Accessoires',children:[
+    {id:'accessoires',label:'Accessoires',topGen:true,children:[
       {id:'ceinture',label:'Ceinture',children:[{id:'ceinture-cuir',label:'Ceinture en cuir'},{id:'ceinture-large',label:'Ceinture large'}]},
       {id:'acc-costume',label:'Accessoires de costume',children:[{id:'cravate',label:'Cravate'},{id:'noeud-pap',label:'Nœud papillon'},{id:'bretelles',label:'Bretelles'}]},
       {id:'sac',label:'Sac',children:[{id:'tote',label:'Tote bag'},{id:'pochette',label:'Pochette'},{id:'sac-cuir',label:'Sac en cuir'}]},
       {id:'cheveux',label:'Cheveux',children:[{id:'peigne',label:'Peigne'},{id:'pince',label:'Pince'},{id:'serre-tete',label:'Serre-tête',children:[{id:'bandeau',label:'Bandeau'}]},{id:'barrette',label:'Barrette'},{id:'elastique',label:'Élastique',children:[{id:'chouchou',label:'Chouchou'}]}]},
-      {id:'bijou',label:'Bijou',children:[{id:'boutons-manchette',label:'Boutons de manchette'},{id:'broche',label:'Broche / épingle'},{id:'bracelet',label:'Bracelet'},{id:'collier',label:'Collier'},{id:'boucles',label:"Boucles d'oreille"},{id:'montre',label:'Montre'},{id:'bague',label:'Bague'}]}, 
-      {id:'eventail',label:'Éventail'}
+      {id:'bijou',label:'Bijou',children:[{id:'boutons-manchette',label:'Boutons de manchette'},{id:'broche',label:'Broche / épingle'},{id:'bracelet',label:'Bracelet'},{id:'collier',label:'Collier'},{id:'boucles',label:"Boucles d'oreille"},{id:'montre',label:'Montre'},{id:'bague',label:'Bague'}]}
     ]},
-    {id:'autres',label:'Autres',children:[
+    {id:'autres',label:'Autres',topGen:true,children:[
       {id:'maillot',label:'Maillot de bain',children:[{id:'bikini',label:'Bikini'},{id:'pareo',label:'Paréo'}]},
       {id:'sport',label:'Sport',children:[{id:'baskets-sport',label:'Baskets sport'},{id:'tshirt-sport',label:'T-shirt sport'},{id:'jogging',label:'Jogging'},{id:'maillot-natation',label:'Maillot de natation'}]}
     ]},
-    {id:'sous-vetements',label:'Sous-vêtements',children:[
+    {id:'sous-vetements',label:'Sous-vêtements',topGen:true,children:[
       {id:'collants',label:'Collants',children:[{id:'collants-fins',label:'Collants fins'}]},
       {id:'chaussettes',label:'Chaussettes',children:[{id:'socquettes',label:'Socquettes'},{id:'ch-longues',label:'Chaussettes longues'}]},
       {id:'vetement-corps',label:'Vêtement de corps',children:[{id:'petite-chemise',label:'Petite chemise'},{id:'longue-petite-chemise',label:'Longue petite chemise'}]},
@@ -729,7 +514,7 @@ const TAXONOMY = [
     {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'cuir',label:'Cuir'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'}
   ]},
   {id:'texture',label:'Texture',rootOnly:true,children:[
-    {id:'velours',label:'Velours'},{id:'dentelle',label:'Dentelle'},{id:'transp-tex',label:'Transparent'},{id:'jersey',label:'Jersey'}
+    {id:'velours-tex',label:'Velours'},{id:'dentelle',label:'Dentelle'},{id:'transp-tex',label:'Transparent'},{id:'jersey',label:'Jersey'}
   ]},
   {id:'motif',label:'Motif',rootOnly:true,children:[
     {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'uni',label:'Uni'}
@@ -748,118 +533,165 @@ const TAXONOMY = [
   ]}
 ];
 
+// Inject custom tags from localStorage into taxonomy
+function getTaxonomy(){
+  const custom = JSON.parse(localStorage.getItem('wardrobe_custom_tags')||'[]');
+  // deep clone base
+  const tax = JSON.parse(JSON.stringify(TAXONOMY_BASE));
+  custom.forEach(({label,parentId})=>{
+    const safeId='custom_'+label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+    const newNode={id:safeId,label};
+    // find parent and inject
+    function inject(nodes){
+      for(const n of nodes){
+        if(n.id===parentId){if(!n.children)n.children=[];n.children.push(newNode);return true;}
+        if(n.children&&inject(n.children))return true;
+      }return false;
+    }
+    if(!inject(tax)){tax.push(newNode);} // fallback: top-level
+  });
+  return tax;
+}
+
+let TAXONOMY = getTaxonomy();
+
 const parentOf={};
 function buildParents(nodes,parent){nodes.forEach(n=>{if(parent)parentOf[n.id]=parent.id;if(n.children)buildParents(n.children,n);});}
 buildParents(TAXONOMY,null);
 function ancestorsOf(id){const r=[];let c=parentOf[id];while(c){r.push(c);c=parentOf[c];}return r;}
 function isNegTag(id){let c=id;while(c){if(c==='etat'||c==='taille')return true;c=parentOf[c];}return false;}
-function isRootOnly(id){const n=TAXONOMY.find(x=>x.id===id);return n&&n.rootOnly;}
+function isRootOnly(id){return !!findNode(id,TAXONOMY)?.rootOnly;}
+function findNode(id,nodes){for(const n of nodes){if(n.id===id)return n;if(n.children){const f=findNode(id,n.children);if(f)return f;}}return null;}
+function isTopGen(id){// first-generation children of 'type'
+  const typeNode=findNode('type',TAXONOMY);
+  return typeNode&&typeNode.children&&typeNode.children.some(c=>c.id===id);
+}
 
-// ════════════════════════════════════════════════
+// ── All tag IDs flat ──
+function allTagIds(nodes=TAXONOMY,res=[]){nodes.forEach(n=>{res.push(n.id);if(n.children)allTagIds(n.children,res);});return res;}
+function allTagLabels(){const r={};function walk(nodes){nodes.forEach(n=>{r[n.id]=n.label;if(n.children)walk(n.children);});}walk(TAXONOMY);return r;}
+const TAG_LABELS=allTagLabels();
+
+// ══════════════════════════════════════════════════
 // STATE
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 let items=[],outfits={},weather={city:'',data:null,fetched:0},locationHistory=[];
 let activeInclTags=[],activeExclTags=[],currentId=null,outfitDay=null;
 let calView='today',calYear,calMonth,diceResult=[];
 let multiSelectMode=false,multiSelected=new Set();
 let todayOffset=0;
-let currentTheme = 'theme-sauge-light';
+let gridCols=3;
+// Dice filter state
+let diceInclTags=[];  // strict/at-least-one positive filters
+let diceExclTags=[];  // negative filters
 
 const today=new Date();
-calYear=today.getFullYear(); calMonth=today.getMonth();
+calYear=today.getFullYear();calMonth=today.getMonth();
 
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // INDEXEDDB
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 let idb;
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('garderobe4',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('kv');r.onsuccess=e=>{idb=e.target.result;res();};r.onerror=()=>rej(r.error);});}
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('garderobe5',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('kv');r.onsuccess=e=>{idb=e.target.result;res();};r.onerror=()=>rej(r.error);});}
 function idbGet(k){return new Promise((res,rej)=>{const r=idb.transaction('kv','readonly').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 function idbSet(k,v){return new Promise((res,rej)=>{const r=idb.transaction('kv','readwrite').objectStore('kv').put(v,k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
-async function loadData(){items=(await idbGet('items'))||[];outfits=(await idbGet('outfits'))||{};weather=(await idbGet('weather'))||{city:'',data:null,fetched:0};locationHistory=(await idbGet('locHistory'))||[];activeInclTags=(await idbGet('activeInclTags'))||[];activeExclTags=(await idbGet('activeExclTags'))||[];}
-async function saveData(){await idbSet('items',items);await idbSet('outfits',outfits);await idbSet('weather',weather);await idbSet('locHistory',locationHistory);await idbSet('activeInclTags',activeInclTags);await idbSet('activeExclTags',activeExclTags);}
+async function loadData(){
+  items=(await idbGet('items'))||[];outfits=(await idbGet('outfits'))||{};
+  weather=(await idbGet('weather'))||{city:'',data:null,fetched:0};
+  locationHistory=(await idbGet('locHistory'))||[];
+  activeInclTags=(await idbGet('activeInclTags'))||[];
+  activeExclTags=(await idbGet('activeExclTags'))||[];
+  gridCols=(await idbGet('gridCols'))||3;
+  document.documentElement.style.setProperty('--grid-cols',gridCols);
+  document.getElementById('grid-col-label').textContent=gridCols;
+}
+async function saveData(){
+  await idbSet('items',items);await idbSet('outfits',outfits);
+  await idbSet('weather',weather);await idbSet('locHistory',locationHistory);
+  await idbSet('activeInclTags',activeInclTags);await idbSet('activeExclTags',activeExclTags);
+  await idbSet('gridCols',gridCols);
+}
 
-// ════════════════════════════════════════════════
-// TAXONOMY : catégories-mères cochables
-// ════════════════════════════════════════════════
-function buildTaxUI(container, checkedIds, mode='check'){
+// ══════════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════════
+function changeTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('wr_theme',t);}
+function toggleDarkMode(on){if(on)document.documentElement.setAttribute('data-mode','dark');else document.documentElement.removeAttribute('data-mode');localStorage.setItem('wr_dark',on?'1':'0');}
+function loadTheme(){
+  const t=localStorage.getItem('wr_theme')||'sauge';
+  const d=localStorage.getItem('wr_dark')==='1';
+  changeTheme(t);toggleDarkMode(d);
+  const sel=document.getElementById('theme-select');
+  if(sel)sel.value=t;
+  const tog=document.getElementById('dark-mode-toggle');
+  if(tog)tog.checked=d;
+}
+
+// ══════════════════════════════════════════════════
+// GRID COLUMNS 
+// ══════════════════════════════════════════════════
+function cycleGridCols(){
+  const opts=[2,3,4,5];
+  const idx=opts.indexOf(gridCols);
+  gridCols=opts[(idx+1)%opts.length];
+  document.documentElement.style.setProperty('--grid-cols',gridCols);
+  document.getElementById('grid-col-label').textContent=gridCols;
+  saveData();
+}
+
+// ══════════════════════════════════════════════════
+// TAXONOMY UI —  majuscules 1ère génération seulement
+// ══════════════════════════════════════════════════
+function buildTaxUI(container,checkedIds,mode='check'){
   container.innerHTML='';
   TAXONOMY.forEach(node=>{
     if(!node.children){
-      // top-level leaf
-      const row=document.createElement('div');
-      row.className='tax-row';
+      const row=document.createElement('div');row.className='tax-row';
       row.innerHTML=`<input type="checkbox" id="tx-${mode}-${node.id}" value="${node.id}" ${checkedIds.includes(node.id)?'checked':''}><label for="tx-${mode}-${node.id}">${node.label}</label>`;
       container.appendChild(row);
-    } else {
-      container.appendChild(buildTaxSection(node,checkedIds,mode));
-    }
+    }else{container.appendChild(buildTaxSection(node,checkedIds,mode,false));}
   });
 }
 
-function buildTaxSection(node, checkedIds, mode){
+function buildTaxSection(node,checkedIds,mode,isTopGen){
   const isNeg=node.neg||isNegTag(node.id);
   const sec=document.createElement('div');
   sec.className='tax-section'+(isNeg?' tax-neg':'');
-
-  const header=document.createElement('div');
-  header.className='tax-section-header';
-
-  // Checkbox on parent only if not rootOnly
+  const header=document.createElement('div');header.className='tax-section-header';
   if(!node.rootOnly){
-    const cb=document.createElement('input');
-    cb.type='checkbox'; cb.id=`tx-${mode}-${node.id}`; cb.value=node.id;
-    cb.checked=checkedIds.includes(node.id);
-    cb.style.accentColor='var(--accent)';
-    cb.onclick=e=>e.stopPropagation();
-    header.appendChild(cb);
+    const cb=document.createElement('input');cb.type='checkbox';cb.id=`tx-${mode}-${node.id}`;cb.value=node.id;cb.checked=checkedIds.includes(node.id);cb.onclick=e=>e.stopPropagation();header.appendChild(cb);
   }
-
   const lbl=document.createElement('span');
-  lbl.className='tax-section-toggle';
-  lbl.textContent=node.label;
-  lbl.onclick=()=>sec.classList.toggle('open');
-  header.appendChild(lbl);
-
-  const arrow=document.createElement('button');
-  arrow.className='tax-section-arrow';
-  arrow.textContent='›';
-  arrow.onclick=e=>{e.stopPropagation();sec.classList.toggle('open');};
-  header.appendChild(arrow);
+  //  — majuscules sur 1ère génération de type (topGen) seulement
+  lbl.className='tax-section-toggle'+(isTopGen?' tax-top-gen':'');
+  lbl.textContent=node.label;lbl.onclick=()=>sec.classList.toggle('open');header.appendChild(lbl);
+  const arrow=document.createElement('button');arrow.className='tax-section-arrow';arrow.textContent='›';arrow.onclick=e=>{e.stopPropagation();sec.classList.toggle('open');};header.appendChild(arrow);
   sec.appendChild(header);
-
-  const children=document.createElement('div');
-  children.className='tax-children';
   if(node.children){
+    const ch=document.createElement('div');ch.className='tax-children';
     node.children.forEach(child=>{
-      if(child.children){
-        children.appendChild(buildTaxSection(child,checkedIds,mode));
-      } else {
-        const row=document.createElement('div');
-        row.className='tax-row';
+      // topGen = direct children of 'type'
+      const childIsTopGen=node.id==='type';
+      if(child.children){ch.appendChild(buildTaxSection(child,checkedIds,mode,childIsTopGen));}
+      else{const row=document.createElement('div');row.className='tax-row';
         row.innerHTML=`<input type="checkbox" id="tx-${mode}-${child.id}" value="${child.id}" ${checkedIds.includes(child.id)?'checked':''}><label for="tx-${mode}-${child.id}">${child.label}</label>`;
-        children.appendChild(row);
-      }
+        ch.appendChild(row);}
     });
+    sec.appendChild(ch);
   }
-  sec.appendChild(children);
   return sec;
 }
+function getCheckedTags(container){return[...container.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);}
 
-function getCheckedTags(container){return [...container.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);}
-
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // ADD ITEMS
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 let pendingPhotos=[];
-function openAdd(){pendingPhotos=[];document.getElementById('add-previews').innerHTML='';document.getElementById('file-new').value='';buildTaxUI(document.getElementById('add-tax-wrap'),[]);open('ov-add');}
-
+function openAdd(){pendingPhotos=[];document.getElementById('add-previews').innerHTML='';document.getElementById('file-new').value='';TAXONOMY=getTaxonomy();buildTaxUI(document.getElementById('add-tax-wrap'),[]);openOverlay('ov-add');}
 document.getElementById('file-new').addEventListener('change',function(){
-  const files=[...this.files];
-  const wrap=document.getElementById('add-previews');
-  wrap.innerHTML='';pendingPhotos=[];
-  files.forEach(f=>{const reader=new FileReader();reader.onload=e=>{pendingPhotos.push(e.target.result);const img=document.createElement('img');img.src=e.target.result;img.style.cssText='width:64px;height:64px;object-fit:contain;border-radius:8px;';wrap.appendChild(img);};reader.readAsDataURL(f);});
+  const files=[...this.files];const wrap=document.getElementById('add-previews');wrap.innerHTML='';pendingPhotos=[];
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{pendingPhotos.push(e.target.result);const img=document.createElement('img');img.src=e.target.result;img.style.cssText='width:64px;height:64px;object-fit:contain;border-radius:8px;background:var(--bg)';wrap.appendChild(img);};r.readAsDataURL(f);});
 });
-
 async function saveNewItems(){
   if(!pendingPhotos.length){alert('Choisissez au moins une photo.');return;}
   const tags=getCheckedTags(document.getElementById('add-tax-wrap'));
@@ -869,40 +701,29 @@ async function saveNewItems(){
   await saveData();pendingPhotos=[];closeAll();renderInventory();
 }
 
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // MULTI-SELECT
-// ════════════════════════════════════════════════
-function enterMultiSelect(id){
-  multiSelectMode=true;multiSelected=new Set([id]);
-  document.getElementById('multi-toolbar').classList.add('visible');
-  renderInventory();updateMultiCount();
-}
+// ══════════════════════════════════════════════════
+function enterMultiSelect(id){multiSelectMode=true;multiSelected=new Set([id]);document.getElementById('multi-toolbar').classList.add('visible');renderInventory();updateMultiCount();}
 function cancelMultiSelect(){multiSelectMode=false;multiSelected=new Set();document.getElementById('multi-toolbar').classList.remove('visible');renderInventory();}
 function updateMultiCount(){document.getElementById('multi-count').textContent=multiSelected.size+' sélectionné(s)';}
 function toggleMultiItem(id){if(multiSelected.has(id))multiSelected.delete(id);else multiSelected.add(id);updateMultiCount();renderInventory();}
-
-function openMultiTag(){
-  document.getElementById('multi-tag-title').textContent=`tagger ${multiSelected.size} article(s)`;
-  buildTaxUI(document.getElementById('multi-tax-wrap'),[],'multi');
-  open('ov-multi-tag');
-}
+function openMultiTag(){document.getElementById('multi-tag-title').textContent=`tagger ${multiSelected.size} article(s)`;TAXONOMY=getTaxonomy();buildTaxUI(document.getElementById('multi-tax-wrap'),[],'multi');openOverlay('ov-multi-tag');}
 async function saveMultiTags(){
-  const tags=getCheckedTags(document.getElementById('multi-tax-wrap'));
-  if(!tags.length){closeAll();return;}
-  const toAdd=new Set(tags);
-  tags.forEach(t=>ancestorsOf(t).filter(a=>!isRootOnly(a)).forEach(a=>toAdd.add(a)));
-  multiSelected.forEach(id=>{
-    const item=items.find(i=>i.id===id);
-    if(!item)return;
-    toAdd.forEach(t=>{if(!item.tags.includes(t))item.tags.push(t);});
-  });
+  const tags=getCheckedTags(document.getElementById('multi-tax-wrap'));if(!tags.length){closeAll();return;}
+  const toAdd=new Set(tags);tags.forEach(t=>ancestorsOf(t).filter(a=>!isRootOnly(a)).forEach(a=>toAdd.add(a)));
+  multiSelected.forEach(id=>{const item=items.find(i=>i.id===id);if(!item)return;toAdd.forEach(t=>{if(!item.tags.includes(t))item.tags.push(t);});});
   await saveData();cancelMultiSelect();closeAll();renderInventory();
 }
 
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // INVENTORY
-// ════════════════════════════════════════════════
-function filteredItems(){return items.filter(item=>{if(activeInclTags.length&&!activeInclTags.some(t=>item.tags.includes(t)))return false;if(activeExclTags.some(t=>item.tags.includes(t)))return false;return true;});}
+// ══════════════════════════════════════════════════
+function filteredItems(){return items.filter(item=>{
+  if(activeInclTags.length&&!activeInclTags.some(t=>item.tags.includes(t)))return false;
+  if(activeExclTags.some(t=>item.tags.includes(t)))return false;
+  return true;
+});}
 
 function renderInventory(){
   renderActiveFiltersRow();
@@ -910,8 +731,6 @@ function renderInventory(){
   document.getElementById('wardrobe-grid').innerHTML=list.length
     ?list.map(item=>{
       const hasneg=item.tags.some(t=>isNegTag(t));
-      const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t))&&!isNegTag(t));
-      const topTag=leafTags[0]||'';
       const isSel=multiSelected.has(item.id);
       return `<div class="g-item${isSel?' selected-multi':''}" onclick="handleGridTap('${item.id}')" oncontextmenu="enterMultiSelect('${item.id}');return false;">
         <img src="${item.photo}" loading="lazy" alt="">
@@ -920,29 +739,24 @@ function renderInventory(){
     }).join('')
     :`<div class="empty" style="grid-column:1/-1">${items.length?'aucun résultat':'aucun vêtement — appuyez sur +'}</div>`;
 }
-
-function handleGridTap(id){
-  if(multiSelectMode){toggleMultiItem(id);}
-  else{openDetail(id);}
-}
-
+function handleGridTap(id){if(multiSelectMode)toggleMultiItem(id);else openDetail(id);}
 function renderActiveFiltersRow(){
-  const row=document.getElementById('active-filters-row');
-  row.innerHTML=[...activeInclTags.map(t=>`<button class="f-pill active" onclick="removeInclFilter('${t}')">${t} ×</button>`),...activeExclTags.map(t=>`<button class="f-pill neg-active" onclick="removeExclFilter('${t}')">${t} ×</button>`)].join('');
+  document.getElementById('active-filters-row').innerHTML=[
+    ...activeInclTags.map(t=>`<button class="f-pill active" onclick="removeInclFilter('${t}')">${TAG_LABELS[t]||t} ×</button>`),
+    ...activeExclTags.map(t=>`<button class="f-pill neg-active" onclick="removeExclFilter('${t}')">${TAG_LABELS[t]||t} ×</button>`)
+  ].join('');
 }
 function removeInclFilter(t){activeInclTags=activeInclTags.filter(x=>x!==t);saveData();renderInventory();}
 function removeExclFilter(t){activeExclTags=activeExclTags.filter(x=>x!==t);saveData();renderInventory();}
-
-function openFilterSheet(){buildTaxUI(document.getElementById('filter-tax-wrap'),[...activeInclTags,...activeExclTags],'filter');open('ov-filter');}
+function openFilterSheet(){TAXONOMY=getTaxonomy();buildTaxUI(document.getElementById('filter-tax-wrap'),[...activeInclTags,...activeExclTags],'filter');openOverlay('ov-filter');}
 async function applyFilters(){const all=getCheckedTags(document.getElementById('filter-tax-wrap'));activeInclTags=all.filter(t=>!isNegTag(t));activeExclTags=all.filter(t=>isNegTag(t));await saveData();closeAll();renderInventory();}
 async function clearFilters(){activeInclTags=[];activeExclTags=[];await saveData();closeAll();renderInventory();}
 
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // ITEM DETAIL
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 function openDetail(id){
-  currentId=id;
-  const item=items.find(i=>i.id===id);
+  currentId=id;const item=items.find(i=>i.id===id);
   document.getElementById('detail-photo').src=item.photo;
   const firstWear=item.wearDates.length?new Date(Math.min(...item.wearDates)):null;
   const daysSince=firstWear?Math.round((Date.now()-firstWear)/86400000):null;
@@ -951,31 +765,25 @@ function openDetail(id){
     <div class="stat-cell"><div class="stat-num">${item.wears}</div><div class="stat-lbl">ports</div></div>
     <div class="stat-cell"><div class="stat-num">${freq?freq+'j':'—'}</div><div class="stat-lbl">fréquence</div></div>
     <div class="stat-cell"><div class="stat-num">${item.wearDates.length?new Date(Math.max(...item.wearDates)).toLocaleDateString('fr',{day:'numeric',month:'short'}):'—'}</div><div class="stat-lbl">dernier port</div></div>`;
-  // FIX 3 — afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres)
   const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));
-  document.getElementById('detail-tags-display').innerHTML=leafTags.map(t=>`<span class="d-tag${isNegTag(t)?' neg':''}">${t}</span>`).join('');
-  const coItems={};
-  Object.values(outfits).forEach(o=>{if(o.pieces&&o.pieces.includes(id))o.pieces.forEach(pid=>{if(pid!==id)coItems[pid]=(coItems[pid]||0)+1;});});
+  document.getElementById('detail-tags-display').innerHTML=leafTags.map(t=>`<span class="d-tag${isNegTag(t)?' neg':''}">${TAG_LABELS[t]||t}</span>`).join('');
+  const coItems={};Object.values(outfits).forEach(o=>{if(o.pieces&&o.pieces.includes(id))o.pieces.forEach(pid=>{if(pid!==id)coItems[pid]=(coItems[pid]||0)+1;});});
   const topCo=Object.entries(coItems).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const wwr=document.getElementById('worn-with-row'),wwl=document.getElementById('worn-with-lbl');
   if(topCo.length){wwl.style.display='block';wwr.innerHTML=topCo.map(([pid])=>{const pi=items.find(i=>i.id===pid);return pi?`<img class="worn-with-thumb" src="${pi.photo}" onclick="openDetail('${pid}')" alt="">`:''}).join('');}
   else{wwl.style.display='none';wwr.innerHTML='';}
-  open('ov-detail');
+  openOverlay('ov-detail');
 }
-
 function openEditTags(){
   const item=items.find(i=>i.id===currentId);
   const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));
-  buildTaxUI(document.getElementById('edit-tax-wrap'),leafTags,'edit');
-  open('ov-edit-tags');
+  TAXONOMY=getTaxonomy();buildTaxUI(document.getElementById('edit-tax-wrap'),leafTags,'edit');openOverlay('ov-edit-tags');
 }
 async function saveTags(){
   const item=items.find(i=>i.id===currentId);
   const chosen=getCheckedTags(document.getElementById('edit-tax-wrap'));
-  const allTags=new Set(chosen);
-  chosen.forEach(t=>ancestorsOf(t).filter(a=>!isRootOnly(a)).forEach(a=>allTags.add(a)));
-  item.tags=[...allTags];
-  await saveData();openDetail(currentId);renderInventory();
+  const allTags=new Set(chosen);chosen.forEach(t=>ancestorsOf(t).filter(a=>!isRootOnly(a)).forEach(a=>allTags.add(a)));
+  item.tags=[...allTags];await saveData();openDetail(currentId);renderInventory();
 }
 async function deleteItem(){
   if(!confirm('Supprimer ce vêtement ?'))return;
@@ -983,51 +791,39 @@ async function deleteItem(){
   Object.keys(outfits).forEach(d=>{if(outfits[d].pieces)outfits[d].pieces=outfits[d].pieces.filter(id=>id!==currentId);if(!outfits[d].pieces||!outfits[d].pieces.length)delete outfits[d];});
   await saveData();closeAll();renderInventory();
 }
-function wearToday(){closeAll();switchTab('cal');calView='today';todayOffset=0;const d=fmtDate(today);setTimeout(()=>openOutfitDay(d),80);}
+function wearToday(){closeAll();switchTab('cal');calView='today';todayOffset=0;setTimeout(()=>openOutfitDay(fmtDate(today)),80);}
 
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // CALENDAR
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const DAYS_SHORT=['L','M','M','J','V','S','D'];
 function fmtDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function dateFromOffset(offset){const d=new Date(today);d.setDate(d.getDate()+offset);return d;}
-
-function cycleCalView(){const views=['today','month','list'];calView=views[(views.indexOf(calView)+1)%3];renderCalendar();}
+function dateFromOffset(off){const d=new Date(today);d.setDate(d.getDate()+off);return d;}
+function cycleCalView(){const v=['today','month','list'];calView=v[(v.indexOf(calView)+1)%3];renderCalendar();}
 
 function renderCalendar(){
   const labels={today:'vue mensuelle',month:'vue liste',list:'tenue du jour'};
   document.getElementById('cal-view-btn').textContent=labels[calView];
   const el=document.getElementById('cal-content');
-
-  // vue tenue du jour avec navigation ←→
   if(calView==='today'){
-    const d=dateFromOffset(todayOffset);
-    const ds=fmtDate(d);
-    const o=outfits[ds];
-    // afficher snapshot canvas si disponible, sinon thumbs
-    let outfitHtml='';
-    if(o&&o.snapshot){
-      outfitHtml=`<img class="today-snapshot" src="${o.snapshot}" alt="tenue">`;
-    } else if(o&&o.pieces&&o.pieces.length){
-      const thumbs=o.pieces.map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="today-thumb" src="${it.photo}" alt="">`:''}).join('');
-      outfitHtml=`<div class="today-thumbs">${thumbs}</div>`;
-    } else {
-      outfitHtml=`<p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:.75rem;">aucune tenue enregistrée</p>`;
-    }
-    const label=todayOffset===0?`aujourd'hui, ${d.getDate()} ${MONTHS[d.getMonth()]}`:d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+    const d=dateFromOffset(todayOffset),ds=fmtDate(d),o=outfits[ds];
+    let html='';
+    //  — snapshot sur fond --bg
+    if(o&&o.snapshot)html=`<img class="today-snapshot" src="${o.snapshot}" alt="tenue" style="background:var(--bg)">`;
+    else if(o&&o.pieces&&o.pieces.length)html=`<div class="today-thumbs">${o.pieces.map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="today-thumb" src="${it.photo}" alt="">`:''}).join('')}</div>`;
+    else html=`<p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:.75rem;">aucune tenue enregistrée</p>`;
+    const lbl=todayOffset===0?`aujourd'hui, ${d.getDate()} ${MONTHS[d.getMonth()]}`:d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
     el.innerHTML=`<div class="today-outfit-area">
       <div class="today-nav">
         <button class="today-nav-btn" onclick="todayOffset--;renderCalendar()">‹</button>
-        <span class="today-label">${label}</span>
+        <span class="today-label">${lbl}</span>
         <button class="today-nav-btn" onclick="todayOffset++;renderCalendar()">›</button>
-      </div>
-      ${outfitHtml}
+      </div>${html}
       <button class="btn btn-p btn-sm" onclick="openOutfitDay('${ds}')">composer la tenue</button>
     </div>`;
     return;
   }
-
   if(calView==='month'){
     const first=new Date(calYear,calMonth,1),last=new Date(calYear,calMonth+1,0);
     let dow=first.getDay();if(dow===0)dow=7;
@@ -1045,262 +841,285 @@ function renderCalendar(){
     html+='<p class="section-lbl" style="margin-top:.75rem">historique</p>';
     html+=entries.length?entries.map(([ds,o])=>{
       const[,m,day]=ds.split('-');
-      // afficher snapshot dans liste si dispo
-      const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
+      const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;background:var(--bg)" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
       return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
     }).join(''):'<p class="empty" style="padding:1rem 0">aucune tenue ce mois</p>';
     el.innerHTML=html;return;
   }
-
   if(calView==='list'){
     const entries=Object.entries(outfits).filter(([,o])=>o.pieces&&o.pieces.length).sort((a,b)=>b[0].localeCompare(a[0]));
     el.innerHTML=entries.length?entries.map(([ds,o])=>{
       const[,m,day]=ds.split('-');
-      const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
+      const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;background:var(--bg)" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
       return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
     }).join(''):'<p class="empty">aucune tenue enregistrée</p>';
   }
 }
-
 function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
 
-// ════════════════════════════════════════════════
-// OUTFIT + CANVAS
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
+// PIECE FILTER (autocomplete)
+// ══════════════════════════════════════════════════
+let activePieceTags=[];
+
+function onPieceFilterInput(val){
+  const sug=document.getElementById('piece-suggestions');
+  if(!val.trim()){sug.style.display='none';return;}
+  // collect all tags used in items
+  const usedTags=new Set();items.forEach(it=>it.tags.forEach(t=>usedTags.add(t)));
+  const matches=[...usedTags].filter(t=>t.includes(val.toLowerCase())||(TAG_LABELS[t]&&TAG_LABELS[t].toLowerCase().includes(val.toLowerCase()))).slice(0,10);
+  if(!matches.length){sug.style.display='none';return;}
+  sug.innerHTML=matches.map(t=>`<div class="piece-sug-item" onclick="addPieceTag('${t}')">${TAG_LABELS[t]||t}</div>`).join('');
+  sug.style.display='block';
+}
+function onPieceFilterKey(e){if(e.key==='Enter'){const val=e.target.value.trim();if(val){addPieceTag(val);}}}
+function addPieceTag(t){
+  if(!activePieceTags.includes(t))activePieceTags.push(t);
+  document.getElementById('piece-filter-input').value='';
+  document.getElementById('piece-suggestions').style.display='none';
+  renderActivePieceTags();filterPieces();
+}
+function removePieceTag(t){activePieceTags=activePieceTags.filter(x=>x!==t);renderActivePieceTags();filterPieces();}
+function renderActivePieceTags(){
+  document.getElementById('active-piece-tags').innerHTML=activePieceTags.map(t=>`<span class="piece-tag-chip" onclick="removePieceTag('${t}')">${TAG_LABELS[t]||t} ×</span>`).join('');
+}
+function filterPieces(){
+  document.querySelectorAll('#outfit-piece-selector .piece-opt').forEach(el=>{
+    if(!activePieceTags.length){el.classList.remove('hidden-piece');return;}
+    const id=el.dataset.id;const item=items.find(i=>i.id===id);
+    const match=item&&activePieceTags.every(t=>item.tags.includes(t)||item.tags.some(tag=>(TAG_LABELS[tag]||tag).toLowerCase()===t.toLowerCase()));
+    el.classList.toggle('hidden-piece',!match);
+  });
+}
+
+// ══════════════════════════════════════════════════
+// OUTFIT DAY + CANVAS
+// ══════════════════════════════════════════════════
 let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
+let canvasCSSW=0,canvasCSSH=0;
 
 function openOutfitDay(dateStr){
-  outfitDay=dateStr;
+  outfitDay=dateStr;activePieceTags=[];
+  document.getElementById('piece-filter-input').value='';
+  document.getElementById('piece-suggestions').style.display='none';
+  renderActivePieceTags();
   const[,m,d]=dateStr.split('-');
   document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
   const o=outfits[dateStr],selIds=(o&&o.pieces)?o.pieces:[];
   document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
   document.getElementById('outfit-piece-selector').innerHTML=items.map(item=>
     `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
-  
   canvas=document.getElementById('montage-canvas');
   const wrap=document.getElementById('canvas-wrap');
-  
-  // FIX RETINA / HIGH DPI : Optimisation de la résolution
-  const dpr = window.devicePixelRatio || 1;
-  const cssWidth = wrap.offsetWidth || 320;
-  const cssHeight = cssWidth / 0.75;
-  
-  canvas.width = cssWidth * dpr;
-  canvas.height = cssHeight * dpr;
-  canvas.style.width = cssWidth + 'px';
-  canvas.style.height = cssHeight + 'px';
-  
-  ctx=canvas.getContext('2d');
-  ctx.scale(dpr, dpr); // Met à l'échelle le contexte pour le dessin haute résolution
-  
+  // haute résolution, ratio correct
+  const dpr=window.devicePixelRatio||1;
+  canvasCSSW=wrap.clientWidth||320;
+  canvasCSSH=wrap.clientHeight||canvasCSSW;
+  canvas.width=canvasCSSW*dpr;canvas.height=canvasCSSH*dpr;
+  canvas.style.width=canvasCSSW+'px';canvas.style.height=canvasCSSH+'px';
+  ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  //  — fond bg pas noir
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f6f5f2';
+  ctx.fillRect(0,0,canvasCSSW,canvasCSSH);
   canvasPieces=[];
   const loadPieces=selIds.map((id,idx)=>new Promise(res=>{
     const item=items.find(i=>i.id===id);if(!item)return res();
-    const img=new Image();
-    img.onload=()=>{
-      const size=cssWidth*0.28;
-      canvasPieces.push({id,img,x:40+(idx%3)*((cssWidth-80)/3),y:40+Math.floor(idx/3)*((cssHeight-80)/3),w:size,h:size,rot:0,selected:false});
-      res();
-    };
+    const img=new Image();img.onload=()=>{
+      const size=canvasCSSW*0.3;
+      canvasPieces.push({id,img,x:20+(idx%3)*((canvasCSSW-40)/3),y:20+Math.floor(idx/3)*((canvasCSSH-40)/3),w:size,h:size,rot:0,selected:false});res();};
     img.src=item.photo;
   }));
   Promise.all(loadPieces).then(drawCanvas);
-  setupCanvasEvents();open('ov-outfit');
+  setupCanvasEvents();openOverlay('ov-outfit');
 }
 
 function drawCanvas(){
   if(!ctx)return;
-  // Nettoie la zone en se basant sur les dimensions CSS réelles transmises à ctx.scale
-  const dpr = window.devicePixelRatio || 1;
-  ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-  
+  //  — fond bg
+  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f6f5f2';
+  ctx.fillStyle=bg;ctx.fillRect(0,0,canvasCSSW,canvasCSSH);
   canvasPieces.forEach(p=>{
-    ctx.save();
-    ctx.translate(p.x+p.w/2,p.y+p.h/2);
-    ctx.rotate(p.rot*Math.PI/180);
-    ctx.drawImage(p.img,-p.w/2,-p.h/2,p.w,p.h);
-    if(p.selected){
-      ctx.strokeStyle='#c47c5a';
-      ctx.lineWidth=2;
-      ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h);
-    }
+    ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot*Math.PI/180);
+    //  — dessiner avec ratio original de l'image
+    const ar=p.img.naturalWidth/p.img.naturalHeight;
+    let dw=p.w,dh=p.h;
+    if(ar>1){dh=p.w/ar;}else{dw=p.h*ar;}
+    ctx.drawImage(p.img,-dw/2,-dh/2,dw,dh);
+    if(p.selected){ctx.strokeStyle='var(--accent)';ctx.lineWidth=2;ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h);}
     ctx.restore();
   });
-}
-  
-function filterOutfitPieces(query) {
-  const cleanQuery = query.toLowerCase().trim();
-  const options = document.querySelectorAll('#outfit-piece-selector .piece-opt');
-  
-  options.forEach(opt => {
-    const itemId = opt.getAttribute('data-id');
-    // Si votre logique stocke les objets vêtements globaux dans un tableau (ex: `wardrobeItems`) :
-    const item = typeof wardrobeItems !== 'undefined' ? wardrobeItems.find(i => i.id == itemId) : null;
-    
-    if (!cleanQuery) {
-      opt.style.display = 'block';
-    } else if (item && item.tags) {
-      const match = item.tags.some(t => t.toLowerCase().includes(cleanQuery));
-      opt.style.display = match ? 'block' : 'none';
-    } else {
-      // Sécurité par défaut si les objets ne sont pas encore chargés globalement
-      opt.style.display = 'block';
-    }
-  });
-}
-  
-function openOutfitDay(dateStr){
-  outfitDay=dateStr;
-  const[,m,d]=dateStr.split('-');
-  document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
-  const o=outfits[dateStr],selIds=(o&&o.pieces)?o.pieces:[];
-  document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
-  document.getElementById('outfit-piece-selector').innerHTML=items.map(item=>
-    `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
-  canvas=document.getElementById('montage-canvas');
-  const wrap=document.getElementById('canvas-wrap');
-  canvas.width=wrap.offsetWidth||320;canvas.height=canvas.width/0.75;
-  ctx=canvas.getContext('2d');canvasPieces=[];
-  const loadPieces=selIds.map((id,idx)=>new Promise(res=>{
-    const item=items.find(i=>i.id===id);if(!item)return res();
-    const img=new Image();
-    img.onload=()=>{const size=canvas.width*0.28;canvasPieces.push({id,img,x:40+(idx%3)*((canvas.width-80)/3),y:40+Math.floor(idx/3)*((canvas.height-80)/3),w:size,h:size,rot:0,selected:false});res();};
-    img.src=item.photo;
-  }));
-  Promise.all(loadPieces).then(drawCanvas);
-  setupCanvasEvents();open('ov-outfit');
 }
 
 function togglePiece(id){
   const existing=canvasPieces.findIndex(p=>p.id===id);
-  if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id).classList.remove('on-canvas');}
-  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=canvas.width*0.28;canvasPieces.push({id,img,x:canvas.width/2-size/2,y:canvas.height/2-size/2,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
+  if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id)?.classList.remove('on-canvas');}
+  else{
+    const item=items.find(i=>i.id===id);if(!item)return;
+    const img=new Image();img.onload=()=>{
+      const size=canvasCSSW*0.3;
+      canvasPieces.push({id,img,x:canvasCSSW/2-size/2,y:canvasCSSH/2-size/2,w:size,h:size,rot:0,selected:false});drawCanvas();};
+    img.src=item.photo;document.getElementById('popt-'+id)?.classList.add('on-canvas');
+  }
   drawCanvas();
 }
 
-function drawCanvas(){if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);canvasPieces.forEach(p=>{ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot*Math.PI/180);ctx.drawImage(p.img,-p.w/2,-p.h/2,p.w,p.h);if(p.selected){ctx.strokeStyle='#c47c5a';ctx.lineWidth=2;ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h);}ctx.restore();});}
 function hitTest(x,y){for(let i=canvasPieces.length-1;i>=0;i--){const p=canvasPieces[i],dx=x-(p.x+p.w/2),dy=y-(p.y+p.h/2),cos=Math.cos(-p.rot*Math.PI/180),sin=Math.sin(-p.rot*Math.PI/180),lx=cos*dx-sin*dy,ly=sin*dx+cos*dy;if(Math.abs(lx)<p.w/2&&Math.abs(ly)<p.h/2)return i;}return -1;}
-function getCanvasXY(e){const rect=canvas.getBoundingClientRect(),scaleX=canvas.width/rect.width,scaleY=canvas.height/rect.height,src=e.touches?e.touches[0]:e;return{x:(src.clientX-rect.left)*scaleX,y:(src.clientY-rect.top)*scaleY};}
+function getCanvasXY(e){const rect=canvas.getBoundingClientRect(),sx=canvasCSSW/rect.width,sy=canvasCSSH/rect.height,src=e.touches?e.touches[0]:e;return{x:(src.clientX-rect.left)*sx,y:(src.clientY-rect.top)*sy};}
 
 function setupCanvasEvents(){
-  canvas.onmousedown=canvas.ontouchstart=e=>{e.preventDefault();const{x,y}=getCanvasXY(e),idx=hitTest(x,y);canvasPieces.forEach(p=>p.selected=false);if(idx>=0){canvasPieces[idx].selected=true;selectedPiece=idx;dragState={startX:x,startY:y,origX:canvasPieces[idx].x,origY:canvasPieces[idx].y};const p=canvasPieces.splice(idx,1)[0];canvasPieces.push(p);selectedPiece=canvasPieces.length-1;}else{selectedPiece=null;}drawCanvas();};
+  canvas.onmousedown=canvas.ontouchstart=e=>{
+    e.preventDefault();const{x,y}=getCanvasXY(e),idx=hitTest(x,y);
+    canvasPieces.forEach(p=>p.selected=false);
+    if(idx>=0){canvasPieces[idx].selected=true;selectedPiece=idx;dragState={startX:x,startY:y,origX:canvasPieces[idx].x,origY:canvasPieces[idx].y};const p=canvasPieces.splice(idx,1)[0];canvasPieces.push(p);selectedPiece=canvasPieces.length-1;}
+    else selectedPiece=null;
+    drawCanvas();};
   canvas.onmousemove=canvas.ontouchmove=e=>{e.preventDefault();if(selectedPiece===null||!dragState)return;const{x,y}=getCanvasXY(e);canvasPieces[selectedPiece].x=dragState.origX+(x-dragState.startX);canvasPieces[selectedPiece].y=dragState.origY+(y-dragState.startY);drawCanvas();};
   canvas.onmouseup=canvas.ontouchend=()=>{dragState=null;};
 }
 
 function canvasClear(){canvasPieces=[];document.querySelectorAll('.piece-opt').forEach(el=>el.classList.remove('on-canvas'));drawCanvas();}
-function canvasRemoveSelected(){if(selectedPiece===null)return;const p=canvasPieces[selectedPiece];document.getElementById('popt-'+p.id)&&document.getElementById('popt-'+p.id).classList.remove('on-canvas');canvasPieces.splice(selectedPiece,1);selectedPiece=null;drawCanvas();}
+function canvasRemoveSelected(){if(selectedPiece===null)return;const p=canvasPieces[selectedPiece];document.getElementById('popt-'+p.id)?.classList.remove('on-canvas');canvasPieces.splice(selectedPiece,1);selectedPiece=null;drawCanvas();}
 function canvasRotate(deg){if(selectedPiece!==null){canvasPieces[selectedPiece].rot+=deg;drawCanvas();}}
 function canvasScale(f){if(selectedPiece!==null){canvasPieces[selectedPiece].w*=f;canvasPieces[selectedPiece].h*=f;drawCanvas();}}
 
 async function saveOutfitCanvas(){
   const ids=canvasPieces.map(p=>p.id);
-  const snapshot=canvas.toDataURL('image/jpeg',0.7);
-  if(ids.length)outfits[outfitDay]={pieces:ids,snapshot};
-  else delete outfits[outfitDay];
+  //  — meilleure qualité JPEG
+  const snapshot=canvas.toDataURL('image/jpeg',0.92);
+  if(ids.length)outfits[outfitDay]={pieces:ids,snapshot};else delete outfits[outfitDay];
   ids.forEach(id=>{const item=items.find(i=>i.id===id);if(!item)return;if(!item.wearDates.includes(outfitDay)){item.wears++;item.wearDates.push(outfitDay);}});
   await saveData();closeAll();renderCalendar();
 }
-
 async function deleteOutfit(){
-  const o=outfits[outfitDay];
-  if(o&&o.pieces)o.pieces.forEach(id=>{const item=items.find(i=>i.id===id);if(!item)return;item.wearDates=item.wearDates.filter(d=>d!==outfitDay);item.wears=item.wearDates.length;});
+  const o=outfits[outfitDay];if(o&&o.pieces)o.pieces.forEach(id=>{const item=items.find(i=>i.id===id);if(!item)return;item.wearDates=item.wearDates.filter(d=>d!==outfitDay);item.wears=item.wearDates.length;});
   delete outfits[outfitDay];await saveData();closeAll();renderCalendar();
 }
 
-// ════════════════════════════════════════════════
-// DICE — FIX 10 : colonnes par catégorie style Whering
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
+// DICE —  filtres avec nuances
+// ══════════════════════════════════════════════════
+// Filtres positifs stricts (toutes les pièces doivent avoir ce tag)
+const DICE_STRICT=['soiree','ensemble','printemps','ete','automne','hiver'];
+// Filtres positifs "au moins 1"
+const DICE_AT_LEAST_ONE=['poches','epaules-nues'];
+// Filtres positifs lâches (1 minimum, tout dans l'idéal)
+const DICE_LOOSE=['blanc','noir','gris','marron','bleu','vert','jaune','orange','rouge','rose','violet','metallique','soie','laine','synthetique','cuir','coton','lin','velours-tex','dentelle','transp-tex','jersey','geometrique','fleuri','rayures','uni'];
+// Filtres négatifs stricts
+const DICE_NEG_STRICT=['trop-petit','trop-grand','trop-long','trop-court','mal-coupe','tache','troue','recoudre','use','casse','talons'];
+
+// Dice incl/excl pills definition
+const DICE_INCL_PILLS=[
+  {id:'soiree',label:'Soirée'},{id:'ensemble',label:'Ensemble'},
+  {id:'printemps',label:'Printemps'},{id:'ete',label:'Été'},{id:'automne',label:'Automne'},{id:'hiver',label:'Hiver'},
+  {id:'poches',label:'Poches'},{id:'epaules-nues',label:'Épaules nues'},
+  {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'gris',label:'Gris'},{id:'marron',label:'Marron'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},{id:'rouge',label:'Rouge'},{id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
+  {id:'lin',label:'Lin'},{id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'coton',label:'Coton'},
+  {id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures'},{id:'uni',label:'Uni'},
+];
+const DICE_EXCL_PILLS=[
+  {id:'soiree',label:'Soirée'},{id:'talons',label:'Talons'},
+  {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'rouge',label:'Rouge'},{id:'rose',label:'Rose'},
+  {id:'trop-petit',label:'Trop petit'},{id:'trop-grand',label:'Trop grand'},
+  {id:'tache',label:'Taché'},{id:'troue',label:'Troué'},{id:'use',label:'Usé'},
+];
+
+function renderDiceFilters(){
+  const incl=document.getElementById('dice-incl-row');
+  const excl=document.getElementById('dice-excl-row');
+  incl.innerHTML=DICE_INCL_PILLS.map(p=>`<button class="dice-filter-pill${diceInclTags.includes(p.id)?' on':''}" onclick="toggleDiceIncl('${p.id}')">${p.label}</button>`).join('');
+  excl.innerHTML=DICE_EXCL_PILLS.map(p=>`<button class="dice-filter-pill${diceExclTags.includes(p.id)?' off':''}" onclick="toggleDiceExcl('${p.id}')">${p.label}</button>`).join('');
+}
+function toggleDiceIncl(id){if(diceInclTags.includes(id))diceInclTags=diceInclTags.filter(x=>x!==id);else diceInclTags.push(id);renderDiceFilters();}
+function toggleDiceExcl(id){if(diceExclTags.includes(id))diceExclTags=diceExclTags.filter(x=>x!==id);else diceExclTags.push(id);renderDiceFilters();}
+
+function openDice(){renderDiceFilters();renderDiceCols();openOverlay('ov-dice');if(!diceResult.length)rollDice();}
+
+function scoreItem(item){
+  // Returns null if item should be excluded, otherwise a score
+  // Exclude negatives
+  const negTags=['trop-petit','trop-grand','trop-long','trop-court','mal-coupe','tache','troue','recoudre','use','casse'];
+  if(negTags.some(t=>item.tags.includes(t)))return null;
+  if(diceExclTags.some(t=>item.tags.includes(t)))return null;
+  let score=0;
+  // Strict incl
+  const myStrict=diceInclTags.filter(t=>DICE_STRICT.includes(t));
+  if(myStrict.length&&!myStrict.every(t=>item.tags.includes(t)))return null;
+  // Loose incl (bonus)
+  const myLoose=diceInclTags.filter(t=>DICE_LOOSE.includes(t));
+  myLoose.forEach(t=>{if(item.tags.includes(t))score+=2;});
+  // At-least-one (used at selection level, not per-item strict)
+  return score;
+}
+
 const DICE_COLS=[
-  {id:'haut-bas',labels:['haut','une-pièce'],label:'haut / robe',types:['haut','une-piece']},
+  {id:'haut',label:'haut / robe',types:['haut','une-piece']},
   {id:'bas',label:'bas',types:['bas']},
   {id:'couche',label:'couche',types:['couche']},
   {id:'chaussures',label:'chaussures',types:['chaussures']},
-  {id:'accessoires',label:'accessoire',types:['accessoires']},
+  {id:'accessoire',label:'accessoire',types:['accessoires']},
 ];
 
-function openDice(){diceResult=[];renderDice();open('ov-dice');rollDice();}
-
-function rollDice() {
-  // 1. Récupération des filtres de l'interface utilisateur
-  const inclHaut = document.getElementById('dice-cfg-haut').checked;
-  const inclBas = document.getElementById('dice-cfg-bas').checked;
-  const inclChaussures = document.getElementById('dice-cfg-chaussures').checked;
-  const inclAcc = document.getElementById('dice-cfg-acc').checked;
-  const tagFilter = document.getElementById('dice-tag-filter').value.toLowerCase().trim();
-  // Mappage entre l'ID de la colonne et l'état d'activation de la case à cocher
-  const configCategories = {
-    'haut-bas': inclHaut,
-    'bas': inclBas,
-    'chaussures': inclChaussures,
-    'accessoires': inclAcc,
-    'couche': true // Garder la catégorie couche (vestes, etc.) active par défaut ou liée à votre convenance
-  };
-  // Fonction de filtrage avancée incluant le type ET les tags optionnels
-  const byTypesAndTags = (types, colId) => {
-    // Si la catégorie est décochée par l'utilisateur, on renvoie une liste vide (rien ne sera choisi)
-    if (!configCategories[colId]) return [];
-    return items.filter(i => {
-      // Vérifie d'abord si le vêtement correspond au type de la colonne
-      const matchType = types.some(t => i.tags.includes(t));
-      if (!matchType) return false;
-      // S'il y a un tag recherché textuellement, on vérifie s'il est présent dans les tags du vêtement
-      if (tagFilter) {
-        return i.tags.some(t => t.toLowerCase().includes(tagFilter));
-      }
-      return true;
-    });
-  };
-  const pick = arr => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
-  // 2. Génération du résultat pièce par pièce en appliquant les restrictions
-  diceResult = DICE_COLS.map(col => {
-    // Règle spéciale si une robe/combinaison (une-piece) est déjà sélectionnée dans la première colonne
-    if (col.id === 'bas' && diceResult[0] && items.find(i => i.id === diceResult[0]?.id)?.tags.includes('une-piece')) {
-      return null;
-    }
-    return pick(byTypesAndTags(col.types, col.id));
+function rollDice(){
+  const atLeastOneTags=diceInclTags.filter(t=>DICE_AT_LEAST_ONE.includes(t));
+  diceResult=DICE_COLS.map((col,i)=>{
+    let pool=items.filter(it=>col.types.some(t=>it.tags.includes(t)));
+    // Score and filter
+    pool=pool.map(it=>({it,score:scoreItem(it)})).filter(x=>x.score!==null);
+    if(!pool.length)return null;
+    // Sort by score descending, then pick randomly from top
+    pool.sort((a,b)=>b.score-a.score);
+    const top=pool.slice(0,Math.max(1,Math.ceil(pool.length*.3)));
+    return top[Math.floor(Math.random()*top.length)].it;
   });
-  renderDice();
+  // At-least-one: if none of diceResult has required tag, swap one
+  atLeastOneTags.forEach(t=>{
+    if(!diceResult.some(it=>it&&it.tags.includes(t))){
+      for(let i=0;i<diceResult.length;i++){
+        const pool=items.filter(it=>DICE_COLS[i].types.some(ct=>it.tags.includes(ct))&&it.tags.includes(t)&&scoreItem(it)!==null);
+        if(pool.length){diceResult[i]=pool[Math.floor(Math.random()*pool.length)];break;}
+      }
+    }
+  });
+  // If une-piece selected, hide bas
+  if(diceResult[0]&&diceResult[0].tags.includes('une-piece'))diceResult[1]=null;
+  renderDiceCols();
 }
 
-function renderDice(){
-  const cols=document.getElementById('dice-cols');
-  cols.innerHTML=DICE_COLS.map((col,i)=>{
+function renderDiceCols(){
+  document.getElementById('dice-cols').innerHTML=DICE_COLS.map((col,i)=>{
     const item=diceResult[i];
     return `<div class="dice-col">
       <div class="dice-col-label">${col.label}</div>
-      ${item
-        ?`<img class="dice-item selected" src="${item.photo}" alt="" onclick="swapDiceCol(${i})">`
-        :`<div class="dice-item-empty" onclick="swapDiceCol(${i})">+</div>`}
+      ${item?`<img class="dice-item selected" src="${item.photo}" alt="" onclick="swapDiceCol(${i})" style="background:var(--bg)">`
+            :`<div class="dice-item-empty" onclick="swapDiceCol(${i})">+</div>`}
     </div>`;
   }).join('');
 }
 
-function swapDiceCol(colIdx){
-  const col=DICE_COLS[colIdx];
-  const byTypes=types=>items.filter(i=>types.some(t=>i.tags.includes(t)));
-  const pool=byTypes(col.types);
-  if(pool.length<2){return;}
-  let next;do{next=pool[Math.floor(Math.random()*pool.length)];}while(next===diceResult[colIdx]&&pool.length>1);
-  diceResult[colIdx]=next;renderDice();
+function swapDiceCol(i){
+  const col=DICE_COLS[i];
+  let pool=items.filter(it=>col.types.some(t=>it.tags.includes(t))).map(it=>({it,score:scoreItem(it)})).filter(x=>x.score!==null);
+  if(pool.length<2)return;
+  const current=diceResult[i];
+  pool=pool.filter(x=>x.it!==current);
+  if(!pool.length)return;
+  diceResult[i]=pool[Math.floor(Math.random()*pool.length)].it;
+  renderDiceCols();
 }
 
 async function useDiceOutfit(){
-  const picked=diceResult.filter(Boolean);
-  if(!picked.length)return;
-  const d=fmtDate(today);
-  outfits[d]={pieces:picked.map(i=>i.id)};
+  const picked=diceResult.filter(Boolean);if(!picked.length)return;
+  const d=fmtDate(today);outfits[d]={pieces:picked.map(i=>i.id)};
   picked.forEach(item=>{if(!item.wearDates.includes(d)){item.wears++;item.wearDates.push(d);}});
   await saveData();closeAll();switchTab('cal');todayOffset=0;renderCalendar();
 }
 
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // STATISTICS
-// ════════════════════════════════════════════════
-function openStatsGlobal(){renderStats();open('ov-stats');}
-function openStatsInv(){renderStats();open('ov-stats');}
-function openStatsCal(){renderStats();open('ov-stats');}
+// ══════════════════════════════════════════════════
+function openStatsGlobal(){renderStats();openOverlay('ov-stats');buildCustomTagCategorySelect();}
+function openStatsInv(){renderStats();openOverlay('ov-stats');}
+function openStatsCal(){renderStats();openOverlay('ov-stats');}
 
 function renderStats(){
   const el=document.getElementById('stats-content');
@@ -1316,10 +1135,10 @@ function renderStats(){
   html+=barSection('couleur',['blanc','noir','gris','marron','bleu','vert','jaune','orange','rouge','rose','violet','metallique'],['Blanc','Noir','Gris','Marron','Bleu','Vert','Jaune','Orange','Rouge','Rose','Violet','Métallique']);
   html+=barSection('type',['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']);
   html+=barSection('saison',['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver']);
-  const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
+  const neg=items.filter(i=>i.tags.some(t=>isNegTag(t)));
+  if(neg.length)html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--neg)">${neg.length} pièce${neg.length>1?'s':''} nécessite${neg.length>1?'nt':''} attention</p>`);
   el.innerHTML=html;
 }
-
 function section(title,content){return `<div class="stats-section"><h3>${title}</h3>${content}</div>`;}
 function barSection(title,ids,labels){
   const counts=ids.map(id=>items.filter(i=>i.tags.includes(id)).length);
@@ -1328,76 +1147,87 @@ function barSection(title,ids,labels){
   return section(title,rows||'<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>');
 }
 
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
+// CUSTOM TAGS
+// ══════════════════════════════════════════════════
+function buildCustomTagCategorySelect(){
+  const sel=document.getElementById('new-tag-category');
+  if(!sel)return;
+  sel.innerHTML='';
+  function addOptions(nodes,depth=0){
+    nodes.forEach(n=>{
+      if(n.id==='etat'||n.id==='taille')return;// don't insert into neg sections
+      const opt=document.createElement('option');opt.value=n.id;opt.textContent=('  '.repeat(depth))+n.label;sel.appendChild(opt);
+      if(n.children)addOptions(n.children,depth+1);
+    });
+  }
+  addOptions(TAXONOMY);
+  // show existing custom tags
+  const custom=JSON.parse(localStorage.getItem('wardrobe_custom_tags')||'[]');
+  const list=document.getElementById('custom-tags-list');
+  if(list)list.innerHTML=custom.map(c=>`<span class="d-tag" style="cursor:pointer" onclick="removeCustomTag('${c.label.replace(/'/g,"\\'")}')">⊗ ${c.label}</span>`).join('');
+}
+
+function addCustomTag(){
+  const input=document.getElementById('new-tag-input');
+  const sel=document.getElementById('new-tag-category');
+  const label=input.value.trim();const parentId=sel.value;
+  if(!label)return;
+  let custom=JSON.parse(localStorage.getItem('wardrobe_custom_tags')||'[]');
+  if(custom.some(c=>c.label===label)){alert('Ce tag existe déjà.');return;}
+  custom.push({label,parentId});
+  localStorage.setItem('wardrobe_custom_tags',JSON.stringify(custom));
+  input.value='';
+  TAXONOMY=getTaxonomy();buildParents(TAXONOMY,null);
+  buildCustomTagCategorySelect();
+  alert(`Tag "${label}" ajouté sous "${TAG_LABELS[parentId]||parentId}".`);
+}
+
+function removeCustomTag(label){
+  if(!confirm(`Supprimer le tag "${label}" ?`))return;
+  let custom=JSON.parse(localStorage.getItem('wardrobe_custom_tags')||'[]');
+  custom=custom.filter(c=>c.label!==label);
+  localStorage.setItem('wardrobe_custom_tags',JSON.stringify(custom));
+  TAXONOMY=getTaxonomy();buildParents(TAXONOMY,null);
+  buildCustomTagCategorySelect();
+}
+
+// ══════════════════════════════════════════════════
 // WEATHER
-// ════════════════════════════════════════════════
-function openWeather(){document.getElementById('loc-history').innerHTML=locationHistory.map(c=>`<button class="loc-chip" onclick="setLocInput('${c}')">${c}</button>`).join('');document.getElementById('loc-input').value=weather.city||'';open('ov-weather');}
-function setLocInput(city){document.getElementById('loc-input').value=city;}
+// ══════════════════════════════════════════════════
+function openWeather(){document.getElementById('loc-history').innerHTML=locationHistory.map(c=>`<button class="loc-chip" onclick="setLocInput('${c}')">${c}</button>`).join('');document.getElementById('loc-input').value=weather.city||'';openOverlay('ov-weather');}
+function setLocInput(c){document.getElementById('loc-input').value=c;}
 async function saveLocation(){const city=document.getElementById('loc-input').value.trim();if(!city)return;weather.city=city;if(!locationHistory.includes(city)){locationHistory.unshift(city);if(locationHistory.length>8)locationHistory.pop();}await saveData();fetchWeather();closeAll();}
-async function fetchWeather(){if(!weather.city){updateWeatherBtn();return;}try{const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weather.city)}&count=1&language=fr`);const gd=await geo.json();if(!gd.results||!gd.results.length){updateWeatherBtn('ville inconnue');return;}const{latitude:lat,longitude:lng}=gd.results[0];const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);const wd=await w.json();weather.data=wd;weather.fetched=Date.now();await saveData();updateWeatherBtn();}catch(e){updateWeatherBtn('météo indisponible');}}
+async function fetchWeather(){if(!weather.city){updateWeatherBtn();return;}try{const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weather.city)}&count=1&language=fr`);const gd=await geo.json();if(!gd.results||!gd.results.length){updateWeatherBtn('ville inconnue');return;}const{latitude:lat,longitude:lng}=gd.results[0];const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);const wd=await w.json();weather.data=wd;weather.fetched=Date.now();await saveData();updateWeatherBtn();}catch{updateWeatherBtn('météo indisponible');}}
 function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');if(msg){btn.textContent='⛅ '+msg;return;}if(!weather.city){btn.textContent='⛅ localisation';return;}if(!weather.data){btn.textContent='⛅ '+weather.city;fetchWeather();return;}const cw=weather.data.current_weather;const icons={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',51:'🌦',61:'🌧',71:'❄️',80:'🌧',95:'⛈'};const icon=icons[cw.weathercode]||'🌡';const daily=weather.data.daily;const max=daily?Math.round(daily.temperature_2m_max[0]):Math.round(cw.temperature);const min=daily?Math.round(daily.temperature_2m_min[0]):'';btn.textContent=`${icon} ${weather.city} ${max}°${min?'/'+min+'°':''}`;if(Date.now()-weather.fetched>3600000)fetchWeather();}
 
-// ════════════════════════════════════════════════
-// EXPORT / IMPORT / CLEAR
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════════════
 function exportData(){const blob=new Blob([JSON.stringify({items,outfits},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='garderobe-'+fmtDate(today)+'.json';a.click();}
 document.getElementById('file-import').addEventListener('change',function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=async e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d.items))throw 0;if(!confirm(`Importer ${d.items.length} vêtement(s) ? Les données actuelles seront remplacées.`))return;items=d.items;outfits=d.outfits||{};await saveData();closeAll();renderInventory();}catch{alert('Fichier invalide.');}};r.readAsText(f);});
-async function clearAll(){if(!confirm('Tout effacer ?'))return;items=[];outfits={};await saveData();closeAll();renderInventory();}
 
-// ════════════════════════════════════════════════
-// TAGS PERSONNALISÉS MANUELS
-// ════════════════════════════════════════════════
-
-// Ajouter un tag depuis les paramètres
-function addCustomTag() {
-  const input = document.getElementById('new-tag-input');
-  const val = input.value.trim();
-  if (!val) return;
-  
-  let customTags = JSON.parse(localStorage.getItem('wardrobe_custom_tags') || '[]');
-  
-  if (!customTags.includes(val)) {
-    customTags.push(val);
-    localStorage.setItem('wardrobe_custom_tags', JSON.stringify(customTags));
-    
-    // Alerte et rechargement de la page pour mettre à jour tous les formulaires
-    alert('Le tag "' + val + '" a été ajouté ! La page va se recharger pour l\'afficher.');
-    location.reload();
-  } else {
-    alert('Ce tag existe déjà.');
-  }
-}
-
-// Injecter les tags personnalisés dans la taxonomie
-function injectCustomTags() {
-  let customTags = JSON.parse(localStorage.getItem('wardrobe_custom_tags') || '[]');
-  if (customTags.length === 0) return;
-  
-  let customRoot = TAXONOMY.find(t => t.id === 'custom_root');
-  if (!customRoot) {
-    customRoot = { id: 'custom_root', label: 'Tags personnalisés', rootOnly: true, children: [] };
-    TAXONOMY.push(customRoot);
-  }
-  
-  customRoot.children = customTags.map(tag => {
-    // Crée un ID propre (sans accents ni espaces)
-    const safeId = 'custom_' + tag.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-');
-    return { id: safeId, label: tag };
-  });
-}
-
-// Lancer l'injection au tout début
-injectCustomTags();
-  
-// ════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // UI HELPERS
-// ════════════════════════════════════════════════
-function open(id){closeAll();document.getElementById(id).classList.add('open');}
+// ══════════════════════════════════════════════════
+function openOverlay(id){closeAll();document.getElementById(id).classList.add('open');}
 function closeAll(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open'));}
 document.querySelectorAll('.overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)closeAll();});});
-function switchTab(tab){['inv','cal'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('screen-'+t).classList.toggle('active',t===tab);});document.getElementById('fab').style.display=tab==='inv'?'flex':'none';if(tab==='cal')renderCalendar();}
+// Close piece suggestions on outside click
+document.addEventListener('click',e=>{if(!e.target.closest('.piece-filter-wrap'))document.getElementById('piece-suggestions').style.display='none';});
+
+function switchTab(tab){
+  ['inv','cal'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('screen-'+t).classList.toggle('active',t===tab);});
+  document.getElementById('fab').style.display=tab==='inv'?'flex':'none';
+  if(tab==='cal')renderCalendar();
+}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// ══════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════
+loadTheme();
 openDB().then(loadData).then(()=>{renderInventory();updateWeatherBtn();});
 </script>
 </body>

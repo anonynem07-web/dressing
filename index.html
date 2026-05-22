@@ -12,8 +12,8 @@
 
 :root {
   --bg:#f6f5f2; --surface:#e3ebe6; --border:#3f4a45; --text:#1c1f1d;
-  --muted:#3f4a45; --accent:#5f7f6b; --tag-bg:#e3ebe6;
-  --neg:#1c1f1d; --neg-bg:#e3ebe6;
+  --muted:#3f4a45; --accent:#5f7f6b;
+  --neg:#1c1f1d;
   --r:12px; --rs:8px;
   --mono:'Courier New',Courier,monospace;
 }
@@ -27,9 +27,7 @@
   --muted:#3f4a45;
   --border:#3f4a45;
   --accent:#5f7f6b;
-  --tag-bg:#e3ebe6;
-  --neg:#1c1f1d;
-  --neg-bg:#e3ebe6;
+  --neg:#333c38;
 
   --bg-dark:#121613;
   --surface-dark:#1c221f;
@@ -37,6 +35,7 @@
   --muted-dark:#a7b3ab;
   --accent-dark:#7fa88f;
   --border-dark:#2a332d;
+  --neg-dark:#c1c9c4;
 }
 
 :root[data-theme="terracotta"]{
@@ -46,9 +45,7 @@
   --muted:#4b332c;
   --border:#4b332c;
   --accent:#c06a4a;
-  --tag-bg:#f0ded6;
-  --neg:#1f1a18;
-  --neg-bg:#f0ded6;
+  --neg:#3b2823;
 
   --bg-dark:#171210;
   --surface-dark:#241a16;
@@ -56,6 +53,7 @@
   --muted-dark:#c7a79a;
   --accent-dark:#d07a5b;
   --border-dark:#3a2c27;
+  --neg-dark:#d7c1b8;
 }
 
 :root[data-theme="rose"]{
@@ -65,9 +63,7 @@
   --muted:#4b3a3d;
   --border:#4b3a3d;
   --accent:#c07a8a;
-  --tag-bg:#f0e1e5;
-  --neg:#1e1a1b;
-  --neg-bg:#f0e1e5;
+  --neg:#3d2f31;
 
   --bg-dark:#151113;
   --surface-dark:#24181c;
@@ -75,6 +71,7 @@
   --muted-dark:#c9a3ad;
   --accent-dark:#d18a9b;
   --border-dark:#3a2c33;
+  --neg-dark:#d9bec5;
 }
 
 :root[data-theme="rouge"]{
@@ -84,9 +81,7 @@
   --muted:#4a2b33;
   --border:#4a2b33;
   --accent:#c23f57;
-  --tag-bg:#f0dfe3;
-  --neg:#1a1416;
-  --neg-bg:#f0dfe3;
+  --neg:#3a2228;
 
   --bg-dark:#141013;
   --surface-dark:#24151a;
@@ -94,6 +89,7 @@
   --muted-dark:#c47a8a;
   --accent-dark:#d14a63;
   --border-dark:#3c2c32;
+  --neg-dark:#d5a1ad;
 }
 
 :root[data-theme="bleu"]{
@@ -103,9 +99,7 @@
   --muted:#2f3e50;
   --border:#2f3e50;
   --accent:#4b6f8a;
-  --tag-bg:#e6edf3;
-  --neg:#15181d;
-  --neg-bg:#e6edf3;
+  --neg:#263240;
 
   --bg-dark:#0f1216;
   --surface-dark:#18202a;
@@ -113,6 +107,7 @@
   --muted-dark:#9fb3c7;
   --accent-dark:#5f87a3;
   --border-dark:#1b2630;
+  --neg-dark:#bbc9d7;
 }
 
 :root[data-theme="neutre"]{
@@ -122,9 +117,7 @@
   --muted:#3a3733;
   --border:#3a3733;
   --accent:#7a6f63;
-  --tag-bg:#e6e3dd;
-  --neg:#141313;
-  --neg-bg:#e6e3dd;
+  --neg:#2c2a27;
 
   --bg-dark:#11100f;
   --surface-dark:#1b1a18;
@@ -132,6 +125,7 @@
   --muted-dark:#a39b92;
   --accent-dark:#8a7c70;
   --border-dark:#2b2925;
+  --neg-dark:#beb9b2;
 }
 
 :root[data-theme="violet"]{
@@ -141,9 +135,7 @@
   --muted:#3f3550;
   --border:#3f3550;
   --accent:#6b4fa3;
-  --tag-bg:#e7def3;
-  --neg:#17131c;
-  --neg-bg:#e7def3;
+  --neg:#332b41;
 
   --bg-dark:#120f17;
   --surface-dark:#1d1626;
@@ -151,6 +143,7 @@
   --muted-dark:#b8a9d6;
   --accent-dark:#8b6ccf;
   --border-dark:#2f2438;
+  --neg-dark:#cdc2e2;
 }
 
 :root[data-theme="ivoire"]{
@@ -160,9 +153,7 @@
   --muted:#5a5247;
   --border:#5a5247;
   --accent:#b8895c;
-  --tag-bg:#f2e9dd;
-  --neg:#1c1a18;
-  --neg-bg:#f2e9dd;
+  --neg:#4c453c;
 
   --bg-dark:#151311;
   --surface-dark:#221e1a;
@@ -170,6 +161,7 @@
   --muted-dark:#c7b9a6;
   --accent-dark:#c29a73;
   --border-dark:#3b372f;
+  --neg-dark:#d7cec0;
 }
   
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -178,15 +170,15 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 
 /* ── Top bar ── */
 #topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem .4rem;gap:.5rem;}
-#weather-btn{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--tag-bg);border:none;border-radius:20px;padding:4px 10px;cursor:pointer;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;}
+#weather-btn{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--surface);border:var(--surface);border-radius:20px;padding:4px 10px;cursor:pointer;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;}
 #stats-global-btn{font-family:var(--mono);font-size:22px;background:none;border:none;cursor:pointer;color:var(--muted);padding:6px;transform:scale(1.2);}
 
 /* ── Tabs ── */
-#tabbar{flex-shrink:0;display:flex;align-items:center;border-bottom:1px solid var(--border);padding:0 1rem;}
-.tab{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.55rem 0;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s;}
-.tab.active{color:var(--text);border-bottom-color:var(--accent);}
+#tabbar{flex-shrink:0;display:flex;align-items:center;padding:0 1rem;position:relative;background: linear-gradient(90deg, var(--border) 0%, var(--border) calc(50% - 25px), transparent calc(50% - 25px), transparent calc(50% + 25px), var(--border) calc(50% + 25px), var(--border) 100%) bottom left / 100% 1px no-repeat;}
+.tab{font-family:Georgia,serif;font-weight:bold;font-size:15px;letter-spacing:.06em;color:var(--muted);padding:.55rem 0;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s;}
+.tab.active{color:var(--accent);border-bottom-color:transparent;}
 #tab-sep{flex:1;display:flex;justify-content:center;}
-#dice-btn{font-size:22px;background:none;border:none;cursor:pointer;padding:4px 8px;line-height:1;color:var(--text);}
+#dice-btn{font-size:33px;background:var(--bg);border:1px solid var(--border);border-radius:50%;cursor:pointer;padding:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text);position:absolute;left:50%;transform:translate(-50%, 50%);bottom:0;z-index:10;}
 
 /* ── Screens ── */
 #screens{flex:1;overflow:hidden;position:relative;}
@@ -199,14 +191,14 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 #filter-bar{margin-bottom:.75rem;}
 .filter-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
 .filter-scroll::-webkit-scrollbar{display:none;}
-.f-pill{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--tag-bg);color:var(--muted);border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;}
-.f-pill.active{background:var(--accent);color:#fffaf0;}
-.f-pill.neg-active{background:var(--neg);color:#fffaf0;}
+.f-pill{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--surface);color:var(--text);border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.f-pill.active{background:var(--accent);color:var(--bg);}
+.f-pill.neg-active{background:var(--neg);color:var(--bg);}
 
 /* ── Grid ── */
 #wardrobe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
 .g-item{aspect-ratio:1;border-radius:var(--rs);overflow:hidden;cursor:pointer;background:var(--surface);position:relative;}
-.g-item.selected-multi::after{content:'✓';position:absolute;inset:0;background:rgba(196,124,90,.55);color:#fffaf0;display:flex;align-items:center;justify-content:center;font-size:22px;font-family:var(--mono);}
+.g-item.selected-multi::after{content:'✓';position:absolute;inset:0;background:rgba(196,124,90,.55);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;font-family:var(--mono);}
 .g-item img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;}
 .g-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));}
 .g-item-tag{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.9);}
@@ -224,9 +216,9 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .cal-head{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;padding:3px 0;}
 .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;border-radius:6px;cursor:pointer;position:relative;color:var(--muted);}
 .cal-day.in-month{color:var(--text);}
-.cal-day.today{background:var(--accent);color:#fffaf0!important;}
-.cal-day.has-outfit::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent);}
-.cal-day.today.has-outfit::after{background:#fffaf0;}
+.cal-day.today{background:var(--accent);color:var(--bg)!important;}
+.cal-day.has-outfit::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:12px;background:var(--accent);}
+.cal-day.today.has-outfit::after{background:var(--bg);}
 .outfit-entry{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;}
 .outfit-entry:last-child{border-bottom:none;}
 .outfit-date{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:38px;}
@@ -239,11 +231,11 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .today-nav-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1;}
 .today-label{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:center;flex:1;}
 .today-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem;}
-.today-snapshot{width:100%;border-radius:var(--rs);margin-bottom:.75rem;display:block;}
+.today-snapshot{width:100%;border-radius:var(--rs);background:var(--bg);margin-bottom:.75rem;display:block;}
 .today-thumb{width:56px;height:56px;border-radius:8px;object-fit:contain;background:var(--surface);}
 
 /* ── FAB ── */
-#fab{position:fixed;bottom:1.5rem;right:1rem;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fffaf0;border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.18);z-index:50;}
+#fab{position:fixed;bottom:1.5rem;right:1rem;width:48px;height:48px;border-radius:var(--r);background:var(--accent);color:var(--bg);border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.18);z-index:50;}
 
 /* ── Overlays ── */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:flex-end;justify-content:center;}
@@ -260,9 +252,9 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 
 /* ── Buttons ── */
 .btn{width:100%;padding:11px;border-radius:var(--rs);font-family:var(--mono);font-size:11px;letter-spacing:.05em;cursor:pointer;margin-bottom:6px;text-transform:uppercase;}
-.btn-p{background:var(--accent);color:#fff;border:none;}
+.btn-p{background:var(--accent);color:var(--bg);border:none;}
 .btn-s{background:transparent;color:var(--muted);border:1px solid var(--border);}
-.btn-d{background:transparent;color:var(--neg);border:1px solid #dfc5c5;}
+.btn-d{background:transparent;color:var(--neg);border:1px solid var(--border);}
 .btn-sm{padding:7px 14px;width:auto;font-size:10px;}
 
 /* ── Form ── */
@@ -273,9 +265,15 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 /* ── Taxonomy ── */
 .tax-section{margin-bottom:2px;}
 .tax-section-header{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;}
-.tax-children .tax-section-header{border-bottom:none;} /* Retire la ligne des sous-critères */
-.tax-section-header input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
-.tax-section-toggle{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);flex:1;}
+.tax-children .tax-section-header{border-bottom:none;}
+.tax-section-header input[type=checkbox], 
+.tax-row input[type=checkbox]{width:16px; height:16px;accent-color:var(--accent);flex-shrink:0;appearance:none;border: 1.5px solid var(--border);border-radius:3px;background:var(--bg);cursor:pointer;}
+.tax-section-header input[type=checkbox]:checked, 
+.tax-row input[type=checkbox]:checked {background:var(--accent);border-color:var(--accent);position:relative;}
+.tax-section-header input[type=checkbox]:checked::after, 
+.tax-row input[type=checkbox]:checked::after { content: '✓'; position: absolute; color: var(--bg); font-size: 12px; left: 2px; top: -1px; }
+.tax-child-text {color: var(--text);}
+.tax-section-toggle { font-family: var(--mono); font-size: 12px; color: var(--text); }
 .tax-section-arrow{font-size:13px;color:var(--muted);transition:transform .2s;flex-shrink:0;background:none;border:none;cursor:pointer;padding:0 4px;}
 .tax-section.open .tax-section-arrow{transform:rotate(90deg);}
 .tax-children{display:none;padding-left:1.25rem;}
@@ -283,9 +281,24 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .tax-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:none;}
 .tax-row:last-child{border-bottom:none;}
 .tax-row label{margin:0;font-size:12px;color:var(--text);cursor:pointer;flex:1;}
-.tax-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
-.tax-neg .tax-row label{color:var(--neg);}
-.tax-neg .tax-section-toggle{color:var(--neg);}
+.tax-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);background:var(--bg);flex-shrink:0;}
+.tax-neg 
+.tax-row label{color:var(--neg);}
+.tax-neg 
+.tax-section-toggle { 
+    font-family: var(--mono); 
+    color: var(--text); 
+    font-size: 12px; 
+    font-weight: bold;
+}
+.tab { color: var(--text); }
+.tab.active { color: var(--accent); }
+#dice-btn { 
+    background: var(--bg) !important; 
+    color: var(--text) !important;
+    border: none !important; 
+    box-shadow: none !important; 
+}
 
 /* ── Detail ── */
 .detail-photo{width:100%;aspect-ratio:1;object-fit:contain;border-radius:var(--r);margin-bottom:.875rem;background:var(--bg);}
@@ -293,17 +306,17 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .d-tag {font-family: var(--mono);font-size: 11px;padding: 4px 10px;border-radius: 20px;background: var(--bg);color: var(--text);border: 1px solid transparent;}
 .d-tag.neg {background: var(--bg);color: var(--neg);border: 1px solid var(--accent);}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.875rem;}
-.stat-cell{background:var(--tag-bg);border-radius:var(--rs);padding:.6rem;text-align:center;}
+.stat-cell{background:var(--surface);border-radius:var(--rs);padding:.6rem;text-align:center;}
 .stat-num{font-family:var(--mono);font-size:18px;font-weight:bold;color:var(--text);}
 .stat-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px;}
 .worn-with-row{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:.875rem;}
 .worn-with-thumb{width:48px;height:48px;border-radius:7px;object-fit:contain;flex-shrink:0;cursor:pointer;}
 
 /* ── Canvas ── */
-#canvas-wrap{position:relative;width:100%;aspect-ratio:.75;background:#f0eeeb;border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
+#canvas-wrap{position:relative;width:100%;aspect-ratio:.75;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
 #montage-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
-.canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--tag-bg);color:var(--muted);cursor:pointer;}
+.canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;}
 .piece-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:.875rem;max-height:160px;overflow-y:auto;}
 .piece-opt{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--bg);}
 .piece-opt img{width:100%;height:100%;object-fit:contain;display:block;}
@@ -319,13 +332,13 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .bar-val{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:28px;text-align:right;}
 
 /* ── Dice ── */
-/*  — générateur style Whering : colonnes de photos */
+/* générateur style Whering : colonnes de photos */
 #dice-cols{display:flex;gap:8px;margin-bottom:1rem;min-height:200px;justify-content:center;align-items:flex-start;}
 .dice-col{display:flex;flex-direction:column;gap:6px;flex:1;max-width:80px;}
 .dice-col-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px;}
 .dice-item{width:100%;aspect-ratio:1;border-radius:8px;object-fit:contain;background:var(--surface);cursor:pointer;border:2px solid transparent;display:block;}
 .dice-item.selected{border-color:var(--accent);}
-.dice-item-empty{width:100%;aspect-ratio:1;border-radius:8px;background:var(--tag-bg);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--border);cursor:pointer;}
+.dice-item-empty{width:100%;aspect-ratio:1;border-radius:8px;background:var(--surface);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--border);cursor:pointer;}
 
 /* ── Misc ── */
 .empty{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;padding:3rem 1rem;}
@@ -336,7 +349,7 @@ input[type=file]{display:none;}
 .row-between-label{font-family:var(--mono);font-size:12px;font-weight:bold;}
 .row-between-sub{font-family:var(--mono);font-size:10px;color:var(--muted);}
 .loc-history{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.75rem;}
-.loc-chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--tag-bg);color:var(--muted);border:none;cursor:pointer;}
+.loc-chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--surface);color:var(--muted);border:none;cursor:pointer;}
 
 .g-item-tag,
 .f-pill,
@@ -358,8 +371,21 @@ label,
   --muted: var(--muted-dark);
   --accent: var(--accent-dark);
   --border: var(--border-dark);
+  --neg: var(--neg-dark);
 }
   
+/* Dice catégories */
+.dice-cat-pill{font-family:var(--mono);font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap;}
+.dice-cat-pill.active{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+/* Dice filtres incl/excl */
+.dice-tag-pill{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap;}
+.dice-tag-pill.on-incl{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+.dice-tag-pill.on-excl{background:var(--neg);color:var(--bg);border-color:var(--neg);}
+/* Épingle (pin) */
+.dice-item-wrap{position:relative;width:100%;}
+.dice-pin-btn{position:absolute;top:3px;right:3px;background:var(--bg);border:1px solid var(--border);border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:2;}
+.dice-pin-btn.pinned{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+
 </style>
 </head>
 <body>
@@ -370,9 +396,9 @@ label,
 </div>
 
 <div id="tabbar">
-  <button class="tab active" id="tab-inv" onclick="switchTab('inv')">garde-robe</button>
+  <button class="tab active" id="tab-inv" onclick="switchTab('inv')">Garde-robe</button>
   <div id="tab-sep"><button id="dice-btn" title="Générer une tenue" onclick="openDice()">⚄</button></div>
-  <button class="tab" id="tab-cal" onclick="switchTab('cal')">tenues</button>
+  <button class="tab" id="tab-cal" onclick="switchTab('cal')">Tenues</button>
 </div>
 
 <!-- Multi-select toolbar (hidden by default) -->
@@ -387,7 +413,7 @@ label,
     <div class="screen-header">
       <button class="screen-header-btn" onclick="openStatsInv()">◎ stats</button>
       <div style="flex:1"></div>
-      <button class="screen-header-btn" onclick="toggleGridColumns()" id="grid-view-btn" style="margin-right: 12px;">⊞ vue</button>
+      <button class="screen-header-btn" onclick="toggleGridColumns()" id="grid-view-btn" style="margin-right: 12px;">⊞ 3</button>
       <button class="screen-header-btn" onclick="openFilterSheet()">⊟ filtrer</button>
     </div>
     <div id="filter-bar"><div class="filter-scroll" id="active-filters-row"></div></div>
@@ -398,8 +424,11 @@ label,
     <div class="screen-header">
       <button class="screen-header-btn" onclick="openStatsCal()">◎ stats</button>
       <div style="flex:1"></div>
+      <button class="screen-header-btn" onclick="toggleCalGridColumns()" id="cal-grid-view-btn" style="margin-right: 12px; display: none;">⊞ 3</button>
+      <button class="screen-header-btn" onclick="openFilterSheet()" id="cal-filter-btn" style="margin-right: 12px; display: none;">⊟ filtrer</button>
       <button class="screen-header-btn" id="cal-view-btn" onclick="cycleCalView()">vue mensuelle</button>
     </div>
+    <div id="cal-filter-bar" style="display:none; margin-bottom:.75rem;"><div class="filter-scroll" id="cal-active-filters-row"></div></div>
     <div id="cal-content"></div>
   </div>
 </div>
@@ -413,9 +442,9 @@ label,
 <div class="overlay" id="ov-add">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
-  <h2>nouveau vêtement</h2>
+  <h2>Nouveau vêtement</h2>
   <div id="add-previews" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem;"></div>
-  <button class="btn btn-s btn-sm" onclick="document.getElementById('file-new').click()" style="margin-bottom:.75rem;">choisir photo(s)</button>
+  <button class="btn btn-s btn-sm" onclick="document.getElementById('file-new').click()" style="margin-bottom:.75rem;">choisir une photo</button>
   <div id="add-tax-wrap"></div>
   <button class="btn btn-p" onclick="saveNewItems()">ajouter</button>
   <button class="btn btn-s" onclick="closeAll()">annuler</button>
@@ -466,10 +495,9 @@ label,
 <div class="overlay" id="ov-filter">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
-  <h2>filtrer la garde-robe</h2>
+  <h2>Filtrer la garde-robe</h2>
   <div id="filter-tax-wrap"></div>
   <button class="btn btn-p" onclick="applyFilters()">appliquer</button>
-  <button class="btn btn-s" onclick="clearFilters()">tout effacer</button>
   <button class="btn btn-s" onclick="closeAll()">fermer</button>
 </div>
 </div>
@@ -482,7 +510,8 @@ label,
   
   <!-- Moteur de recherche / Filtre rapide par tag -->
   <div style="display:flex; gap:6px; margin-bottom:6px; flex-shrink:0;">
-    <input type="text" id="outfit-tag-filter" class="input" placeholder="Filtrer les pièces par tag (ex: noir, haut)..." style="margin-bottom:0; font-size:11px; padding:6px;" oninput="filterOutfitPieces(this.value)">
+    <input type="text" id="outfit-tag-filter" class="input" list="tag-suggestions" placeholder="Filtrer les pièces par tag (ex: noir, haut)..." style="margin-bottom:0; font-size:11px; padding:6px;" onkeydown="if(event.key==='Enter') filterOutfitPieces(this.value)">
+    <datalist id="tag-suggestions"></datalist>
   </div>
 
   <div class="piece-selector" id="outfit-piece-selector" style="max-height:110px; background:var(--bg); border-radius:var(--rs); padding:4px; margin-bottom:6px;"></div>
@@ -511,23 +540,27 @@ label,
 <div class="sheet tall" style="max-height:95vh; display:flex; flex-direction:column;">
   <div class="sheet-handle"></div>
   <h2>suggestion de tenue</h2>
-  
-  <!-- Options de filtrage avancées du générateur -->
-  <div style="background:var(--bg); padding:10px; border-radius:var(--rs); margin-bottom:12px; font-size:11px;">
-    <p class="section-lbl" style="margin-bottom:4px;">Inclure les catégories :</p>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-haut" checked style="accent-color:var(--accent)"> Hauts</label>
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-bas" checked style="accent-color:var(--accent)"> Bas</label>
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-chaussures" checked style="accent-color:var(--accent)"> Chaussures</label>
-      <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" id="dice-cfg-acc" style="accent-color:var(--accent)"> Accessoires</label>
+
+  <div style="background:var(--bg); padding:10px; border-radius:var(--rs); margin-bottom:10px; font-size:11px;">
+    <p class="section-lbl" style="margin-bottom:6px;">Catégories à inclure :</p>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+      <button class="dice-cat-pill active" data-cat="haut-bas" onclick="toggleDiceCat(this)">Haut / Robe</button>
+      <button class="dice-cat-pill active" data-cat="bas" onclick="toggleDiceCat(this)">Bas</button>
+      <button class="dice-cat-pill active" data-cat="couche" onclick="toggleDiceCat(this)">Couche</button>
+      <button class="dice-cat-pill active" data-cat="exterieur" onclick="toggleDiceCat(this)">Extérieur</button>
+      <button class="dice-cat-pill active" data-cat="chaussures" onclick="toggleDiceCat(this)">Chaussures</button>
+      <button class="dice-cat-pill" data-cat="accessoires" onclick="toggleDiceCat(this)">Accessoires</button>
     </div>
-    
-    <label class="section-lbl" style="margin-bottom:2px;">Filtrer par tag additionnel :</label>
-    <input type="text" id="dice-tag-filter" class="input" placeholder="Ex: hiver, rouge, soiree..." style="padding:5px; font-size:11px; margin-bottom:0;">
+
+    <p class="section-lbl" style="margin-bottom:4px;">À inclure :</p>
+    <div id="dice-incl-pills" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;"></div>
+
+    <p class="section-lbl" style="margin-bottom:4px;">À exclure :</p>
+    <div id="dice-excl-pills" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
   </div>
 
   <div id="dice-cols" style="flex:1; overflow-y:auto;"></div>
-  
+
   <button class="btn btn-p" onclick="rollDice()">⚄ nouvelle suggestion</button>
   <button class="btn btn-s" onclick="useDiceOutfit()">porter aujourd'hui</button>
   <button class="btn btn-s" onclick="closeAll()">fermer</button>
@@ -549,14 +582,14 @@ label,
       <div class="row-between-sub">Personnaliser l'accentuation</div>
     </div>
     <select id="theme-select" class="input" style="width: auto; margin-bottom: 0; padding: 5px 10px;" onchange="changeTheme(this.value)">
-      <option value="sauge">Sauge</option>
-      <option value="terracotta">Terracotta</option>
-      <option value="rose">Rose</option>
-      <option value="rouge">Rouge</option>
-      <option value="bleu">Bleu</option>
-      <option value="neutre">Neutre</option>
-      <option value="violet">Violet</option>
+      <option value="neutre">Minéral</option>
       <option value="ivoire">Ivoire</option>
+      <option value="terracotta">Sienne</option>
+      <option value="rouge">Carmin</option>
+      <option value="rose">Quartz</option>
+      <option value="violet">Améthyste</option>
+      <option value="bleu">Cobalt</option>
+      <option value="sauge">Jade</option>
     </select>
   </div>
   <!-- Interrupteur Mode Nuit -->
@@ -570,7 +603,10 @@ label,
   <div class="sep"></div>
   <p class="section-lbl">tags personnalisés</p>
   <div class="row-between">
-    <input class="input" id="new-tag-input" type="text" placeholder="Nouveau tag..." style="margin-bottom:0; flex:1; margin-right:8px;">
+    <div style="display:flex;gap:6px;margin-bottom:.5rem;flex-wrap:wrap;">
+      <input class="input" id="new-tag-input" type="text" placeholder="Nouveau tag…" style="margin-bottom:0;flex:1;min-width:120px;">
+      <select id="new-tag-category" class="input" style="margin-bottom:0;flex:1;min-width:120px;padding:9px 8px;"></select>
+    </div>
     <button class="btn btn-p btn-sm" onclick="addCustomTag()">Ajouter</button>
   </div>
   <div class="sep"></div>
@@ -585,11 +621,6 @@ label,
     <button class="btn btn-s btn-sm" onclick="document.getElementById('file-import').click()">importer</button>
   </div>
   <div class="sep"></div>
-  <div class="row-between">
-    <div><div class="row-between-label">tout effacer</div><div class="row-between-sub">irréversible</div></div>
-    <button class="btn btn-d btn-sm" onclick="clearAll()">effacer</button>
-  </div>
-  <div class="sep"></div>
   <button class="btn btn-s" onclick="closeAll()">fermer</button>
 </div>
 </div>
@@ -598,7 +629,8 @@ label,
 <div class="overlay" id="ov-weather">
 <div class="sheet">
   <div class="sheet-handle"></div>
-  <h2>météo</h2>
+  <h2>Météo</h2>
+  <div id="weather-details" style="margin-bottom: 1rem; font-family: var(--mono); font-size: 12px; color: var(--text);"></div>
   <p class="section-lbl">villes récentes</p>
   <div class="loc-history" id="loc-history"></div>
   <label>ville</label>
@@ -755,6 +787,26 @@ function ancestorsOf(id){const r=[];let c=parentOf[id];while(c){r.push(c);c=pare
 function isNegTag(id){let c=id;while(c){if(c==='etat'||c==='taille')return true;c=parentOf[c];}return false;}
 function isRootOnly(id){const n=TAXONOMY.find(x=>x.id===id);return n&&n.rootOnly;}
 
+/* COLONNES */
+
+let gridCols = 3;
+function toggleGridColumns() {
+  const opts = [2, 3, 4, 5];
+  const idx = opts.indexOf(gridCols);
+  gridCols = opts[(idx + 1) % opts.length];
+  document.getElementById('wardrobe-grid').style.gridTemplateColumns = `repeat(${gridCols}, 1fr)`;
+  document.getElementById('grid-view-btn').textContent = '⊞ ' + gridCols;
+}
+
+function toggleCalGridColumns() {
+  const opts = [2, 3, 4, 5];
+  const idx = opts.indexOf(calListGridCols);
+  calListGridCols = opts[(idx + 1) % opts.length];
+  calListGrid = true;
+  document.getElementById('cal-grid-view-btn').textContent = '⊞ ' + calListGridCols;
+  renderCalendar();
+}
+
 // ════════════════════════════════════════════════
 // STATE
 // ════════════════════════════════════════════════
@@ -779,7 +831,7 @@ async function loadData(){items=(await idbGet('items'))||[];outfits=(await idbGe
 async function saveData(){await idbSet('items',items);await idbSet('outfits',outfits);await idbSet('weather',weather);await idbSet('locHistory',locationHistory);await idbSet('activeInclTags',activeInclTags);await idbSet('activeExclTags',activeExclTags);}
 
 // ════════════════════════════════════════════════
-// TAXONOMY : catégories-mères cochables
+// TAXONOMY
 // ════════════════════════════════════════════════
 function buildTaxUI(container, checkedIds, mode='check'){
   container.innerHTML='';
@@ -815,7 +867,11 @@ function buildTaxSection(node, checkedIds, mode){
   }
 
   const lbl=document.createElement('span');
-  lbl.className='tax-section-toggle';
+  lbl.className = node.rootOnly ? 'tax-section-toggle' : 'tax-section-toggle tax-child-text';
+    if (node.id === 'haut' || node.id === 'bas' || node.id === 'une-piece' || node.id === 'couche' || node.id === 'exterieur' || node.id === 'chaussures' || node.id === 'accessoires' || node.id === 'autres' || node.id === 'sous-vetements') {
+  lbl.style.textTransform = 'uppercase';
+  lbl.style.letterSpacing = '.08em';
+}
   lbl.textContent=node.label;
   lbl.onclick=()=>sec.classList.toggle('open');
   header.appendChild(lbl);
@@ -857,16 +913,40 @@ document.getElementById('file-new').addEventListener('change',function(){
   const files=[...this.files];
   const wrap=document.getElementById('add-previews');
   wrap.innerHTML='';pendingPhotos=[];
-  files.forEach(f=>{const reader=new FileReader();reader.onload=e=>{pendingPhotos.push(e.target.result);const img=document.createElement('img');img.src=e.target.result;img.style.cssText='width:64px;height:64px;object-fit:contain;border-radius:8px;';wrap.appendChild(img);};reader.readAsDataURL(f);});
-});
+  files.forEach(f=>{
+    // Vérification simplifiée basée sur la taille du fichier (en octets)
+    const isDuplicate = items.some(i => i._size === f.size); 
+    if(isDuplicate) { alert(`L'image ${f.name} semble déjà exister.`); return;}
+    const fileId = `${f.name}-${f.lastModified}`;
+    if (items.some(i => i.id === fileId)) { 
+      alert("Ce vêtement a déjà été enregistré."); 
+      return; 
+    }
+    
+    const reader=new FileReader();
+    reader.onload=e=>{
+      pendingPhotos.push({ data: e.target.result, size: f.size });
+      const img=document.createElement('img');
+      img.src=e.target.result;
+      img.style.cssText='width:64px;height:64px;object-fit:contain;border-radius:8px;';
+      wrap.appendChild(img);
+    };
+    reader.readAsDataURL(f);
+  });
+}); 
 
 async function saveNewItems(){
   if(!pendingPhotos.length){alert('Choisissez au moins une photo.');return;}
   const tags=getCheckedTags(document.getElementById('add-tax-wrap'));
   const allTags=new Set(tags);
   tags.forEach(t=>ancestorsOf(t).filter(a=>!isRootOnly(a)).forEach(a=>allTags.add(a)));
-  pendingPhotos.forEach(photo=>{items.push({id:String(Date.now()+Math.random()),photo,tags:[...allTags],wears:0,wearDates:[],addedAt:Date.now()});});
-  await saveData();pendingPhotos=[];closeAll();renderInventory();
+  
+ 
+  pendingPhotos.forEach(photo=>{
+    items.push({id:String(Date.now()+Math.random()), photo: photo.data, _size: photo.size, tags:[...allTags], wears:0, wearDates:[], addedAt:Date.now()});
+  });
+  
+  closeAll();await saveData();pendingPhotos=[];renderInventory();
 }
 
 // ════════════════════════════════════════════════
@@ -927,8 +1007,10 @@ function handleGridTap(id){
 }
 
 function renderActiveFiltersRow(){
-  const row=document.getElementById('active-filters-row');
-  row.innerHTML=[...activeInclTags.map(t=>`<button class="f-pill active" onclick="removeInclFilter('${t}')">${t} ×</button>`),...activeExclTags.map(t=>`<button class="f-pill neg-active" onclick="removeExclFilter('${t}')">${t} ×</button>`)].join('');
+  const html=[...activeInclTags.map(t=>`<button class="f-pill active" onclick="removeInclFilter('${t}')">${t} ×</button>`),...activeExclTags.map(t=>`<button class="f-pill neg-active" onclick="removeExclFilter('${t}')">${t} ×</button>`)].join('');
+  document.getElementById('active-filters-row').innerHTML=html;
+  const calRow=document.getElementById('cal-active-filters-row');
+  if(calRow) calRow.innerHTML=html;
 }
 function removeInclFilter(t){activeInclTags=activeInclTags.filter(x=>x!==t);saveData();renderInventory();}
 function removeExclFilter(t){activeExclTags=activeExclTags.filter(x=>x!==t);saveData();renderInventory();}
@@ -951,7 +1033,7 @@ function openDetail(id){
     <div class="stat-cell"><div class="stat-num">${item.wears}</div><div class="stat-lbl">ports</div></div>
     <div class="stat-cell"><div class="stat-num">${freq?freq+'j':'—'}</div><div class="stat-lbl">fréquence</div></div>
     <div class="stat-cell"><div class="stat-num">${item.wearDates.length?new Date(Math.max(...item.wearDates)).toLocaleDateString('fr',{day:'numeric',month:'short'}):'—'}</div><div class="stat-lbl">dernier port</div></div>`;
-  //  — afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres)
+  // afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres)
   const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));
   document.getElementById('detail-tags-display').innerHTML=leafTags.map(t=>`<span class="d-tag${isNegTag(t)?' neg':''}">${t}</span>`).join('');
   const coItems={};
@@ -998,7 +1080,11 @@ function cycleCalView(){const views=['today','month','list'];calView=views[(view
 function renderCalendar(){
   const labels={today:'vue mensuelle',month:'vue liste',list:'tenue du jour'};
   document.getElementById('cal-view-btn').textContent=labels[calView];
+  document.getElementById('cal-grid-view-btn').style.display = (calView === 'list') ? 'block' : 'none';
+  document.getElementById('cal-filter-btn').style.display = (calView === 'list') ? 'block' : 'none';
+  document.getElementById('cal-filter-bar').style.display = (calView === 'list' && (activeInclTags.length || activeExclTags.length)) ? 'block' : 'none';
   const el=document.getElementById('cal-content');
+  renderActiveFiltersRow();
 
   // vue tenue du jour avec navigation ←→
   if(calView==='today'){
@@ -1053,12 +1139,28 @@ function renderCalendar(){
   }
 
   if(calView==='list'){
-    const entries=Object.entries(outfits).filter(([,o])=>o.pieces&&o.pieces.length).sort((a,b)=>b[0].localeCompare(a[0]));
-    el.innerHTML=entries.length?entries.map(([ds,o])=>{
-      const[,m,day]=ds.split('-');
-      const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
-      return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
-    }).join(''):'<p class="empty">aucune tenue enregistrée</p>';
+    const entries=Object.entries(outfits).filter(([,o])=>{
+      if(!o.pieces||!o.pieces.length) return false;
+      const oTags=o.pieces.flatMap(id=>{const it=items.find(i=>i.id===id);return it?it.tags:[]});
+      if(activeInclTags.length&&!activeInclTags.some(t=>oTags.includes(t)))return false;
+      if(activeExclTags.some(t=>oTags.includes(t)))return false;
+      return true;
+    }).sort((a,b)=>b[0].localeCompare(a[0]));
+    
+    if (!entries.length) { el.innerHTML='<p class="empty">aucune tenue trouvée</p>'; return; }
+    
+    if (calListGrid) {
+      el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([ds,o])=>{
+        const thumb=o.snapshot?o.snapshot:(o.pieces[0] ? items.find(i=>i.id===o.pieces[0])?.photo : '');
+        return `<div class="g-item" onclick="openOutfitDay('${ds}')"><img src="${thumb}" style="object-fit:cover" alt=""><div class="g-item-overlay"><span class="g-item-tag">${ds.substring(5)}</span></div></div>`;
+      }).join('') + `</div>`;
+    } else {
+      el.innerHTML=entries.map(([ds,o])=>{
+        const[,m,day]=ds.split('-');
+        const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
+        return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
+      }).join('');
+    }
   }
 }
 
@@ -1069,19 +1171,23 @@ function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if
 // ════════════════════════════════════════════════
 let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
 
-function openOutfitDay(dateStr){
+
+ function openOutfitDay(dateStr){
   outfitDay=dateStr;
   const[,m,d]=dateStr.split('-');
   document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
   const o=outfits[dateStr],selIds=(o&&o.pieces)?o.pieces:[];
   document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
+  
+  // Correction de l'erreur de syntaxe ici et ajout de la liste de suggestions pour les tags
   document.getElementById('outfit-piece-selector').innerHTML=items.map(item=>
     `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
+  document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => `<option value="${t}">`).join('');
   
   canvas=document.getElementById('montage-canvas');
   const wrap=document.getElementById('canvas-wrap');
   
-  // RETINA / HIGH DPI : Optimisation de la résolution
+  // Amélioration de la qualité Retina (Haute résolution)
   const dpr = window.devicePixelRatio || 1;
   const cssWidth = wrap.offsetWidth || 320;
   const cssHeight = cssWidth / 0.75;
@@ -1092,7 +1198,7 @@ function openOutfitDay(dateStr){
   canvas.style.height = cssHeight + 'px';
   
   ctx=canvas.getContext('2d');
-  ctx.scale(dpr, dpr); // Met à l'échelle le contexte pour le dessin haute résolution
+  ctx.scale(dpr, dpr);
   
   canvasPieces=[];
   const loadPieces=selIds.map((id,idx)=>new Promise(res=>{
@@ -1109,19 +1215,36 @@ function openOutfitDay(dateStr){
   setupCanvasEvents();open('ov-outfit');
 }
 
+function togglePiece(id){
+  const existing=canvasPieces.findIndex(p=>p.id===id);
+  const wrap=document.getElementById('canvas-wrap');
+  const cssWidth = wrap.offsetWidth || 320;
+  const cssHeight = cssWidth / 0.75;
+  
+  if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id).classList.remove('on-canvas');}
+  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.28;canvasPieces.push({id,img,x:cssWidth/2-size/2,y:cssHeight/2-size/2,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
+  drawCanvas();
+}
+
 function drawCanvas(){
   if(!ctx)return;
-  // Nettoie la zone en se basant sur les dimensions CSS réelles transmises à ctx.scale
-  const dpr = window.devicePixelRatio || 1;
-  ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+  const wrap=document.getElementById('canvas-wrap');
+  const cssWidth = wrap.offsetWidth || 320;
+  const cssHeight = cssWidth / 0.75;
+  
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
   
   canvasPieces.forEach(p=>{
     ctx.save();
     ctx.translate(p.x+p.w/2,p.y+p.h/2);
     ctx.rotate(p.rot*Math.PI/180);
-    ctx.drawImage(p.img,-p.w/2,-p.h/2,p.w,p.h);
+    // Correction de la déformation des images (Ratio)
+    const ar = p.img.naturalWidth / p.img.naturalHeight;
+    let dw = p.w, dh = p.h;
+    if (ar > 1) dh = p.w / ar; else dw = p.h * ar;
+    ctx.drawImage(p.img, -dw/2, -dh/2, dw, dh);
     if(p.selected){
-      ctx.strokeStyle='#c47c5a';
+      ctx.strokeStyle='var(--accent)';
       ctx.lineWidth=2;
       ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h);
     }
@@ -1135,8 +1258,8 @@ function filterOutfitPieces(query) {
   
   options.forEach(opt => {
     const itemId = opt.getAttribute('data-id');
-    // Si votre logique stocke les objets vêtements globaux dans un tableau (ex: `wardrobeItems`) :
-    const item = typeof wardrobeItems !== 'undefined' ? wardrobeItems.find(i => i.id == itemId) : null;
+    // Si votre logique stocke les objets vêtements globaux dans un tableau (ex: `items`) :
+    const item = typeof items !== 'undefined' ? items.find(i => i.id == itemId) : null;
     
     if (!cleanQuery) {
       opt.style.display = 'block';
@@ -1149,41 +1272,29 @@ function filterOutfitPieces(query) {
     }
   });
 }
-  
-function openOutfitDay(dateStr){
-  outfitDay=dateStr;
-  const[,m,d]=dateStr.split('-');
-  document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
-  const o=outfits[dateStr],selIds=(o&&o.pieces)?o.pieces:[];
-  document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
-  document.getElementById('outfit-piece-selector').innerHTML=items.map(item=>
-    `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
-  canvas=document.getElementById('montage-canvas');
-  const wrap=document.getElementById('canvas-wrap');
-  canvas.width=wrap.offsetWidth||320;canvas.height=canvas.width/0.75;
-  ctx=canvas.getContext('2d');canvasPieces=[];
-  const loadPieces=selIds.map((id,idx)=>new Promise(res=>{
-    const item=items.find(i=>i.id===id);if(!item)return res();
-    const img=new Image();
-    img.onload=()=>{const size=canvas.width*0.28;canvasPieces.push({id,img,x:40+(idx%3)*((canvas.width-80)/3),y:40+Math.floor(idx/3)*((canvas.height-80)/3),w:size,h:size,rot:0,selected:false});res();};
-    img.src=item.photo;
-  }));
-  Promise.all(loadPieces).then(drawCanvas);
-  setupCanvasEvents();open('ov-outfit');
-}
-
-function togglePiece(id){
-  const existing=canvasPieces.findIndex(p=>p.id===id);
-  if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id).classList.remove('on-canvas');}
-  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=canvas.width*0.28;canvasPieces.push({id,img,x:canvas.width/2-size/2,y:canvas.height/2-size/2,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
-  drawCanvas();
-}
-
-function drawCanvas(){if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);canvasPieces.forEach(p=>{ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot*Math.PI/180);ctx.drawImage(p.img,-p.w/2,-p.h/2,p.w,p.h);if(p.selected){ctx.strokeStyle='#c47c5a';ctx.lineWidth=2;ctx.strokeRect(-p.w/2,-p.h/2,p.w,p.h);}ctx.restore();});}
-function hitTest(x,y){for(let i=canvasPieces.length-1;i>=0;i--){const p=canvasPieces[i],dx=x-(p.x+p.w/2),dy=y-(p.y+p.h/2),cos=Math.cos(-p.rot*Math.PI/180),sin=Math.sin(-p.rot*Math.PI/180),lx=cos*dx-sin*dy,ly=sin*dx+cos*dy;if(Math.abs(lx)<p.w/2&&Math.abs(ly)<p.h/2)return i;}return -1;}
-function getCanvasXY(e){const rect=canvas.getBoundingClientRect(),scaleX=canvas.width/rect.width,scaleY=canvas.height/rect.height,src=e.touches?e.touches[0]:e;return{x:(src.clientX-rect.left)*scaleX,y:(src.clientY-rect.top)*scaleY};}
 
 function setupCanvasEvents(){
+if(!canvas)return;
+
+  // ON AJOUTE LA FONCTION MANQUANTE ICI :
+  window.getCanvasXY = function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  };
+
+const hitTest = (x, y) => {
+    for (let i = canvasPieces.length - 1; i >= 0; i--) {
+      const p = canvasPieces[i];
+      if (x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) return i;
+    }
+    return -1;
+  };
+
   canvas.onmousedown=canvas.ontouchstart=e=>{e.preventDefault();const{x,y}=getCanvasXY(e),idx=hitTest(x,y);canvasPieces.forEach(p=>p.selected=false);if(idx>=0){canvasPieces[idx].selected=true;selectedPiece=idx;dragState={startX:x,startY:y,origX:canvasPieces[idx].x,origY:canvasPieces[idx].y};const p=canvasPieces.splice(idx,1)[0];canvasPieces.push(p);selectedPiece=canvasPieces.length-1;}else{selectedPiece=null;}drawCanvas();};
   canvas.onmousemove=canvas.ontouchmove=e=>{e.preventDefault();if(selectedPiece===null||!dragState)return;const{x,y}=getCanvasXY(e);canvasPieces[selectedPiece].x=dragState.origX+(x-dragState.startX);canvasPieces[selectedPiece].y=dragState.origY+(y-dragState.startY);drawCanvas();};
   canvas.onmouseup=canvas.ontouchend=()=>{dragState=null;};
@@ -1196,11 +1307,11 @@ function canvasScale(f){if(selectedPiece!==null){canvasPieces[selectedPiece].w*=
 
 async function saveOutfitCanvas(){
   const ids=canvasPieces.map(p=>p.id);
-  const snapshot=canvas.toDataURL('image/jpeg',0.7);
+  const snapshot=canvas.toDataURL('image/png');
   if(ids.length)outfits[outfitDay]={pieces:ids,snapshot};
   else delete outfits[outfitDay];
   ids.forEach(id=>{const item=items.find(i=>i.id===id);if(!item)return;if(!item.wearDates.includes(outfitDay)){item.wears++;item.wearDates.push(outfitDay);}});
-  await saveData();closeAll();renderCalendar();
+  closeAll();await saveData();renderCalendar();
 }
 
 async function deleteOutfit(){
@@ -1210,97 +1321,310 @@ async function deleteOutfit(){
 }
 
 // ════════════════════════════════════════════════
-// DICE —  : colonnes par catégorie style Whering
+// DICE
 // ════════════════════════════════════════════════
-const DICE_COLS=[
-  {id:'haut-bas',labels:['haut','une-pièce'],label:'haut / robe',types:['haut','une-piece']},
-  {id:'bas',label:'bas',types:['bas']},
-  {id:'couche',label:'couche',types:['couche']},
-  {id:'chaussures',label:'chaussures',types:['chaussures']},
-  {id:'accessoires',label:'accessoire',types:['accessoires']},
+
+// ════════════════════════════════════════════════
+// DICE
+// ════════════════════════════════════════════════
+const DICE_COLS_DEF = [
+  {id:'haut-bas',  label:'haut / robe',  types:['haut','une-piece']},
+  {id:'bas',       label:'bas',          types:['bas']},
+  {id:'couche',    label:'couche',       types:['couche']},
+  {id:'exterieur', label:'extérieur',    types:['exterieur']},
+  {id:'chaussures',label:'chaussures',   types:['chaussures']},
+  {id:'accessoires',label:'accessoire',  types:['accessoires']},
 ];
 
-function openDice(){diceResult=[];renderDice();open('ov-dice');rollDice();}
+const DICE_INCL_TAGS = [
+  {id:'soiree',label:'Soirée'},{id:'ensemble',label:'Ensemble'},
+  {id:'printemps',label:'Printemps'},{id:'ete',label:'Été'},{id:'automne',label:'Automne'},{id:'hiver',label:'Hiver'},
+  {id:'poches',label:'Poches'},{id:'epaules-nues',label:'Épaules nues'},
+  {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'gris',label:'Gris'},
+  {id:'marron',label:'Marron'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
+  {id:'jaune',label:'Jaune'},{id:'rouge',label:'Rouge'},{id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
+  {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'},
+  {id:'velours-tex',label:'Velours'},{id:'dentelle',label:'Dentelle'},
+  {id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures'},{id:'uni',label:'Uni'},
+];
+const DICE_EXCL_TAGS = [
+  {id:'soiree',label:'Soirée'},{id:'talons',label:'Talons'},
+  {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'rouge',label:'Rouge'},
+  {id:'trop-petit',label:'Trop petit'},{id:'trop-grand',label:'Trop grand'},
+  {id:'tache',label:'Taché'},{id:'troue',label:'Troué'},{id:'use',label:'Usé'},
+  {id:'trop-court',label:'Trop court'},{id:'trop-long',label:'Trop long'},
+];
+
+const STRICT_POSITIVE   = new Set(['soiree','ensemble','printemps','ete','automne','hiver']);
+const AT_LEAST_ONE_POS  = new Set(['poches','epaules-nues']);
+
+// State
+let diceActiveCats = new Set(['haut-bas','bas','couche','exterieur','chaussures']);
+let diceInclTags   = new Set();
+let diceExclTags   = new Set();
+// diceResult et dicePinned sont des objets { colId: item|null }
+let dicePinned = {};
+
+function activeDiceCols() {
+  return DICE_COLS_DEF.filter(c => diceActiveCats.has(c.id));
+}
+
+function toggleDiceCat(btn) {
+  const cat = btn.dataset.cat;
+  if (diceActiveCats.has(cat)) {
+    diceActiveCats.delete(cat);
+    btn.classList.remove('active');
+    delete diceResult[cat];
+    delete dicePinned[cat];
+  } else {
+    diceActiveCats.add(cat);
+    btn.classList.add('active');
+  }
+  // Reroll uniquement les colonnes nouvellement activées
+  rollDice();
+}
+
+function renderDiceFilterPills() {
+  const inclEl = document.getElementById('dice-incl-pills');
+  const exclEl = document.getElementById('dice-excl-pills');
+  if (!inclEl || !exclEl) return;
+  inclEl.innerHTML = DICE_INCL_TAGS.map(t => {
+    const on = diceInclTags.has(t.id);
+    return `<button class="dice-tag-pill${on ? ' on-incl' : ''}" onclick="toggleDiceTag('incl','${t.id}',this)">${t.label}</button>`;
+  }).join('');
+  exclEl.innerHTML = DICE_EXCL_TAGS.map(t => {
+    const on = diceExclTags.has(t.id);
+    return `<button class="dice-tag-pill${on ? ' on-excl' : ''}" onclick="toggleDiceTag('excl','${t.id}',this)">${t.label}</button>`;
+  }).join('');
+}
+
+function toggleDiceTag(mode, id, btn) {
+  if (mode === 'incl') {
+    if (diceInclTags.has(id)) { diceInclTags.delete(id); btn.classList.remove('on-incl'); }
+    else { diceInclTags.add(id); btn.classList.add('on-incl'); }
+  } else {
+    if (diceExclTags.has(id)) { diceExclTags.delete(id); btn.classList.remove('on-excl'); }
+    else { diceExclTags.add(id); btn.classList.add('on-excl'); }
+  }
+}
+
+function scoreItem(item, colTypes) {
+  if (!colTypes.some(t => item.tags.includes(t))) return null;
+  const autoNeg = ['trop-petit','trop-grand','trop-long','trop-court','mal-coupe',
+                   'tache','troue','recoudre','use','casse','peluches','reprise','decolore'];
+  if (autoNeg.some(t => item.tags.includes(t))) return null;
+  if ([...diceExclTags].some(t => item.tags.includes(t))) return null;
+  for (let t of diceInclTags) {
+    if (STRICT_POSITIVE.has(t) && !item.tags.includes(t)) return null;
+  }
+  let score = 0;
+  for (let t of diceInclTags) {
+    if (!STRICT_POSITIVE.has(t) && !AT_LEAST_ONE_POS.has(t)) {
+      if (item.tags.includes(t)) score++;
+    }
+  }
+  return score;
+}
+
+function pickFromPool(pool) {
+  if (!pool.length) return null;
+  const hasLoose = [...diceInclTags].some(t => !STRICT_POSITIVE.has(t) && !AT_LEAST_ONE_POS.has(t));
+  if (hasLoose) {
+    const maxScore = Math.max(...pool.map(x => x.score));
+    const best = pool.filter(x => x.score === maxScore);
+    if (best.length) pool = best;
+  }
+  return pool[Math.floor(Math.random() * pool.length)].item;
+}
+
+function openDice() {
+  dicePinned = {};
+  diceResult = {};
+  renderDiceFilterPills();
+  open('ov-dice');
+  rollDice();
+}
 
 function rollDice() {
-  // 1. Récupération des filtres de l'interface utilisateur
-  const inclHaut = document.getElementById('dice-cfg-haut').checked;
-  const inclBas = document.getElementById('dice-cfg-bas').checked;
-  const inclChaussures = document.getElementById('dice-cfg-chaussures').checked;
-  const inclAcc = document.getElementById('dice-cfg-acc').checked;
-  const tagFilter = document.getElementById('dice-tag-filter').value.toLowerCase().trim();
-  // Mappage entre l'ID de la colonne et l'état d'activation de la case à cocher
-  const configCategories = {
-    'haut-bas': inclHaut,
-    'bas': inclBas,
-    'chaussures': inclChaussures,
-    'accessoires': inclAcc,
-    'couche': true // Garder la catégorie couche (vestes, etc.) active par défaut ou liée à votre convenance
-  };
-  // Fonction de filtrage avancée incluant le type ET les tags optionnels
-  const byTypesAndTags = (types, colId) => {
-    // Si la catégorie est décochée par l'utilisateur, on renvoie une liste vide (rien ne sera choisi)
-    if (!configCategories[colId]) return [];
-    return items.filter(i => {
-      // Vérifie d'abord si le vêtement correspond au type de la colonne
-      const matchType = types.some(t => i.tags.includes(t));
-      if (!matchType) return false;
-      // S'il y a un tag recherché textuellement, on vérifie s'il est présent dans les tags du vêtement
-      if (tagFilter) {
-        return i.tags.some(t => t.toLowerCase().includes(tagFilter));
-      }
-      return true;
-    });
-  };
-  const pick = arr => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
-  // 2. Génération du résultat pièce par pièce en appliquant les restrictions
-  diceResult = DICE_COLS.map(col => {
-    // Règle spéciale si une robe/combinaison (une-piece) est déjà sélectionnée dans la première colonne
-    if (col.id === 'bas' && diceResult[0] && items.find(i => i.id === diceResult[0]?.id)?.tags.includes('une-piece')) {
-      return null;
+  const cols = activeDiceCols();
+  const atLeastOne = [...diceInclTags].filter(t => AT_LEAST_ONE_POS.has(t));
+
+  cols.forEach(col => {
+    // Garder les épinglés
+    if (dicePinned[col.id] !== undefined) return;
+    // Robe/combinaison → pas de bas
+    if (col.id === 'bas' && diceResult['haut-bas'] && diceResult['haut-bas']?.tags?.includes('une-piece')) {
+      diceResult['bas'] = null;
+      return;
     }
-    return pick(byTypesAndTags(col.types, col.id));
+    const pool = items
+      .map(item => ({ item, score: scoreItem(item, col.types) }))
+      .filter(x => x.score !== null);
+    diceResult[col.id] = pickFromPool(pool);
   });
+
+  // At-least-one
+  if (atLeastOne.length) {
+    for (let t of atLeastOne) {
+      if (!cols.some(col => diceResult[col.id] && diceResult[col.id].tags.includes(t))) {
+        for (let col of cols) {
+          if (dicePinned[col.id] !== undefined) continue;
+          const fb = items.find(it =>
+            it.tags.includes(t) && col.types.some(ct => it.tags.includes(ct))
+          );
+          if (fb) { diceResult[col.id] = fb; break; }
+        }
+      }
+    }
+  }
+
   renderDice();
 }
 
-function renderDice(){
-  const cols=document.getElementById('dice-cols');
-  cols.innerHTML=DICE_COLS.map((col,i)=>{
-    const item=diceResult[i];
+function renderDice() {
+  const cols = activeDiceCols();
+  const el = document.getElementById('dice-cols');
+  el.innerHTML = cols.map(col => {
+    const item   = diceResult[col.id] || null;
+    const pinned = dicePinned[col.id] !== undefined;
     return `<div class="dice-col">
       <div class="dice-col-label">${col.label}</div>
-      ${item
-        ?`<img class="dice-item selected" src="${item.photo}" alt="" onclick="swapDiceCol(${i})">`
-        :`<div class="dice-item-empty" onclick="swapDiceCol(${i})">+</div>`}
+      <div class="dice-item-wrap">
+        ${item
+          ? `<img class="dice-item selected" src="${item.photo}" alt="" onclick="swapDiceCol('${col.id}')">`
+          : `<div class="dice-item-empty" onclick="swapDiceCol('${col.id}')">+</div>`}
+        ${item
+          ? `<button class="dice-pin-btn${pinned ? ' pinned' : ''}" onclick="toggleDicePin('${col.id}')" title="${pinned ? 'Désépingler' : 'Épingler'}">${pinned ? '📌' : '○'}</button>`
+          : ''}
+      </div>
     </div>`;
   }).join('');
 }
 
-function swapDiceCol(colIdx){
-  const col=DICE_COLS[colIdx];
-  const byTypes=types=>items.filter(i=>types.some(t=>i.tags.includes(t)));
-  const pool=byTypes(col.types);
-  if(pool.length<2){return;}
-  let next;do{next=pool[Math.floor(Math.random()*pool.length)];}while(next===diceResult[colIdx]&&pool.length>1);
-  diceResult[colIdx]=next;renderDice();
+function toggleDicePin(colId) {
+  if (dicePinned[colId] !== undefined) {
+    delete dicePinned[colId];
+  } else {
+    dicePinned[colId] = diceResult[colId];
+  }
+  renderDice();
 }
 
-async function useDiceOutfit(){
-  const picked=diceResult.filter(Boolean);
-  if(!picked.length)return;
-  const d=fmtDate(today);
-  outfits[d]={pieces:picked.map(i=>i.id)};
-  picked.forEach(item=>{if(!item.wearDates.includes(d)){item.wears++;item.wearDates.push(d);}});
-  await saveData();closeAll();switchTab('cal');todayOffset=0;renderCalendar();
+function swapDiceCol(colId) {
+  if (dicePinned[colId] !== undefined) return;
+  const col = DICE_COLS_DEF.find(c => c.id === colId);
+  if (!col) return;
+  let pool = items
+    .map(it => ({ item: it, score: scoreItem(it, col.types) }))
+    .filter(x => x.score !== null && x.item !== diceResult[colId]);
+  if (!pool.length) return;
+  diceResult[colId] = pickFromPool(pool);
+  renderDice();
+}
+
+async function useDiceOutfit() {
+  const picked = activeDiceCols().map(c => diceResult[c.id]).filter(Boolean);
+  if (!picked.length) return;
+  const d = fmtDate(today);
+  outfits[d] = { pieces: picked.map(i => i.id) };
+  picked.forEach(item => {
+    if (!item.wearDates.includes(d)) { item.wears++; item.wearDates.push(d); }
+  });
+  await saveData(); closeAll(); switchTab('cal'); todayOffset = 0; renderCalendar();
 }
 
 // ════════════════════════════════════════════════
 // STATISTICS
 // ════════════════════════════════════════════════
-function openStatsGlobal(){renderStats();open('ov-stats');}
+function openStatsGlobal(){renderStats();open('ov-stats');buildCustomTagCategorySelect();}
 function openStatsInv(){renderStats();open('ov-stats');}
 function openStatsCal(){renderStats();open('ov-stats');}
+
+// Palettes (clair / sombre)
+const CHART_COLORS_LIGHT=['#2B76BC','#0D8575','#3A8A3E','#758E1A','#D48806','#D95F1A','#CE3737','#B9377D','#7C4DFF','#5C6BC0'];
+const CHART_COLORS_DARK =['#6BA4E8','#40C4B2','#72D177','#B4D446','#FADB14','#FF8F57','#FF6B6B','#F06292','#B388FF','#9FA8DA'];
+function chartColors(n){
+  const dark = document.documentElement.getAttribute('data-mode')==='dark';
+  const pal = dark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
+  const out=[];for(let i=0;i<n;i++) out.push(pal[i%pal.length]);
+  return out;
+}
+
+// Camembert SVG inline, seuil "Autres" < minPct
+function pieChart(rawIds, rawLabels, minPct=5){
+  const counts=rawIds.map(id=>items.filter(i=>i.tags.includes(id)).length);
+  const total=counts.reduce((a,b)=>a+b,0);
+  if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
+  // Regrouper petits en "Autres"
+  let segments=[],autres=0;
+  rawIds.forEach((id,j)=>{
+    if(!counts[j]) return;
+    const pct=counts[j]/total*100;
+    if(pct<minPct){ autres+=counts[j]; }
+    else { segments.push({label:rawLabels[j],count:counts[j]}); }
+  });
+  if(autres) segments.push({label:'Autres',count:autres});
+  const colors=chartColors(segments.length);
+  // Arcs SVG
+  const R=54,CX=60,CY=60;
+  let angle=-Math.PI/2, paths='';
+  segments.forEach((s,i)=>{
+    const a=s.count/total*2*Math.PI;
+    const x1=CX+R*Math.cos(angle), y1=CY+R*Math.sin(angle);
+    const x2=CX+R*Math.cos(angle+a), y2=CY+R*Math.sin(angle+a);
+    const large=a>Math.PI?1:0;
+    paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;
+    angle+=a;
+  });
+  // Légende
+  const legend=segments.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;">
+    <span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span>
+    <span style="color:var(--text)">${s.label}</span>
+    <span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}%</span>
+  </div>`).join('');
+  return `<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+    <svg width="120" height="120" viewBox="0 0 120 120">${paths}</svg>
+    <div style="flex:1;min-width:130px;">${legend}</div>
+  </div>`;
+}
+
+// Graphe d'évolution mensuel (12 derniers mois) sur une catégorie de tags
+// series = [{label, id}] — on trace ports/mois
+function lineChart(series){
+  const now=new Date();
+  const months=[];
+  for(let i=11;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, label:d.toLocaleDateString('fr',{month:'short'})});
+  }
+  // Compter ports par mois par série
+  const data=series.map(s=>{
+    return months.map(m=>{
+      return Object.keys(outfits).filter(d=>d.startsWith(m.key)).reduce((sum,d)=>{
+        const o=outfits[d]; if(!o||!o.pieces) return sum;
+        return sum+(o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(s.id);})?1:0);
+      },0);
+    });
+  });
+  const allVals=data.flat(); const maxV=Math.max(...allVals,1);
+  const colors=chartColors(series.length);
+  const W=280,H=100,padL=20,padB=18,padT=8,padR=8;
+  const gW=W-padL-padR, gH=H-padT-padB;
+  const xStep=gW/(months.length-1);
+  let paths='',dots='';
+  data.forEach((vals,si)=>{
+    const pts=vals.map((v,xi)=>`${padL+xi*xStep},${padT+gH-(v/maxV*gH)}`);
+    paths+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${colors[si]}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach((pt,xi)=>{
+      if(vals[xi]>0) dots+=`<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="3" fill="${colors[si]}"/>`;
+    });
+  });
+  // Axe X (labels mois)
+  const xLabels=months.map((m,xi)=>`<text x="${padL+xi*xStep}" y="${H-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${xi%2===0?m.label:''}</text>`).join('');
+  // Légende
+  const legend=series.map((s,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;"><span style="width:12px;height:3px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`).join('');
+  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${paths}${dots}${xLabels}</svg></div><div style="margin-top:4px;">${legend}</div>`;
+}
 
 function renderStats(){
   const el=document.getElementById('stats-content');
@@ -1313,10 +1637,44 @@ function renderStats(){
     sorted[0]?`<div class="bar-row"><span class="bar-label">+ porté</span><span class="bar-val">${sorted[0].wears} ×</span></div>`:'',
   ].join(''));
   html+=barSection('origine',['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']);
-  html+=barSection('couleur',['blanc','noir','gris','marron','bleu','vert','jaune','orange','rouge','rose','violet','metallique'],['Blanc','Noir','Gris','Marron','Bleu','Vert','Jaune','Orange','Rouge','Rose','Violet','Métallique']);
-  html+=barSection('type',['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']);
-  html+=barSection('saison',['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver']);
+  // Camembert couleur
+  html+=section('couleur', pieChart(
+    ['blanc','noir','gris','marron','bleu','vert','jaune','orange','rouge','rose','violet','metallique'],
+    ['Blanc','Noir','Gris','Marron','Bleu','Vert','Jaune','Orange','Rouge','Rose','Violet','Métallique']
+  ));
+  // Camembert type
+  html+=section('type de vêtement', pieChart(
+    ['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],
+    ['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']
+  ));
+  // Camembert saison
+  html+=section('saison', pieChart(
+    ['printemps','ete','automne','hiver'],
+    ['Printemps','Été','Automne','Hiver'], 8
+  ));
+  // Graphe d'évolution couleur
+  const couleurSeries=[
+    {label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Bleu',id:'bleu'},
+    {label:'Rouge',id:'rouge'},{label:'Vert',id:'vert'},{label:'Rose',id:'rose'},
+  ].filter(s=>items.some(i=>i.tags.includes(s.id)));
+  if(couleurSeries.length && Object.keys(outfits).length){
+    html+=section('évolution — couleurs portées (12 mois)', lineChart(couleurSeries));
+  }
+  // Graphe d'évolution type
+  const typeSeries=[
+    {label:'Haut',id:'haut'},{label:'Bas',id:'bas'},{label:'Robe',id:'une-piece'},
+    {label:'Couche',id:'couche'},{label:'Chaussures',id:'chaussures'},
+  ].filter(s=>items.some(i=>i.tags.includes(s.id)));
+  if(typeSeries.length && Object.keys(outfits).length){
+    html+=section('évolution — types portés (12 mois)', lineChart(typeSeries));
+  }
+  // Talons
+  const talonsSeries=[{label:'Talons',id:'talons'}].filter(s=>items.some(i=>i.tags.includes(s.id)));
+  if(talonsSeries.length && Object.keys(outfits).length){
+    html+=section('évolution — talons (12 mois)', lineChart(talonsSeries));
+  }
   const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
+  if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
   el.innerHTML=html;
 }
 
@@ -1331,71 +1689,151 @@ function barSection(title,ids,labels){
 // ════════════════════════════════════════════════
 // WEATHER
 // ════════════════════════════════════════════════
-function openWeather(){document.getElementById('loc-history').innerHTML=locationHistory.map(c=>`<button class="loc-chip" onclick="setLocInput('${c}')">${c}</button>`).join('');document.getElementById('loc-input').value=weather.city||'';open('ov-weather');}
+function openWeather(){document.getElementById('loc-history').innerHTML=locationHistory.map(c=>`<button class="loc-chip" onclick="setLocInput('${c}')">${c}</button>`).join('');document.getElementById('loc-input').value=weather.city||'';renderWeatherDetails();open('ov-weather');}
+
+function renderWeatherDetails() {
+  const el = document.getElementById('weather-details');
+  if (!weather.data) { el.innerHTML = ''; return; }
+  const icons={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',61:'🌧',63:'🌧',65:'🌧',71:'❄️',73:'❄️',75:'❄️',80:'🌧',81:'🌧',82:'⛈',95:'⛈',96:'⛈',99:'⛈'};
+  const cw = weather.data.current || {};
+  const curIcon = icons[cw.weather_code||cw.weathercode]||'🌡';
+  const curTemp = cw.temperature_2m!=null?Math.round(cw.temperature_2m):(cw.temperature!=null?Math.round(cw.temperature):'—');
+  const humidity = cw.relative_humidity_2m!=null?cw.relative_humidity_2m+'%':'';
+  const wind = cw.wind_speed_10m!=null?Math.round(cw.wind_speed_10m)+' km/h':'';
+
+  let html=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:var(--rs);">
+    <span style="font-size:32px;line-height:1;">${curIcon}</span>
+    <div>
+      <div style="font-family:var(--mono);font-size:22px;font-weight:bold;">${curTemp}°C</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--muted);">${weather.city}${humidity?' · 💧'+humidity:''}${wind?' · 💨'+wind:''}</div>
+    </div>
+  </div>`;
+
+  if(weather.data.daily){
+    const daily=weather.data.daily;
+    html+=`<p class="section-lbl" style="margin-bottom:6px;">7 jours</p><div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;">`;
+    for(let i=0;i<daily.time.length;i++){
+      const d=new Date(daily.time[i]+'T12:00:00');
+      const isToday=i===0;
+      const dayName=isToday?'auj.':d.toLocaleDateString('fr-FR',{weekday:'short'});
+      const dayIcon=icons[daily.weather_code?daily.weather_code[i]:0]||'🌡';
+      const precip=daily.precipitation_probability_max?daily.precipitation_probability_max[i]:null;
+      html+=`<div style="background:var(--surface);padding:8px 6px;border-radius:8px;text-align:center;min-width:52px;flex-shrink:0;${isToday?'border:1px solid var(--accent)':''}">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:2px;">${dayName}</div>
+        <div style="font-size:16px;line-height:1.2;">${dayIcon}</div>
+        <div style="font-family:var(--mono);font-size:11px;font-weight:bold;margin-top:2px;">${Math.round(daily.temperature_2m_max[i])}°</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);">${Math.round(daily.temperature_2m_min[i])}°</div>
+        ${precip!=null?`<div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px;">💧${precip}%</div>`:''}
+      </div>`;
+    }
+    html+=`</div>`;
+  }
+  el.innerHTML=html;
+}
+
 function setLocInput(city){document.getElementById('loc-input').value=city;}
-async function saveLocation(){const city=document.getElementById('loc-input').value.trim();if(!city)return;weather.city=city;if(!locationHistory.includes(city)){locationHistory.unshift(city);if(locationHistory.length>8)locationHistory.pop();}await saveData();fetchWeather();closeAll();}
-async function fetchWeather(){if(!weather.city){updateWeatherBtn();return;}try{const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weather.city)}&count=1&language=fr`);const gd=await geo.json();if(!gd.results||!gd.results.length){updateWeatherBtn('ville inconnue');return;}const{latitude:lat,longitude:lng}=gd.results[0];const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);const wd=await w.json();weather.data=wd;weather.fetched=Date.now();await saveData();updateWeatherBtn();}catch(e){updateWeatherBtn('météo indisponible');}}
-function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');if(msg){btn.textContent='⛅ '+msg;return;}if(!weather.city){btn.textContent='⛅ localisation';return;}if(!weather.data){btn.textContent='⛅ '+weather.city;fetchWeather();return;}const cw=weather.data.current_weather;const icons={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',51:'🌦',61:'🌧',71:'❄️',80:'🌧',95:'⛈'};const icon=icons[cw.weathercode]||'🌡';const daily=weather.data.daily;const max=daily?Math.round(daily.temperature_2m_max[0]):Math.round(cw.temperature);const min=daily?Math.round(daily.temperature_2m_min[0]):'';btn.textContent=`${icon} ${weather.city} ${max}°${min?'/'+min+'°':''}`;if(Date.now()-weather.fetched>3600000)fetchWeather();}
+async function saveLocation(){const city=document.getElementById('loc-input').value.trim();if(!city)return;weather.city=city;if(!locationHistory.includes(city)){locationHistory.unshift(city);if(locationHistory.length>8)locationHistory.pop();}closeAll();await saveData();fetchWeather();}
+async function fetchWeather(){if(!weather.city){updateWeatherBtn();return;}try{const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weather.city)}&count=1&language=fr`);const gd=await geo.json();if(!gd.results||!gd.results.length){updateWeatherBtn('ville inconnue');return;}const{latitude:lat,longitude:lng}=gd.results[0];const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=7`);const wd=await w.json();weather.data=wd;weather.fetched=Date.now();await saveData();updateWeatherBtn();renderWeatherDetails();}catch(e){updateWeatherBtn('météo indisponible');}}
+function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');if(msg){btn.textContent='⛅ '+msg;return;}if(!weather.city){btn.textContent='⛅ localisation';return;}if(!weather.data){btn.textContent='⛅ '+weather.city;fetchWeather();return;}const cw=weather.data.current||weather.data.current_weather||{};const icons={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',51:'🌦',61:'🌧',71:'❄️',80:'🌧',95:'⛈'};const icon=icons[cw.weather_code||cw.weathercode]||'🌡';const daily=weather.data.daily;const max=daily?Math.round(daily.temperature_2m_max[0]):Math.round(cw.temperature_2m||cw.temperature||0);const min=daily?Math.round(daily.temperature_2m_min[0]):'';btn.textContent=`${icon} ${weather.city} ${max}°${min?'/'+min+'°':''}`;if(Date.now()-weather.fetched>3600000)fetchWeather();}
 
 // ════════════════════════════════════════════════
 // EXPORT / IMPORT / CLEAR
 // ════════════════════════════════════════════════
 function exportData(){const blob=new Blob([JSON.stringify({items,outfits},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='garderobe-'+fmtDate(today)+'.json';a.click();}
 document.getElementById('file-import').addEventListener('change',function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=async e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d.items))throw 0;if(!confirm(`Importer ${d.items.length} vêtement(s) ? Les données actuelles seront remplacées.`))return;items=d.items;outfits=d.outfits||{};await saveData();closeAll();renderInventory();}catch{alert('Fichier invalide.');}};r.readAsText(f);});
-async function clearAll(){if(!confirm('Tout effacer ?'))return;items=[];outfits={};await saveData();closeAll();renderInventory();}
 
 // ════════════════════════════════════════════════
 // TAGS PERSONNALISÉS MANUELS
 // ════════════════════════════════════════════════
 
+function buildCustomTagCategorySelect() {
+  const sel = document.getElementById('new-tag-category');
+  if (!sel) return;
+  sel.innerHTML = '';
+  function addOptions(nodes, depth) {
+    nodes.forEach(n => {
+      if (n.id === 'etat' || n.id === 'taille') return;
+      const opt = document.createElement('option');
+      opt.value = n.id;
+      opt.textContent = ('  '.repeat(depth)) + n.label;
+      sel.appendChild(opt);
+      if (n.children) addOptions(n.children, depth + 1);
+    });
+  }
+  addOptions(TAXONOMY, 0);
+}
+
 // Ajouter un tag depuis les paramètres
 function addCustomTag() {
   const input = document.getElementById('new-tag-input');
-  const val = input.value.trim();
-  if (!val) return;
-  
-  let customTags = JSON.parse(localStorage.getItem('wardrobe_custom_tags') || '[]');
-  
-  if (!customTags.includes(val)) {
-    customTags.push(val);
-    localStorage.setItem('wardrobe_custom_tags', JSON.stringify(customTags));
-    
-    // Alerte et rechargement de la page pour mettre à jour tous les formulaires
-    alert('Le tag "' + val + '" a été ajouté ! La page va se recharger pour l\'afficher.');
-    location.reload();
-  } else {
-    alert('Ce tag existe déjà.');
-  }
+  const sel = document.getElementById('new-tag-category');
+  const label = input.value.trim();
+  const parentId = sel ? sel.value : null;
+  if (!label) return;
+
+  let custom = JSON.parse(localStorage.getItem('wardrobe_custom_tags') || '[]');
+  if (custom.some(c => c.label === label)) { alert('Ce tag existe déjà.'); return; }
+  const id = 'custom-' + label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, '-');
+  custom.push({ id, label, parent: parentId });
+  localStorage.setItem('wardrobe_custom_tags', JSON.stringify(custom));
+  input.value = '';
+  // Ré-injecter à chaud sans rechargement
+  injectCustomTags();
+  // Rafraîchir la liste affichée dans les stats et le select catégorie
+  buildCustomTagCategorySelect();
+  // Confirmer discrètement
+  const btn = document.querySelector('[onclick="addCustomTag()"]');
+  if (btn) { const orig = btn.textContent; btn.textContent = '✓ Ajouté'; setTimeout(()=>btn.textContent=orig, 1500); }
 }
 
 // Injecter les tags personnalisés dans la taxonomie
 function injectCustomTags() {
-  let customTags = JSON.parse(localStorage.getItem('wardrobe_custom_tags') || '[]');
-  if (customTags.length === 0) return;
-  
-  let customRoot = TAXONOMY.find(t => t.id === 'custom_root');
-  if (!customRoot) {
-    customRoot = { id: 'custom_root', label: 'Tags personnalisés', rootOnly: true, children: [] };
-    TAXONOMY.push(customRoot);
-  }
-  
-  customRoot.children = customTags.map(tag => {
-    // Crée un ID propre (sans accents ni espaces)
-    const safeId = 'custom_' + tag.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-');
-    return { id: safeId, label: tag };
+  const stored = localStorage.getItem('wardrobe_custom_tags');
+  if (!stored) return;
+  let customTags = [];
+  try { customTags = JSON.parse(stored); } catch(e) { return; }
+  if (!Array.isArray(customTags)) return;
+
+  customTags.forEach(t => {
+    if (!t || !t.id || !t.label) return; // Sécurité si tag corrompu
+    const safeId = t.id.toLowerCase().trim();
+    const parentId = t.parent ? t.parent.toLowerCase().trim() : null;
+    const newNode = { id: safeId, label: t.label };
+
+    function inject(nodes) {
+      for (let n of nodes) {
+        if (parentId && n.id === parentId) {
+          if (!n.children) n.children = [];
+          if (!n.children.some(c => c.id === safeId)) n.children.push(newNode);
+          return true;
+        }
+        if (n.children && n.children.length > 0) {
+          if (inject(n.children)) return true;
+        }
+      }
+      return false;
+    }
+
+    if (parentId) {
+      if (!inject(TAXONOMY)) {
+        if (!TAXONOMY.some(n => n.id === safeId)) TAXONOMY.push(newNode);
+      }
+    } else {
+      if (!TAXONOMY.some(n => n.id === safeId)) TAXONOMY.push(newNode);
+    }
   });
+  if (typeof buildParents === 'function') buildParents(TAXONOMY, null);
 }
 
-// Lancer l'injection au tout début
 injectCustomTags();
-  
+ 
 // ════════════════════════════════════════════════
 // UI HELPERS
 // ════════════════════════════════════════════════
 function open(id){closeAll();document.getElementById(id).classList.add('open');}
 function closeAll(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open'));}
-document.querySelectorAll('.overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)closeAll();});});
-function switchTab(tab){['inv','cal'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('screen-'+t).classList.toggle('active',t===tab);});document.getElementById('fab').style.display=tab==='inv'?'flex':'none';if(tab==='cal')renderCalendar();}
+document.querySelectorAll('.overlay').forEach(o=>{o.addEventListener('pointerdown',e=>{if(e.target===o)closeAll();});});
+function switchTab(tab){['inv','cal'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('screen-'+t).classList.toggle('active',t===tab);});const fab=document.getElementById('fab');fab.style.display='flex';if(tab==='inv'){fab.onclick=openAdd;}else{fab.onclick=()=>openOutfitDay(fmtDate(new Date()));}if(tab==='cal')renderCalendar();}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 openDB().then(loadData).then(()=>{renderInventory();updateWeatherBtn();});

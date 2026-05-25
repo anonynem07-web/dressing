@@ -1794,9 +1794,9 @@ const CHART_COLORS_DARK = [
 // Camembert SVG inline, seuil "Autres" < minPct
 function pieChart(rawIds, rawLabels, minPct = 5){
 
-  const counts = rawIds.map(
-    id => items.filter(i => i.tags.includes(id)).length
-  );
+  const counts = rawIds.map(function(id) {
+    return items.filter(function(i) { return i.tags.includes(id); }).length;
+  });
 
   const total = counts.reduce((a,b)=>a+b,0);
 
@@ -2069,7 +2069,7 @@ function renderStats(){
   const couleurLabels = ['Blanc','Noir','Gris','Marron','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu'];
   // On ajoute manuellement la catégorie fusionnée
   const couleurHtml = (() => {
-    const counts = couleurIds.map(ids => items.filter(i => i.tags.includes(id)).length);
+    const counts = couleurIds.map(function(id) { return items.filter(function(i) { return i.tags.includes(id); }).length; });
     counts.push(metalBrillCount);
     const allIds = [...couleurIds, '__metalbrillant'];
     const allLabels = [...couleurLabels, 'Métallique & Brillant'];
@@ -2106,8 +2106,8 @@ function renderStats(){
 // Motif + Texture avec "non taggé" inclus
   const motifTexIds = ['geometrique','fleuri','rayures','velours','dentelle','transp-tex','ajoure'];
   const motifTexLabels = ['Géométrique','Fleuri','Rayures','Velours','Dentelle','Transparent','Ajouré'];
-  const motifTexCounts = motifTexIds.map(id => items.filter(i => i.tags.includes(id)).length);
-  const nonTaggueMotif = items.filter(i => !motifTexIds.some(id => i.tags.includes(id))).length;
+  const motifTexCounts = motifTexIds.map(function(id) { return items.filter(function(i) { return i.tags.includes(id); }).length; });
+  const nonTaggueMotif = items.filter(function(i) { return !motifTexIds.some(function(id) { return i.tags.includes(id); }); }).length;
   const allMotifIds = [...motifTexIds, '__none'];
   const allMotifLabels = [...motifTexLabels, 'Aucun motif'];
   const allMotifCounts = [...motifTexCounts, nonTaggueMotif];
@@ -2139,7 +2139,18 @@ function renderStats(){
     const now2=new Date();
     const months12=[];
     for(let i=11;i>=0;i--){const d=new Date(now2.getFullYear(),now2.getMonth()-i,1);months12.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('fr',{month:'short'})});}
-    const countMonthTag=(tagId)=>months12.map(m=>Object.keys(outfits).filter(d=>d.startsWith(m.key)).reduce((s,d)=>{const o=outfits[d];if(!o||!o.pieces)return s;return s+(o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(tagId);})?1:0);},0));
+    const countMonthTag = function(tagId) {
+    return months12.map(function(m) {
+      return Object.keys(outfits).filter(function(d) { return d.startsWith(m.key); }).reduce(function(s, d) {
+        const o = outfits[d];
+        if(!o || !o.pieces) return s;
+        return s + (o.pieces.some(function(pid) {
+          const it = items.find(function(i) { return i.id === pid; });
+          return it && it.tags.includes(tagId);
+        }) ? 1 : 0);
+      }, 0);
+    });
+  };
     const talonsData=countMonthTag('talons');
     const soireeData=countMonthTag('soiree');
     const pantalonsData=countMonthTag('pantalons');
@@ -2170,7 +2181,7 @@ function renderStats(){
 
 function section(title,content){return `<div class="stats-section"><h3>${title}</h3>${content}</div>`;}
 function barSection(title,ids,labels){
-  const counts=ids.map(id=>items.filter(i=>i.tags.includes(id)).length);
+  const counts = ids.map(function(id) { return items.filter(function(i) { return i.tags.includes(id); }).length; });
   const max=Math.max(...counts,1);
   const rows=ids.map((id,j)=>counts[j]>0?`<div class="bar-row"><span class="bar-label">${labels[j]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(counts[j]/max*100)}%"></div></div><span class="bar-val">${counts[j]}</span></div>`:'').join('');
   return section(title,rows||'<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>');

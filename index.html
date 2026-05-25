@@ -319,8 +319,9 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 #montage-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
 .canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;}
-.piece-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.875rem;max-height:160px;overflow-y:auto;}
-.piece-opt{aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--bg);}
+.piece-selector{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:.875rem;max-height:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:4px;}
+.piece-selector::-webkit-scrollbar{display:none;}
+.piece-opt{width:72px;height:72px;flex-shrink:0;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--bg);}
 .piece-opt img{width:100%;height:100%;object-fit:contain;display:block;}
 .piece-opt.on-canvas{border-color:var(--accent);}
 
@@ -431,7 +432,7 @@ label,
       <button class="screen-header-btn" onclick="openFilterSheet()" id="cal-filter-btn" style="display:none;">☴ filtrer</button>
       <div style="flex:1"></div>
       <button class="screen-header-btn" onclick="toggleCalGridColumns()" id="cal-grid-view-btn" style="display:none;">⊞ 3</button>
-      <button class="screen-header-btn" id="cal-sort-btn" onclick="cycleCalSort()" style="display:none;font-family:var(--mono);font-size:12px;color:var(--muted);cursor:pointer;padding:4px 2px;border:none;background:transparent;">| Date ↓</button>
+      <button class="screen-header-btn" id="cal-sort-btn" onclick="cycleCalSort()" style="display:none;font-family:var(--mono);font-size:13px;color:var(--muted);cursor:pointer;padding:4px 2px;border:none;background:transparent;">| Date ↓</button>
       <button class="screen-header-btn" id="cal-view-btn" onclick="cycleCalView()">Vue mensuelle</button>
     </div>
     <div id="cal-filter-bar" style="display:none; margin-bottom:.75rem;"><div class="filter-scroll" id="cal-active-filters-row"></div></div>
@@ -708,7 +709,10 @@ document.addEventListener('DOMContentLoaded', loadThemePreferences);
 // ════════════════════════════════════════════════
 const TAXONOMY = [
   {id:'poches',label:'Poches'},{id:'epaules-nues',label:'Épaules nues',children:[{id:'dos-nu',label:'Dos nu'}]},
-  {id:'capuche',label:'Capuche'},{id:'ensemble',label:'Ensemble'},{id:'soiree',label:'Soirée'},
+  {id:'decollete',label:'Décolleté'},
+  {id:'capuche',label:'Capuche'},
+  {id:'ensemble',label:'Ensemble'},
+  {id:'soiree',label:'Soirée'},
   {id:'type',label:'Type de vêtement',rootOnly:true,children:[
     {id:'haut',label:'Haut',children:[
       {id:'chemise',label:'Chemise',children:[{id:'blouse',label:'Blouse'},{id:'chemise-mc',label:'Chemise manches courtes'}]},
@@ -772,19 +776,19 @@ const TAXONOMY = [
     {id:'rouge',label:'Rouge',children:[{id:'bordeaux',label:'Bordeaux'}]},
     {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
     {id:'metallique',label:'Métallique',children:[{id:'dore',label:'Doré'},{id:'argente',label:'Argenté'},{id:'cuivre',label:'Cuivre'}]},
-    {id:'brillant',label:'Brillant',children:[{id:'vernis',label:'Vernis'},{id:'paillettes',label:'Paillettes / perles'}]}
+    {id:'brillant',label:'Brillant',children:[{id:'vernis',label:'Vernis'},{id:'paillettes',label:'Paillettes / perles'},{id:'brillants',label:'Brillants'}]}
   ]},
   {id:'saison',label:'Saison',rootOnly:true,children:[
     {id:'printemps',label:'Printemps'},{id:'ete',label:'Été'},{id:'automne',label:'Automne'},{id:'hiver',label:'Hiver'}
   ]},
   {id:'matiere',label:'Matière',rootOnly:true,children:[
-    {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'cuir',label:'Cuir'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'}
+    {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'cuir',label:'Cuir'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'},{id:'fourrure',label:'Fourrure / plumes'}
   ]},
   {id:'texture',label:'Texture',rootOnly:true,children:[
-    {id:'velours',label:'Velours',children:[{id:'cote',label:'Côtelé'}]},{id:'dentelle',label:'Dentelle'},{id:'transp-tex',label:'Transparent'},{id:'jersey',label:'Jersey'},{id:'ajoure',label:'Ajouré'}
+    {id:'velours',label:'Velours',children:[{id:'cote',label:'Côtelé'}]},{id:'dentelle',label:'Dentelle',children:[{id:'ajoure',label:'Ajouré'}]},{id:'transp-tex',label:'Transparent'},{id:'jersey',label:'Tricot'},{id:'perles',label:'Perles'},{id:'plis',label:'Plis'}
   ]},
   {id:'motif',label:'Motif',rootOnly:true,children:[
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'uni',label:'Uni'}
+    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'}
   ]},
   {id:'origine',label:'Origine',rootOnly:true,children:[
     {id:'heritage',label:'Héritage'},{id:'cadeau',label:'Cadeau'},{id:'achete',label:'Acheté'},{id:'trouve',label:'Trouvé'},{id:'fait-main',label:'Fait main'}
@@ -1166,7 +1170,7 @@ const DAYS_SHORT=['L','M','M','J','V','S','D'];
 function fmtDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function dateFromOffset(offset){const d=new Date(today);d.setDate(d.getDate()+offset);return d;}
 
-function cycleCalView(){const views=['today','list'];calView=views[(views.indexOf(calView)+1)%2];renderCalendar();}
+function cycleCalView(){const views=['today','month','list'];calView=views[(views.indexOf(calView)+1)%3];renderCalendar();}
 function cycleCalSort(){
   const modes=[{value:'date-desc',label:'| Date ↓'},{value:'date-asc',label:'| Date ↑'}];
   const cur=window.calListSort||'date-desc';
@@ -1176,13 +1180,19 @@ function cycleCalSort(){
 }
 
 function renderCalendar(){
-  const labels={today:'Tenue du jour',list:'Liste'};
+  const labels={today:'Tenue du jour',month:'Vue mensuelle',list:'| Liste'};
   document.getElementById('cal-view-btn').textContent=labels[calView];
-  const isListView = calView === 'list';
+    const isListView = calView === 'list';
   document.getElementById('cal-grid-view-btn').style.display = isListView ? 'block' : 'none';
-  document.getElementById('cal-sort-btn').style.display = isListView ? 'block' : 'none';    
+  document.getElementById('cal-sort-btn').style.display = isListView ? 'block' : 'none';
   document.getElementById('cal-filter-btn').style.display = isListView ? 'block' : 'none';
   document.getElementById('cal-filter-bar').style.display = (isListView && (activeInclTags.length || activeExclTags.length)) ? 'block' : 'none';
+  if (calView === 'month') {
+    document.getElementById('cal-grid-view-btn').style.display = 'none';
+    document.getElementById('cal-sort-btn').style.display = 'none';
+    document.getElementById('cal-filter-btn').style.display = 'none';
+    document.getElementById('cal-filter-bar').style.display = 'none';
+  }
   const el=document.getElementById('cal-content');
   renderActiveFiltersRow();
 
@@ -1291,6 +1301,7 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
   canvas=document.getElementById('montage-canvas');
   const wrap=document.getElementById('canvas-wrap');
   
+  // Amélioration de la qualité Retina (Haute résolution)
   const dpr = window.devicePixelRatio || 1;
   const cssWidth = wrap.offsetWidth || 320;
   const cssHeight = cssWidth / 0.75;
@@ -1341,7 +1352,6 @@ function drawCanvas(){
     ctx.save();
     ctx.translate(p.x+p.w/2,p.y+p.h/2);
     ctx.rotate(p.rot*Math.PI/180);
-
     const ar = p.img.naturalWidth / p.img.naturalHeight;
     let dw = p.w, dh = p.h;
     if (ar > 1) dh = p.w / ar; else dw = p.h * ar;
@@ -1529,17 +1539,13 @@ const DICE_EXCL_GROUPS = [
     {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
   ]},
   { label: 'Matière', tags: [
-    {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'jersey',label:'Jersey'},
+    {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'jersey',label:'Tricot'},
   ]},
   { label: 'Motif', tags: [
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},
+    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'dessin',label:'Dessin'},{id:'noeud',label:'Nœud'}
   ]},
-  { label: 'État', tags: [
-    {id:'etat',label:'État'},
-  ]},
-  { label: 'Taille', tags: [
-    {id:'taille',label:'Taille'},
-    {id:'trop-long',label:'Trop long'},
+    { label: 'État & Taille', tags: [
+    {id:'etat',label:'État'},{id:'taille',label:'Taille'},{id:'trop-long',label:'Trop long'},
   ]},
 ];
 
@@ -1675,7 +1681,9 @@ function rollDice() {
         return { item, score: scoreItem(item, effectiveTypes) };
       })
       .filter(x => x.score !== null);
-    diceResult[col.id] = pickFromPool(pool);
+    const prev = diceResult[col.id];
+    const poolFiltered = pool.filter(x => x.item !== prev);
+    diceResult[col.id] = pickFromPool(poolFiltered.length ? poolFiltered : pool);
   });
 
   // At-least-one
@@ -1760,10 +1768,10 @@ function openStatsCal(){renderStats();open('ov-stats');}
 const CHART_COLORS_LIGHT = [
   '#6F97B5', // Bleu
   '#7FA57A', // Vert
-  '#B59B63', // Jaune
+  '#D0C061', // Jaune
   '#C28A68', // Orange
   '#B97171', // Rouge
-  '#B07A96', // Rose
+  '#D392A3', // Rose
   '#8D7CB5', // Violet
   '#6FA89A', // turquoise / vert d’eau
   '#7D8FAF', // bleu lavande
@@ -1782,16 +1790,6 @@ const CHART_COLORS_DARK = [
   '#8D9FBE', // bleu lavande
   '#AC9884'  // brun taupe
 ];
-
-function chartColors(n){
-  const dark = document.documentElement.getAttribute('data-mode') === 'dark';
-  const pal = dark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
-
-  const out = [];
-  for(let i = 0; i < n; i++) out.push(pal[i % pal.length]);
-
-  return out;
-}
 
 // Camembert SVG inline, seuil "Autres" < minPct
 function pieChart(rawIds, rawLabels, minPct = 5){
@@ -1851,10 +1849,10 @@ function pieChart(rawIds, rawLabels, minPct = 5){
 
     'Bleu':'#6F97B5',
     'Vert':'#7FA57A',
-    'Jaune':'#B59B63',
+    'Jaune':'#D0C061',
     'Orange':'#C28A68',
     'Rouge':'#B97171',
-    'Rose':'#B07A96',
+    'Rose':'#D392A3',
     'Violet':'#8D7CB5',
 
     'Métallique & Brillant':'url(#hatch)',
@@ -1862,7 +1860,7 @@ function pieChart(rawIds, rawLabels, minPct = 5){
     'Brillant':'#CDBE7A',
 
     'Printemps':'#7FA57A',
-    'Été':'#B59B63',
+    'Été':'#D0C061',
     'Automne':'#C28A68',
     'Hiver':'#6F97B5',
 
@@ -1906,9 +1904,9 @@ function pieChart(rawIds, rawLabels, minPct = 5){
   );
 
   // Arcs SVG
-  const R = 54;
-  const CX = 60;
-  const CY = 60;
+  const R = 70;
+  const CX = 75;
+  const CY = 75;
 
   let angle = -Math.PI/2;
   let paths = '';
@@ -1986,7 +1984,7 @@ function pieChart(rawIds, rawLabels, minPct = 5){
       flex-wrap:wrap;
     ">
 
-      <svg width="120" height="120" viewBox="0 0 120 120">
+      <svg width="150" height="150" viewBox="0 0 150 150">
         ${paths}
       </svg>
 
@@ -1999,6 +1997,16 @@ function pieChart(rawIds, rawLabels, minPct = 5){
 
     </div>
   `;
+}
+
+function chartColors(n){
+  const dark = document.documentElement.getAttribute('data-mode') === 'dark';
+  const pal = dark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
+
+  const out = [];
+  for(let i = 0; i < n; i++) out.push(pal[i % pal.length]);
+
+  return out;
 }
 
 // Graphe d'évolution mensuel (12 derniers mois) sur une catégorie de tags
@@ -2020,7 +2028,11 @@ function lineChart(series){
     });
   });
   const allVals=data.flat(); const maxV=Math.max(...allVals,1);
-  const colors=chartColors(series.length);
+  const SEM_LINE={'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E',
+    'Bleu':'#6F97B5','Vert':'#7FA57A','Jaune / Orange':'#D0C061','Rouge':'#B97171',
+    'Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B'};
+  const dark3=document.documentElement.getAttribute('data-mode')==='dark';
+  const colors=series.map((s,i)=>SEM_LINE[s.label]||(dark3?CHART_COLORS_DARK:CHART_COLORS_LIGHT)[i%10]);
   const W=280,H=100,padL=20,padB=18,padT=8,padR=8;
   const gW=W-padL-padR, gH=H-padT-padB;
   const xStep=gW/(months.length-1);
@@ -2036,7 +2048,7 @@ function lineChart(series){
   const xLabels=months.map((m,xi)=>`<text x="${padL+xi*xStep}" y="${H-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${xi%2===0?m.label:''}</text>`).join('');
   // Légende
   const legend=series.map((s,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;"><span style="width:12px;height:3px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`).join('');
-  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${paths}${dots}${xLabels}</svg></div><div style="margin-top:4px;">${legend}</div>`;
+  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${paths}${dots}${xLabels}</svg></div><div style="margin-top:4px;display:flex;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;">${legend}</div>`;
 }
 
 function renderStats(){
@@ -2053,11 +2065,11 @@ function renderStats(){
   // Camembert couleur
 // Métallique + Brillant fusionnés
   const metalBrillCount = items.filter(i => i.tags.includes('metallique') || i.tags.includes('brillant')).length;
-  const couleurIds = ['blanc','noir','gris','marron','bleu','vert','jaune','orange','rouge','rose','violet'];
-  const couleurLabels = ['Blanc','Noir','Gris','Marron','Bleu','Vert','Jaune','Orange','Rouge','Rose','Violet'];
+  const couleurIds = ['blanc','noir','gris','marron','vert','jaune','orange','rouge','rose','violet','bleu'];
+  const couleurLabels = ['Blanc','Noir','Gris','Marron','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu'];
   // On ajoute manuellement la catégorie fusionnée
   const couleurHtml = (() => {
-    const counts = couleurIds.map(id => items.filter(i => i.tags.includes(id)).length);
+    const counts = couleurIds.map(ids => items.filter(i => i.tags.includes(id)).length);
     counts.push(metalBrillCount);
     const allIds = [...couleurIds, '__metalbrillant'];
     const allLabels = [...couleurLabels, 'Métallique & Brillant'];
@@ -2067,13 +2079,13 @@ function renderStats(){
     allIds.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<5) autres+=counts[j]; else segments.push({label:allLabels[j],count:counts[j]}); });
     if(autres) segments.push({label:'Autres',count:autres});
     const dark2 = document.documentElement.getAttribute('data-mode')==='dark';
-    const sem2 = dark2 ? {Blanc:'#e8e8e0',Noir:'#444',Gris:'#b0b0b0',Marron:'#c49a6c',Bleu:'#6BA4E8',Vert:'#72D177',Jaune:'#FADB14',Orange:'#FF8F57',Rouge:'#FF6B6B',Rose:'#F06292',Violet:'#B388FF','Métallique & Brillant':'#d4c88a',Autres:'#888888'} : {Blanc:'#f0f0ec',Noir:'#2a2a2a',Gris:'#9e9e9e',Marron:'#8B6347',Bleu:'#2B76BC',Vert:'#3A8A3E',Jaune:'#D48806',Orange:'#D95F1A',Rouge:'#CE3737',Rose:'#B9377D',Violet:'#7C4DFF','Métallique & Brillant':'#c0b060',Autres:'#aaaaaa'};
+    const sem2 = dark2 ? {Blanc:'#D9D5CC',Noir:'#575757',Gris:'#AEAEAE',Marron:'#A2866E',Vert:'#8EB889',Jaune:'#C4AC72',Orange:'#D39A76',Rouge:'#C98282',Rose:'#C08AA7',Violet:'#9E8CC9',Bleu:'#7EA8C8','Métallique & Brillant':'url(#hatch)',Autres:'#9B9B9B'} : {Blanc:'#E7E4DC',Noir:'#3F3F3F',Gris:'#9D9D9D',Marron:'#8F745E',Vert:'#7FA57A',Jaune:'#D0C061',Orange:'#C28A68',Rouge:'#B97171',Rose:'#D392A3',Violet:'#8D7CB5',Bleu:'#6F97B5','Métallique & Brillant':'url(#hatch)',Autres:'#8F8F8F'};
     const fb = chartColors(segments.length);
     const colors = segments.map((s,i)=>sem2[s.label]||fb[i]);
-    const R=54,CX=60,CY=60; let angle=-Math.PI/2,paths='';
+    const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
     segments.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const large=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
     const legend=segments.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
-    return `<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;"><svg width="120" height="120" viewBox="0 0 120 120">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
+    return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;padding-left:8px;">${legend}</div></div>`;
   })();
   html += section('couleur', couleurHtml);
   ;
@@ -2087,10 +2099,37 @@ function renderStats(){
     ['printemps','ete','automne','hiver'],
     ['Printemps','Été','Automne','Hiver'], 8
   ));
+  html+=section('matière', pieChart(
+    ['soie','laine','synthetique','cuir','coton','lin'],
+    ['Soie','Laine','Synthétique','Cuir','Coton','Lin'], 5
+  ));
+// Motif + Texture avec "non taggé" inclus
+  const motifTexIds = ['geometrique','fleuri','rayures','velours','dentelle','transp-tex','ajoure'];
+  const motifTexLabels = ['Géométrique','Fleuri','Rayures','Velours','Dentelle','Transparent','Ajouré'];
+  const motifTexCounts = motifTexIds.map(id => items.filter(i => i.tags.includes(id)).length);
+  const nonTaggueMotif = items.filter(i => !motifTexIds.some(id => i.tags.includes(id))).length;
+  const allMotifIds = [...motifTexIds, '__none'];
+  const allMotifLabels = [...motifTexLabels, 'Aucun motif'];
+  const allMotifCounts = [...motifTexCounts, nonTaggueMotif];
+  const totalMotif = allMotifCounts.reduce((a,b)=>a+b,0);
+  if (totalMotif) {
+    let segM=[], autresM=0;
+    allMotifIds.forEach((id,j)=>{ if(!allMotifCounts[j]) return; const pct=allMotifCounts[j]/totalMotif*100; if(pct<5) autresM+=allMotifCounts[j]; else segM.push({label:allMotifLabels[j],count:allMotifCounts[j]}); });
+    if(autresM) segM.push({label:'Autres',count:autresM});
+    const fbM=chartColors(segM.length);
+    const colM=segM.map((s,i)=>fbM[i]);
+    const R2=70,CX2=75,CY2=75; let ang2=-Math.PI/2,paths2='';
+    segM.forEach((s,i)=>{ const a=s.count/totalMotif*2*Math.PI; const x1=CX2+R2*Math.cos(ang2),y1=CY2+R2*Math.sin(ang2),x2=CX2+R2*Math.cos(ang2+a),y2=CY2+R2*Math.sin(ang2+a); const lg=a>Math.PI?1:0; paths2+=`<path d="M${CX2},${CY2} L${x1.toFixed(1)},${y1.toFixed(1)} A${R2},${R2} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colM[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;ang2+=a; });
+    const legM=segM.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colM[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/totalMotif*100)}% — ${s.count}</span></div>`).join('');
+    html+=section('motif & texture',`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths2}</svg><div style="flex:1;min-width:130px;padding-left:8px;">${legM}</div></div>`);
+  }
   // Graphe d'évolution couleur
   const couleurSeries=[
-    {label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Bleu',id:'bleu'},
-    {label:'Rouge',id:'rouge'},{label:'Vert',id:'vert'},{label:'Rose',id:'rose'},
+    {label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},
+    {label:'Marron',id:'marron'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},
+    {label:'Jaune / Orange',id:'jaune'},{label:'Rouge',id:'rouge'},
+    {label:'Rose',id:'rose'},{label:'Violet',id:'violet'},
+    {label:'Métal.',id:'metallique'},
   ].filter(s=>items.some(i=>i.tags.includes(s.id)));
   if(couleurSeries.length && Object.keys(outfits).length){
     html+=section('évolution — couleurs portées (12 mois)', lineChart(couleurSeries));
@@ -2103,6 +2142,7 @@ function renderStats(){
     const countMonthTag=(tagId)=>months12.map(m=>Object.keys(outfits).filter(d=>d.startsWith(m.key)).reduce((s,d)=>{const o=outfits[d];if(!o||!o.pieces)return s;return s+(o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(tagId);})?1:0);},0));
     const talonsData=countMonthTag('talons');
     const soireeData=countMonthTag('soiree');
+    const pantalonsData=countMonthTag('pantalons');
     if(talonsData.some(v=>v>0)||soireeData.some(v=>v>0)){
       const maxV2=Math.max(...talonsData,...soireeData,1);
       const barW=10,gap=2,groupGap=6,padL2=20,padT2=8,padB2=18;

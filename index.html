@@ -305,7 +305,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .detail-photo{width:100%;aspect-ratio:1;object-fit:contain;border-radius:var(--r);margin-bottom:.875rem;background:var(--bg);}
 .detail-tags {display:flex;flex-wrap:nowrap;gap:6px;padding:0 0 4px;background:transparent;border:none;overflow-x:auto;scrollbar-width:none;}
 .detail-tags::-webkit-scrollbar{display:none;}
-.d-tag {font-family: var(--mono);font-size: 11px;padding: 4px 10px;border-radius: 20px;background: var(--bg);color: var(--text);border: 1px solid transparent;}
+.d-tag {font-family: var(--mono);font-size: 11px;padding: 4px 10px;border-radius: 20px;background: var(--bg);color: var(--text);border: 1px solid transparent;white-space:nowrap;flex-shrink:0;}
 .d-tag.neg {background: var(--bg);color: var(--neg);border: 1px solid var(--accent);}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.875rem;}
 .stat-cell{background:var(--surface);border-radius:var(--rs);padding:.6rem;text-align:center;}
@@ -539,7 +539,14 @@ label,
   </div>
   
   <div style="margin-top:auto; display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
-    <button class="btn btn-p" id="btn-save-outfit-canvas" onclick="saveOutfitCanvas()">Enregistrer la tenue</button>
+    <div style="display:flex;gap:4px;">
+      <button class="btn btn-p" id="btn-save-outfit-canvas" onclick="saveOutfitCanvas()" style="flex:1;margin-bottom:0;">Enregistrer la tenue</button>
+      <button class="btn btn-p" onclick="toggleOutfitDatePicker()" style="width:44px;flex-shrink:0;margin-bottom:0;font-size:16px;">▾</button>
+    </div>
+    <div id="outfit-date-picker" style="display:none;margin-top:4px;margin-bottom:4px;">
+      <input type="month" id="outfit-month-pick" class="input" style="margin-bottom:4px;" onchange="renderOutfitMiniCal()">
+      <div id="outfit-mini-cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
+    </div>
     <button class="btn btn-d btn-sm" id="btn-del-outfit" onclick="deleteOutfit()" style="display:none; width:100%; padding:11px; margin-bottom:0;">effacer cette tenue</button>
     <button class="btn btn-s" onclick="closeAll()" style="margin-bottom:0;">fermer</button>
   </div>
@@ -568,7 +575,7 @@ label,
     <div id="dice-excl-pills"></div>
   </div>
 
-  <div id="dice-cols" style="flex:1; overflow-y:auto;"></div>
+  <div id="dice-cols" style="overflow-y:auto;margin-bottom:auto;"></div>
 
   <button class="btn btn-p" onclick="rollDice()">⚄ nouvelle suggestion</button>
   <button class="btn btn-s" onclick="useDiceOutfit()">porter aujourd'hui</button>
@@ -743,7 +750,7 @@ const TAXONOMY = [
     ]},
     {id:'chaussures',label:'Chaussures',children:[
       {id:'talons',label:'Talons'},
-      {id:'ch-ouvertes',label:'Chaussures ouvertes',children:[{id:'escarpins',label:'Escarpins'},{id:'ballerines',label:'Ballerines'},{id:'sandales',label:'Sandales',children:[{id:'tongs',label:'Tongs'}]},{id:'sabots',label:'Sabots'},{id:'espadrilles',label:'Espadrilles'}]},
+      {id:'ch-ouvertes',label:'Chaussures ouvertes',children:[{id:'escarpins',label:'Escarpins'},{id:'ballerines',label:'Ballerines'},{id:'sandales',label:'Sandales',children:[{id:'tongs',label:'Tongs'}]},{id:'sabots',label:'Sabots'},{id:'espadrilles',label:'Espadrilles'},{id:'ch-boucle',label:'Chaussures à boucle'}]},
       {id:'ch-fermees',label:'Chaussures fermées',children:[{id:'bottes',label:'Bottes'},{id:'bottines',label:'Bottines'},{id:'lacets',label:'Chaussures à lacets'},{id:'mocassins',label:'Mocassins'}]},
       {id:'ch-informelles',label:'Chaussures informelles',children:[{id:'baskets',label:'Baskets'},{id:'tennis',label:'Tennis'},{id:'bottes-pluie',label:'Bottes de pluie'}]}
     ]},
@@ -788,7 +795,7 @@ const TAXONOMY = [
     {id:'velours',label:'Velours',children:[{id:'cote',label:'Côtelé'}]},{id:'dentelle',label:'Dentelle',children:[{id:'ajoure',label:'Ajouré'}]},{id:'transp-tex',label:'Transparent'},{id:'jersey',label:'Tricot'},{id:'perles',label:'Perles'},{id:'plis',label:'Plis'}
   ]},
   {id:'motif',label:'Motif',rootOnly:true,children:[
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'}
+    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'noeud',label:'Nœud'}
   ]},
   {id:'origine',label:'Origine',rootOnly:true,children:[
     {id:'heritage',label:'Héritage'},{id:'cadeau',label:'Cadeau'},{id:'achete',label:'Acheté'},{id:'trouve',label:'Trouvé'},{id:'fait-main',label:'Fait main'}
@@ -865,6 +872,8 @@ let calView='today',calYear,calMonth,diceResult=[];
 let multiSelectMode=false,multiSelected=new Set();
 let todayOffset=0;
 let currentTheme = 'theme-sauge-light';
+let calListGrid=true, calListGridCols=3;
+
 
 const today=new Date();
 calYear=today.getFullYear(); calMonth=today.getMonth();
@@ -1014,6 +1023,12 @@ async function saveNewItems(){
   pendingPhotos.forEach(photo=>{
     items.push({id:String(Date.now()+Math.random()), photo: photo.data, thumb: photo.thumb, _size: photo.size, tags:[...allTags], wears:0, wearDates:[], addedAt:Date.now()});
   });
+  if(allTags.has('debardeur')){allTags.add('epaules-nues');}
+  if(allTags.has('sac')){allTags.add('poches');}
+  if(allTags.has('sabots')||allTags.has('escarpins')){allTags.add('talons');}
+  pendingPhotos.forEach(photo=>{
+    items.push({id:String(Date.now()+Math.random()), photo: photo.data, thumb: photo.thumb, _size: photo.size, tags:[...allTags], wears:0, wearDates:[], addedAt:Date.now()});
+  });
   
   closeAll();await saveData();pendingPhotos=[];renderInventory();
 }
@@ -1110,7 +1125,7 @@ function openDetail(id){
   document.getElementById('detail-stats').innerHTML=`
     <div class="stat-cell"><div class="stat-num">${item.wears}</div><div class="stat-lbl">ports</div></div>
     <div class="stat-cell"><div class="stat-num">${freq?freq+'j':'—'}</div><div class="stat-lbl">fréquence</div></div>
-    <div class="stat-cell"><div class="stat-num">${item.wearDates.length?new Date(Math.max(...item.wearDates)).toLocaleDateString('fr',{day:'numeric',month:'short'}):'—'}</div><div class="stat-lbl">dernier port</div></div>`;
+    <div class="stat-cell"><div class="stat-num">${item.wearDates.length?new Date(Math.max(...item.wearDates.map(d=>new Date(d+'T12:00:00').getTime()))).toLocaleDateString('fr',{day:'numeric',month:'short'}):'—'}</div><div class="stat-lbl">dernier port</div></div>`;
   // afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres)
   const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));
   document.getElementById('detail-tags-display').innerHTML=leafTags.map(t=>{
@@ -1122,7 +1137,9 @@ function openDetail(id){
 
   const coItems={};
   Object.values(outfits).forEach(o=>{if(o.pieces&&o.pieces.includes(id))o.pieces.forEach(pid=>{if(pid!==id)coItems[pid]=(coItems[pid]||0)+1;});});
-  const topCo=Object.entries(coItems).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const topCo=Object.entries(coItems)
+    .filter(([pid])=>{const pi=items.find(i=>i.id===pid);if(!pi)return false;if(!pi.tags.includes('chaussures'))return true;return pi.tags.includes('talons')||pi.tags.includes('soiree');})
+    .sort((a,b)=>b[1]-a[1]).slice(0,6);
   const wwr=document.getElementById('worn-with-row'),wwl=document.getElementById('worn-with-lbl');
   if(topCo.length){wwl.style.display='block';wwr.innerHTML=topCo.map(([pid])=>{const pi=items.find(i=>i.id===pid);return pi?`<img class="worn-with-thumb" src="${pi.photo}" onclick="openDetail('${pid}')" alt="">`:''}).join('');}
   else{wwl.style.display='none';wwr.innerHTML='';}
@@ -1151,6 +1168,9 @@ async function saveTags(){
   const chosen=getCheckedTags(document.getElementById('edit-tax-wrap'));
   const allTags=new Set(chosen);
   chosen.forEach(t=>ancestorsOf(t).filter(a=>!isRootOnly(a)).forEach(a=>allTags.add(a)));
+  if(allTags.has('debardeur')){allTags.add('epaules-nues');}
+  if(allTags.has('sac')){allTags.add('poches');}
+  if(allTags.has('sabots')||allTags.has('escarpins')){allTags.add('talons');}
   item.tags=[...allTags];
   await saveData();closeAll();renderInventory();
 }
@@ -1211,7 +1231,8 @@ function renderCalendar(){
     } else {
       outfitHtml=`<p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:.75rem;">aucune tenue enregistrée</p>`;
     }
-    const label=todayOffset===0?`aujourd'hui, ${d.getDate()} ${MONTHS[d.getMonth()]}`:d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+    const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    const label=todayOffset===0?`aujourd'hui, ${JOURS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`:JOURS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
     el.innerHTML=`<div class="today-outfit-area">
       <div class="today-nav">
         <button class="today-nav-btn" onclick="todayOffset--;renderCalendar()">‹</button>
@@ -1220,6 +1241,7 @@ function renderCalendar(){
       </div>
       ${outfitHtml}
       <button class="btn btn-p btn-sm" onclick="openOutfitDay('${ds}')">composer la tenue</button>
+      ${o&&o.pieces&&o.pieces.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;"><img src="${pi.thumb||pi.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>`:''}
     </div>`;
     return;
   }
@@ -1389,7 +1411,6 @@ function filterOutfitPieces(query) {
 function setupCanvasEvents(){
 if(!canvas)return;
 
-  // ON AJOUTE LA FONCTION MANQUANTE ICI :
   window.getCanvasXY = function(e) {
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
@@ -1433,13 +1454,49 @@ async function deleteOutfit(){
   delete outfits[outfitDay];await saveData();closeAll();renderCalendar();
 }
 
+function toggleOutfitDatePicker(){
+  const el=document.getElementById('outfit-date-picker');
+  el.style.display=el.style.display==='none'?'block':'none';
+  if(el.style.display==='block'){
+    const d=outfitDay?new Date(outfitDay+'T12:00:00'):new Date();
+    document.getElementById('outfit-month-pick').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    renderOutfitMiniCal();
+  }
+}
+function renderOutfitMiniCal(){
+  const val=document.getElementById('outfit-month-pick').value;
+  if(!val)return;
+  const[y,m]=val.split('-').map(Number);
+  const first=new Date(y,m-1,1),last=new Date(y,m,0);
+  let dow=first.getDay();if(dow===0)dow=7;
+  const DAYS_SHORT=['L','M','M','J','V','S','D'];
+  let html=DAYS_SHORT.map(d=>`<div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;">${d}</div>`).join('');
+  for(let i=1;i<dow;i++)html+='<div></div>';
+  for(let d=1;d<=last.getDate();d++){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isSelected=ds===outfitDay;
+    const hasO=outfits[ds]&&outfits[ds].pieces&&outfits[ds].pieces.length;
+    html+=`<div onclick="selectOutfitDate('${ds}')" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;border-radius:5px;cursor:pointer;background:${isSelected?'var(--accent)':hasO?'var(--surface)':'transparent'};color:${isSelected?'var(--bg)':'var(--text)'};">${d}</div>`;
+  }
+  document.getElementById('outfit-mini-cal').innerHTML=html;
+}
+function selectOutfitDate(ds){
+  outfitDay=ds;
+  const[,m,d]=ds.split('-');
+  document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
+  const o=outfits[ds],selIds=(o&&o.pieces)?o.pieces:[];
+  document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
+  document.getElementById('outfit-date-picker').style.display='none';
+  renderOutfitMiniCal();
+}
+
 // ════════════════════════════════════════════════
 // DICE
-// ════════════════════════════════════════════════
 
 // ════════════════════════════════════════════════
 // DICE
 // ════════════════════════════════════════════════
+
 const DICE_COLS_DEF = [
   {id:'haut-bas',  label:'haut',  types:['haut','une-piece']},
   {id:'bas',       label:'bas',          types:['bas']},
@@ -1502,8 +1559,8 @@ function toggleDiceCat(btn) {
 // Groupes de filtres incl avec leur sémantique
 const DICE_INCL_GROUPS = [
   { label: 'Style', tags: [
-    {id:'poches',label:'Poches'},{id:'epaules-nues',label:'Épaules nues'},{id:'dos-nu',label:'Dos nu'},
-    {id:'capuche',label:'Capuche'},{id:'ensemble',label:'Ensemble'},{id:'soiree',label:'Soirée'},
+    {id:'poches',label:'Poches'},
+    {id:'capuche',label:'Capuche'},{id:'ensemble',label:'Ensemble'},{id:'soiree',label:'Soirée'},{id:'bijou',label:'Bijou'},{id:'ceinture',label:'Ceinture'},
   ], rule: 'at-least-one' },
   { label: 'Couleur', tags: [
     {id:'metallique',label:'Métallique'},{id:'brillant',label:'Brillant'},
@@ -1528,8 +1585,10 @@ const DICE_INCL_GROUPS = [
 
 const DICE_EXCL_GROUPS = [
   { label: 'Style', tags: [
-    {id:'epaules-nues',label:'Épaules nues'},{id:'dos-nu',label:'Dos nu'},{id:'capuche',label:'Capuche'},
-    {id:'soiree',label:'Soirée'},{id:'talons',label:'Talons'},{id:'autres',label:'Sport / bain'},
+    {id:'capuche',label:'Capuche'},{id:'soiree',label:'Soirée'},{id:'talons',label:'Talons'},{id:'autres',label:'Sport / bain'},
+    {id:'pantalons',label:'Pantalon'},{id:'shorts',label:'Short'},
+    {id:'jupe',label:'Jupe'},{id:'robe',label:'Robe'},{id:'tunique',label:'Tunique'},
+    {id:'epaules-nues',label:'Épaules nues'},{id:'dos-nu',label:'Dos nu'},
   ]},
   { label: 'Couleur', tags: [
     {id:'metallique',label:'Métallique'},{id:'brillant',label:'Brillant'},
@@ -1542,7 +1601,7 @@ const DICE_EXCL_GROUPS = [
     {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'jersey',label:'Tricot'},
   ]},
   { label: 'Motif', tags: [
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'dessin',label:'Dessin'},{id:'noeud',label:'Nœud'}
+    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'figuratif',label:'Figuratif'},{id:'noeud',label:'Nœud'}
   ]},
     { label: 'État & Taille', tags: [
     {id:'etat',label:'État'},{id:'taille',label:'Taille'},{id:'trop-long',label:'Trop long'},
@@ -2134,6 +2193,16 @@ function renderStats(){
   if(couleurSeries.length && Object.keys(outfits).length){
     html+=section('évolution — couleurs portées (12 mois)', lineChart(couleurSeries));
   }
+
+  // Graphe d'évolution saisons portées
+  const saisonSeries=[
+    {label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},
+    {label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'},
+  ].filter(s=>items.some(i=>i.tags.includes(s.id)));
+  if(saisonSeries.length && Object.keys(outfits).length){
+    html+=section('évolution — saisons portées (12 mois)', lineChart(saisonSeries));
+  }
+
   // Graphe en colonnes : talons & soirées (ports par mois, 12 mois)
   if(Object.keys(outfits).length){
     const now2=new Date();

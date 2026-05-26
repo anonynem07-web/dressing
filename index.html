@@ -315,7 +315,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .worn-with-thumb{width:48px;height:48px;border-radius:7px;object-fit:contain;flex-shrink:0;cursor:pointer;}
 
 /* ── Canvas ── */
-#canvas-wrap{position:relative;width:100%;aspect-ratio:.75;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
+#canvas-wrap{position:relative;width:100%;aspect-ratio:.8;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
 #montage-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
 .canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;}
@@ -575,7 +575,7 @@ label,
     <div id="dice-excl-pills"></div>
   </div>
 
-  <div id="dice-cols" style="overflow-y:auto;margin-bottom:auto;"></div>
+  <div id="dice-cols" style="overflow-y:auto;"></div>
 
   <button class="btn btn-p" onclick="rollDice()">⚄ nouvelle suggestion</button>
   <button class="btn btn-s" onclick="useDiceOutfit()">porter aujourd'hui</button>
@@ -1066,7 +1066,7 @@ async function saveMultiTags(){
 // ════════════════════════════════════════════════
 // INVENTORY
 // ════════════════════════════════════════════════
-function filteredItems(){return items.filter(item=>{if(activeInclTags.length&&!activeInclTags.some(t=>item.tags.includes(t)))return false;if(activeExclTags.some(t=>item.tags.includes(t)))return false;return true;});}
+function filteredItems(){return items.filter(item=>{if(activeInclTags.length&&!activeInclTags.every(t=>item.tags.includes(t)))return false;if(activeExclTags.some(t=>item.tags.includes(t)))return false;return true;});}
 
 function renderInventory(){
   renderActiveFiltersRow();
@@ -1586,8 +1586,7 @@ const DICE_INCL_GROUPS = [
 const DICE_EXCL_GROUPS = [
   { label: 'Style', tags: [
     {id:'capuche',label:'Capuche'},{id:'soiree',label:'Soirée'},{id:'talons',label:'Talons'},{id:'autres',label:'Sport / bain'},
-    {id:'pantalons',label:'Pantalon'},{id:'shorts',label:'Short'},
-    {id:'jupe',label:'Jupe'},{id:'robe',label:'Robe'},{id:'tunique',label:'Tunique'},
+    {id:'pantalons-shorts',label:'Pantalon'},{id:'jupe-robe',label:'Jupe'},
     {id:'epaules-nues',label:'Épaules nues'},{id:'dos-nu',label:'Dos nu'},
   ]},
   { label: 'Couleur', tags: [
@@ -1659,7 +1658,13 @@ function scoreItem(item, colTypes) {
     // A un ou des tags saison : si aucun ne correspond à ce qui est demandé → exclure
     if (saisonsDemandees.length > 0 && !couche_saisons.some(s => saisonsDemandees.includes(s))) return null;
   }
-  if ([...diceExclTags].some(t => item.tags.includes(t) || (t==='etat' && item.tags.some(tt=>['tache','troue','recoudre','use','casse','peluches','reprise','decolore'].includes(tt))) || (t==='taille' && item.tags.some(tt=>['trop-petit','trop-grand','trop-court','mal-coupe'].includes(tt))))) return null;
+  if ([...diceExclTags].some(t => {
+    if (t === 'pantalons-shorts') return item.tags.includes('pantalons') || item.tags.includes('shorts');
+    if (t === 'jupe-robe') return item.tags.includes('jupe') || item.tags.includes('robe') || item.tags.includes('tunique');
+    if (t === 'etat') return item.tags.some(tt=>['tache','troue','recoudre','use','casse','peluches','reprise','decolore'].includes(tt));
+    if (t === 'taille') return item.tags.some(tt=>['trop-petit','trop-grand','trop-court','mal-coupe'].includes(tt));
+    return item.tags.includes(t);
+  })) return null;
   // Stricts : tous les items doivent avoir ces tags
   for (let t of diceInclTags) {
     if (STRICT_POSITIVE.has(t) && !item.tags.includes(t)) return null;
@@ -2087,10 +2092,12 @@ function lineChart(series){
     });
   });
   const allVals=data.flat(); const maxV=Math.max(...allVals,1);
-  const SEM_LINE={'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E',
-    'Bleu':'#6F97B5','Vert':'#7FA57A','Jaune / Orange':'#D0C061','Rouge':'#B97171',
-    'Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B'};
   const dark3=document.documentElement.getAttribute('data-mode')==='dark';
+  const SEM_LINE=dark3
+    ? {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune / Orange':'#D0C061','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
+       'Printemps':'#9DC87A','Été':'#D4B84A','Automne':'#C87848','Hiver':'#6AAAD4'}
+    : {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune / Orange':'#D0C061','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
+       'Printemps':'#A8C97F','Été':'#E8C84A','Automne':'#C8763A','Hiver':'#7AAED6'};
   const colors=series.map((s,i)=>SEM_LINE[s.label]||(dark3?CHART_COLORS_DARK:CHART_COLORS_LIGHT)[i%10]);
   const W=280,H=100,padL=20,padB=18,padT=8,padR=8;
   const gW=W-padL-padR, gH=H-padT-padB;

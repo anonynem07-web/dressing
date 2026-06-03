@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f5f0ea">
+<meta name="theme-color" content="var(--bg)">
 <title>Garde-robe</title>
 <link rel="manifest" href="manifest.json">
 <style>
@@ -168,6 +168,17 @@
 html,body{height:100%;overflow:hidden;background:var(--bg);}
 body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;font-size:16px;line-height:1.4;}
 
+
+#affichage-central::-webkit-scrollbar, 
+.suggestion-tenue::-webkit-scrollbar, 
+#nouveau-vetement::-webkit-scrollbar, 
+#statistiques::-webkit-scrollbar, 
+.zone-graphique-evolution::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Opera */
+}
+
+
 /* ── Top bar ── */
 #topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem .4rem;gap:.5rem;}
 #weather-btn{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--surface);border:var(--surface);border-radius:20px;padding:4px 10px;cursor:pointer;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;}
@@ -199,9 +210,10 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 #wardrobe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
 .g-item{aspect-ratio:1;border-radius:var(--rs);overflow:hidden;cursor:pointer;background:var(--surface);position:relative;}
 .g-item.selected-multi::after{content:'✓';position:absolute;inset:0;background:color-mix(in srgb, var(--accent) 60%, transparent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;font-family:var(--mono);}
+.g-item-outfit{aspect-ratio:0.8;}
 .g-item img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;}
-.g-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;background:linear-gradient(transparent,rgba(0,0,0,.5));}
-.g-item-tag{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.9);}
+.g-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;background:linear-gradient(transparent,var(--bg));}
+.g-item-tag{font-family:var(--mono);font-size:9px;color:var(--text);}
 
 /* ── Multi-select toolbar ── */
 #multi-toolbar{display:none;background:var(--surface);border-bottom:1px solid var(--border);padding:.5rem 1rem;flex-shrink:0;align-items:center;gap:8px;}
@@ -229,16 +241,16 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .today-outfit-area{background:var(--surface);border-radius:var(--r);padding:1rem;margin-bottom:1rem;border:1px solid var(--border);}
 .today-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
 .today-nav-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1;}
-.today-label{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:center;flex:1;}
+.today-label{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:center;flex:1;}var(--bg)
 .today-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem;}
-.today-snapshot{width:100%;border-radius:var(--rs);background:var(--bg);margin-bottom:.75rem;display:block;}
+.today-snapshot{width:100%;aspect-ratio:0.8;object-fit:cover;border-radius:var(--rs);background:var(--bg);margin-bottom:.75rem;display:block;}
 .today-thumb{width:56px;height:56px;border-radius:8px;object-fit:contain;background:var(--surface);}
 
 /* ── FAB ── */
-#fab{position:fixed;bottom:1.5rem;right:1rem;width:48px;height:48px;border-radius:var(--r);background:var(--accent);color:var(--bg);border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.18);z-index:50;}
+#fab{position:fixed;bottom:1.5rem;right:1rem;width:48px;height:48px;border-radius:var(--r);background:var(--accent);color:var(--bg);border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px var(--bg);z-index:50;}
 
 /* ── Overlays ── */
-.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:flex-end;justify-content:center;}
+.overlay{display:none;position:fixed;inset:0;background:var(--bg);z-index:100;align-items:flex-end;justify-content:center;}
 .overlay.open{display:flex;}
 .sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:1.25rem 1rem 2rem;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .sheet.tall{max-height:96vh;}
@@ -315,7 +327,8 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .worn-with-thumb{width:48px;height:48px;border-radius:7px;object-fit:contain;flex-shrink:0;cursor:pointer;}
 
 /* ── Canvas ── */
-#canvas-wrap{position:relative;width:100%;aspect-ratio:.8;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
+#canvas-wrap{position:relative;width:100%;aspect-ratio:0.8;max-width:100%;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
+#canvas-wrap{position:relative;width:100%;aspect-ratio:0.8;max-width:100%;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;display:block;margin-left:auto;margin-right:auto;}
 #montage-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
 .canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;}
@@ -336,7 +349,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 
 /* ── Dice ── */
 /* générateur style Whering : colonnes de photos */
-#dice-cols{display:flex;gap:8px;margin-bottom:1rem;min-height:200px;justify-content:center;align-items:flex-start;}
+#dice-cols{display:flex;gap:8px;margin-bottom:1rem;justify-content:center;align-items:flex-start;}
 .dice-col{display:flex;flex-direction:column;gap:6px;flex:1;max-width:80px;}
 .dice-col-label{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px;}
 .dice-item{width:100%;aspect-ratio:1;border-radius:8px;object-fit:contain;background:var(--surface);cursor:pointer;border:2px solid transparent;display:block;}
@@ -421,7 +434,10 @@ label,
       <button class="screen-header-btn" onclick="openFilterSheet()">☴ Filtrer</button>
       <div style="flex:1"></div>
       <button class="screen-header-btn" onclick="toggleGridColumns()" id="grid-view-btn">⊞ 3</button>
-      <button class="screen-header-btn" id="inv-sort-btn" onclick="cycleInvSort()" style="font-family:var(--mono);font-size:13px;color:var(--muted);cursor:pointer;padding:4px 2px;border:none;background:transparent;">| Ajout ↓</button>
+      <div style="display:flex; gap:4px; align-items:center;">
+  <button class="screen-header-btn" id="inv-sort-btn" onclick="cycleInvSort()" style="font-family:var(--mono);font-size:13px;color:var(--muted);cursor:pointer;padding:4px 2px;border:none;background:transparent;">| Date d'ajout</button>
+  <button class="screen-header-btn" id="inv-sort-dir-btn" onclick="toggleInvSortDir()" style="font-family:var(--mono);font-size:15px;color:var(--text);cursor:pointer;padding:4px 2px;border:none;background:transparent;">↓</button>
+</div>
     </div>
     <div id="filter-bar"><div class="filter-scroll" id="active-filters-row"></div></div>
     <div id="wardrobe-grid"></div>
@@ -527,7 +543,7 @@ label,
 
   <div class="piece-selector" id="outfit-piece-selector" style="max-height:200px; background:var(--bg); border-radius:var(--rs); padding:4px; margin-bottom:6px;"></div>
   
-  <div id="canvas-wrap" style="aspect-ratio:1.1; margin-bottom:6px;"><canvas id="montage-canvas"></canvas></div>
+  <div id="canvas-wrap" style="margin-bottom:6px;"><canvas id="montage-canvas"></canvas></div>
   
   <div class="canvas-toolbar" style="margin-bottom:8px; justify-content:center; gap:4px;">
     <button onclick="canvasClear()">effacer</button>
@@ -541,8 +557,10 @@ label,
   <div style="margin-top:auto; display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
     <div style="display:flex;gap:4px;">
       <button class="btn btn-p" id="btn-save-outfit-canvas" onclick="saveOutfitCanvas()" style="flex:1;margin-bottom:0;">Enregistrer la tenue</button>
+      <button class="btn btn-s" onclick="saveOutfitCanvasNoDate()" style="flex:1;margin-bottom:0;font-size:10px;" title="Enregistrer sans date (visible dans la liste uniquement)">sans date</button>
       <button class="btn btn-p" onclick="toggleOutfitDatePicker()" style="width:44px;flex-shrink:0;margin-bottom:0;font-size:16px;">▾</button>
     </div>
+
     <div id="outfit-date-picker" style="display:none;margin-top:4px;margin-bottom:4px;">
       <input type="month" id="outfit-month-pick" class="input" style="margin-bottom:4px;" onchange="renderOutfitMiniCal()">
       <div id="outfit-mini-cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
@@ -555,9 +573,9 @@ label,
 
 <!-- Dice -->
 <div class="overlay" id="ov-dice">
-<div class="sheet tall" style="max-height:95vh; display:flex; flex-direction:column;">
+<div class="sheet tall" style="max-height:95vh;">
   <div class="sheet-handle"></div>
-  <h2>suggestion de tenue</h2>
+  <h2>Suggestion de tenue</h2>
 
   <div style="background:var(--bg); padding:10px; border-radius:var(--rs); margin-bottom:10px; font-size:11px;">
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
@@ -587,7 +605,11 @@ label,
 <div class="overlay" id="ov-stats">
 <div class="sheet tall">
   <div class="sheet-handle"></div>
-  <h2>statistiques</h2>
+  <h2>Statistiques</h2>
+  <div style="display:flex; gap:10px; margin-bottom: 1rem;">
+    <button class="btn btn-p" id="btn-stat-usage" onclick="renderStats('usage')">Usage</button>
+    <button class="btn btn-s" id="btn-stat-inv" onclick="renderStats('inv')">Inventaire</button>
+  </div>
   <div id="stats-content"></div>
   <div class="sep"></div>
   <p class="section-lbl">apparence</p>
@@ -837,20 +859,29 @@ function toggleGridColumns() {
   document.getElementById('grid-view-btn').textContent = '⊞ ' + gridCols;
 }
 
-const INV_SORT_MODES = [
-  {value:'recent-add', label:'| Ajout ↓'},
-  {value:'old-add',    label:'| Ajout ↑'},
-  {value:'recent-wear',label:'| Port ↓'},
-  {value:'old-wear',   label:'| Port ↑'},
-  {value:'most-worn',  label:'| Portés ↑'},
-  {value:'least-worn', label:'| Portés ↓'},
+const INV_SORT_CRIT = [
+  {value:'add', label:'| Date d\'ajout'},
+  {value:'wear', label:'| Date de port'},
+  {value:'freq', label:'| Ports totaux'}
 ];
+window.invSortCrit = window.invSortCrit || 'add';
+window.invSortDir = window.invSortDir || 'desc';
+
+function updateInvSortBtn() {
+  document.getElementById('inv-sort-btn').textContent = INV_SORT_CRIT.find(m => m.value === window.invSortCrit).label;
+  document.getElementById('inv-sort-dir-btn').textContent = window.invSortDir === 'desc' ? '↓' : '↑';
+}
+
 function cycleInvSort() {
-  const modes = INV_SORT_MODES.map(m => m.value);
-  const cur = window.inventorySortMode || 'recent-add';
-  window.inventorySortMode = modes[(modes.indexOf(cur) + 1) % modes.length];
-  const label = INV_SORT_MODES.find(m => m.value === window.inventorySortMode).label;
-  document.getElementById('inv-sort-btn').textContent = label;
+  const idx = INV_SORT_CRIT.findIndex(m => m.value === window.invSortCrit);
+  window.invSortCrit = INV_SORT_CRIT[(idx + 1) % INV_SORT_CRIT.length].value;
+  updateInvSortBtn();
+  renderInventory();
+}
+
+function toggleInvSortDir() {
+  window.invSortDir = window.invSortDir === 'desc' ? 'asc' : 'desc';
+  updateInvSortBtn();
   renderInventory();
 }
 
@@ -1070,15 +1101,15 @@ function filteredItems(){return items.filter(item=>{if(activeInclTags.length&&!a
 
 function renderInventory(){
   renderActiveFiltersRow();
-  const sortMode = window.inventorySortMode || 'default';
+  updateInvSortBtn();
   let list = filteredItems();
-  if (sortMode === 'recent-add')  list = [...list].sort((a,b) => (b.addedAt||0)-(a.addedAt||0));
-  if (sortMode === 'old-add')     list = [...list].sort((a,b) => (a.addedAt||0)-(b.addedAt||0));
-  if (sortMode === 'most-worn')   list = [...list].sort((a,b) => b.wears - a.wears);
-  if (sortMode === 'least-worn')  list = [...list].sort((a,b) => a.wears - b.wears);
-  if (sortMode === 'recent-wear' || sortMode === 'old-wear') {
+  const dir = window.invSortDir === 'desc' ? 1 : -1;
+  
+  if (window.invSortCrit === 'add') list = [...list].sort((a,b) => ((b.addedAt||0)-(a.addedAt||0)) * dir);
+  if (window.invSortCrit === 'freq') list = [...list].sort((a,b) => (b.wears - a.wears) * dir);
+  if (window.invSortCrit === 'wear') {
     const lastWear = i => i.wearDates.length ? Math.max(...i.wearDates.map(d=>new Date(d))) : 0;
-    list = [...list].sort((a,b) => sortMode === 'recent-wear' ? lastWear(b)-lastWear(a) : lastWear(a)-lastWear(b));
+    list = [...list].sort((a,b) => (lastWear(b)-lastWear(a)) * dir);
   }
   document.getElementById('wardrobe-grid').innerHTML=list.length
     ?list.map(item=>{
@@ -1192,12 +1223,21 @@ function dateFromOffset(offset){const d=new Date(today);d.setDate(d.getDate()+of
 
 function cycleCalView(){const views=['today','month','list'];calView=views[(views.indexOf(calView)+1)%3];renderCalendar();}
 function cycleCalSort(){
-  const modes=[{value:'date-desc',label:'| Date ↓'},{value:'date-asc',label:'| Date ↑'}];
+  const modes=[
+    {value:'date-desc',label:'| Date ↓'},
+    {value:'date-asc',label:'| Date ↑'},
+    {value:'wears-desc',label:'| Ports ↓'},
+    {value:'wears-asc',label:'| Ports ↑'},
+    {value:'add-desc',label:'| Ajout ↓'},
+    {value:'add-asc',label:'| Ajout ↑'},
+  ];
   const cur=window.calListSort||'date-desc';
-  window.calListSort=modes.find(m=>m.value!==cur)?.value||'date-desc';
+  const idx=modes.findIndex(m=>m.value===cur);
+  window.calListSort=modes[(idx+1)%modes.length].value;
   document.getElementById('cal-sort-btn').textContent=modes.find(m=>m.value===window.calListSort).label;
   renderCalendar();
 }
+
 
 function renderCalendar(){
   const labels={today:'Tenue du jour',month:'Vue mensuelle',list:'| Liste'};
@@ -1240,8 +1280,19 @@ function renderCalendar(){
         <button class="today-nav-btn" onclick="todayOffset++;renderCalendar()">›</button>
       </div>
       ${outfitHtml}
+      ${(()=>{
+        if(!o||!o.pieces||!o.pieces.length) return '';
+        const hash=o.pieces.slice().sort().join('|');
+        const otherDates=Object.keys(outfits).filter(d=>d!==ds&&!outfits[d].noDate&&outfits[d].pieces&&outfits[d].pieces.slice().sort().join('|')===hash).sort();
+        if(!otherDates.length) return '';
+        const JOURS_LONG=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+        const curYear=new Date().getFullYear();
+        const fmt=d=>{const dt=new Date(d+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};
+        return `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi porté : ${otherDates.map(fmt).join(' · ')}</p>`;
+      })()}
+      ${(()=>{if(!o||!o.pieces||!o.pieces.length)return '';const hash=o.pieces.slice().sort().join('|');const otherDates=Object.keys(outfits).filter(d=>d!==ds&&!outfits[d].noDate&&outfits[d].pieces&&outfits[d].pieces.slice().sort().join('|')===hash).sort();if(!otherDates.length)return '';const JOURS_LONG=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];const curYear=new Date().getFullYear();const fmt=d=>{const dt=new Date(d+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};return `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi portée le : ${otherDates.map(fmt).join(' · ')}</p>`;})()} 
       <button class="btn btn-p btn-sm" onclick="openOutfitDay('${ds}')">composer la tenue</button>
-      ${o&&o.pieces&&o.pieces.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;"><img src="${pi.thumb||pi.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>`:''}
+      ${o&&o.pieces&&o.pieces.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi.thumb||pi.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);display:block;white-space:normal;line-height:1.2;">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>`:''}
     </div>`;
     return;
   }
@@ -1255,7 +1306,7 @@ function renderCalendar(){
     for(let d=1;d<=last.getDate();d++){
       const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const isT=ds===fmtDate(today),has=outfits[ds]&&outfits[ds].pieces&&outfits[ds].pieces.length;
-      html+=`<div class="cal-day in-month${isT?' today':''}${has?' has-outfit':''}" onclick="openOutfitDay('${ds}')">${d}</div>`;
+      html+=`<div class="cal-day in-month${isT?' today':''}${has?' has-outfit':''}" onclick="goToTodayView('${ds}')">${d}</div>`;
     }
     html+='</div>';
     const prefix=`${calYear}-${String(calMonth+1).padStart(2,'0')}`;
@@ -1265,14 +1316,15 @@ function renderCalendar(){
       const[,m,day]=ds.split('-');
       // afficher snapshot dans liste si dispo
       const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
-      return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
+      return `<div class="outfit-entry" onclick="goToTodayView('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
     }).join(''):'<p class="empty" style="padding:1rem 0">aucune tenue ce mois</p>';
     el.innerHTML=html;return;
   }
 
   if(calView==='list'){
-    let entries=Object.entries(outfits).filter(([,o])=>{
+    let entries=Object.entries(outfits).filter(([ds,o])=>{
       if(!o.pieces||!o.pieces.length) return false;
+
       const oTags=o.pieces.flatMap(id=>{const it=items.find(i=>i.id===id);return it?it.tags:[]});
       if(activeInclTags.length&&!activeInclTags.some(t=>oTags.includes(t)))return false;
       if(activeExclTags.some(t=>oTags.includes(t)))return false;
@@ -1280,18 +1332,41 @@ function renderCalendar(){
     });
 
     // Tri et ordre
+    // Regroupement par hash des pièces
+    const uniqueOutfits = new Map();
+    entries.forEach(([ds, o]) => {
+      const hash = [...o.pieces].sort().join('|');
+      if (!uniqueOutfits.has(hash) || ds > uniqueOutfits.get(hash)[0]) {
+        uniqueOutfits.set(hash, [ds, o]);
+      }
+    });
+    entries = Array.from(uniqueOutfits.values());
+
     const listSort = window.calListSort || 'date-desc';
+    // Calcul des ports totaux d'une tenue (somme des ports de ses pièces / nb de pièces)
+    const outfitWears = ([ds,o]) => {
+      if(!o.pieces||!o.pieces.length) return 0;
+      return o.pieces.reduce((s,id)=>{const it=items.find(i=>i.id===id);return s+(it?it.wears:0);},0)/o.pieces.length;
+    };
     if (listSort === 'date-desc') entries.sort((a,b)=>b[0].localeCompare(a[0]));
     else if (listSort === 'date-asc') entries.sort((a,b)=>a[0].localeCompare(b[0]));
+    else if (listSort === 'wears-desc') entries.sort((a,b)=>outfitWears(b)-outfitWears(a));
+    else if (listSort === 'wears-asc') entries.sort((a,b)=>outfitWears(a)-outfitWears(b));
+    else if (listSort === 'add-desc') entries.sort((a,b)=>b[0].localeCompare(a[0]));
+    else if (listSort === 'add-asc') entries.sort((a,b)=>a[0].localeCompare(b[0]));
+
 
     if (!entries.length) { el.innerHTML='<p class="empty">aucune tenue trouvée</p>'; return; }
 
     if (calListGrid) {
       el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([ds,o])=>{
-        const thumb=o.snapshot?o.snapshot:(o.pieces[0]?items.find(i=>i.id===o.pieces[0])?.photo:'');
-        return `<div class="g-item" onclick="openOutfitDay('${ds}')"><img src="${thumb}" style="object-fit:cover" alt=""><div class="g-item-overlay"><span class="g-item-tag">${ds.substring(5)}</span></div></div>`;
-      }).join('') + `</div>`;
-    } else {
+      const thumb=o.snapshot?o.snapshot:(o.pieces[0]?items.find(i=>i.id===o.pieces[0])?.photo:'');
+      const dateLabel = o.noDate ? 'sans date' : ds.substring(5);
+      const clickAction = o.noDate ? `openOutfitDay('${ds}')` : `goToTodayView('${ds}')`;
+      return `<div class="g-item g-item-outfit" onclick="${clickAction}"><img src="${thumb}" style="object-fit:cover;width:100%;height:100%;" alt=""><div class="g-item-overlay"><span class="g-item-tag">${dateLabel}</span></div></div>`;
+
+    }).join('') + `</div>`;
+  }else {
       el.innerHTML=entries.map(([ds,o])=>{
         const[,m,day]=ds.split('-');
         const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
@@ -1303,6 +1378,13 @@ function renderCalendar(){
 
 function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
 
+window.goToTodayView = function(ds) {
+    calView = 'today';
+    const targetDate = new Date(ds + 'T12:00:00');
+    todayOffset = Math.round((targetDate - new Date()) / (1000 * 60 * 60 * 24));
+    renderCalendar();
+};
+
 // ════════════════════════════════════════════════
 // OUTFIT + CANVAS
 // ════════════════════════════════════════════════
@@ -1312,12 +1394,17 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
  function openOutfitDay(dateStr){
   outfitDay=dateStr;
   const[,m,d]=dateStr.split('-');
-  document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
-  const o=outfits[dateStr],selIds=(o&&o.pieces)?o.pieces:[];
+  document.getElementById('outfit-day-title').textContent=`Tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
+  const o = outfits[dateStr], selIds = (o && o.pieces) ? o.pieces : [];
+  // Gérer la synchronisation des tenues identiques
+  window.currentOutfitPiecesHash = selIds.slice().sort().join('|');
+  window.currentOutfitDates = Object.keys(outfits).filter(d => outfits[d].pieces && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash);
+  if (!window.currentOutfitDates.includes(dateStr)) window.currentOutfitDates.push(dateStr);
   document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
   
-  document.getElementById('outfit-piece-selector').innerHTML=items.map(item=>
+  document.getElementById('outfit-piece-selector').innerHTML=[...items].sort((a,b) => { const lastA = a.wearDates.length ? Math.max(...a.wearDates.map(d=>new Date(d))) : 0; const lastB = b.wearDates.length ? Math.max(...b.wearDates.map(d=>new Date(d))) : 0; return lastB - lastA; }).map(item=>
     `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
+    document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => { const node = findNodeById(t, TAXONOMY); return `<option value="${node ? node.label : t}">`; }).join('');
   document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => `<option value="${t}">`).join('');
   
   canvas=document.getElementById('montage-canvas');
@@ -1326,7 +1413,7 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
   // Amélioration de la qualité Retina (Haute résolution)
   const dpr = window.devicePixelRatio || 1;
   const cssWidth = wrap.offsetWidth || 320;
-  const cssHeight = cssWidth / 0.75;
+  const cssHeight = cssWidth / 0.8;
   
   canvas.width = cssWidth * dpr;
   canvas.height = cssHeight * dpr;
@@ -1341,8 +1428,32 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
     const item=items.find(i=>i.id===id);if(!item)return res();
     const img=new Image();
     img.onload=()=>{
-      const size=cssWidth*0.28;
-      canvasPieces.push({id,img,x:40+(idx%3)*((cssWidth-80)/3),y:40+Math.floor(idx/3)*((cssHeight-80)/3),w:size,h:size,rot:0,selected:false});
+      const size = cssWidth * 0.28;
+      // Chercher le layout dans la tenue du jour, ou dans une tenue antérieure identique
+      let savedLayout = (o && o.layout) ? o.layout.find(l => l.id === id) : null;
+      if (!savedLayout && window.currentOutfitPiecesHash) {
+        const matchDate = Object.keys(outfits).find(d => outfits[d].pieces && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash && outfits[d].layout);
+        if (matchDate) savedLayout = outfits[matchDate].layout.find(l => l.id === id);
+      }
+
+      
+      if (savedLayout) {
+          canvasPieces.push({id, img, x: savedLayout.x, y: savedLayout.y, w: savedLayout.w, h: savedLayout.h, rot: savedLayout.rot, selected: false});
+      } else {
+          // Placement automatique par défaut
+          let posX = cssWidth/2 - size/2, posY = cssHeight/2 - size/2;
+          // Priorité décroissante : les catégories vestimentaires principales d'abord
+          if (item.tags.includes('chaussures')) { posX = cssWidth - size - 20; posY = cssHeight - size - 20; }
+          else if (item.tags.includes('accessoires')) { posX = 20; posY = cssHeight - size - 20; }
+          else if (item.tags.includes('exterieur')) { posX = cssWidth - size - 20; posY = 20; }
+          else if (item.tags.includes('couche')) { posX = cssWidth - size - 20; posY = 20; }
+          else if (item.tags.includes('bas')) { posX = cssWidth/2 - size/2; posY = cssHeight/2 - size/2; }
+          else if (item.tags.includes('une-piece')) { posX = cssWidth/2 - size/2; posY = cssHeight/2 - size/2; }
+          else if (item.tags.includes('haut')) { posX = 20; posY = 20; }
+
+          
+          canvasPieces.push({id, img, x: posX, y: posY, w: size, h: size, rot: 0, selected: false});
+      }
       res();
     };
     img.src=item.photo;
@@ -1355,10 +1466,10 @@ function togglePiece(id){
   const existing=canvasPieces.findIndex(p=>p.id===id);
   const wrap=document.getElementById('canvas-wrap');
   const cssWidth = wrap.offsetWidth || 320;
-  const cssHeight = cssWidth / 0.75;
+  const cssHeight = cssWidth / 0.8;
   
   if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id).classList.remove('on-canvas');}
-  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.28;canvasPieces.push({id,img,x:cssWidth/2-size/2,y:cssHeight/2-size/2,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
+  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.28;let posX=cssWidth/2-size/2,posY=cssHeight/2-size/2;if(item.tags.includes('chaussures')){posX=cssWidth-size-20;posY=cssHeight-size-20;}else if(item.tags.includes('accessoires')){posX=20;posY=cssHeight-size-20;}else if(item.tags.includes('exterieur')||item.tags.includes('couche')){posX=cssWidth-size-20;posY=20;}else if(item.tags.includes('bas')||item.tags.includes('une-piece')){posX=cssWidth/2-size/2;posY=cssHeight/2-size/2;}else if(item.tags.includes('haut')){posX=20;posY=20;}canvasPieces.push({id,img,x:posX,y:posY,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
   drawCanvas();
 }
 
@@ -1366,7 +1477,7 @@ function drawCanvas(){
   if(!ctx)return;
   const wrap=document.getElementById('canvas-wrap');
   const cssWidth = wrap.offsetWidth || 320;
-  const cssHeight = cssWidth / 0.75;
+  const cssHeight = cssWidth / 0.8;
   
   ctx.clearRect(0, 0, cssWidth, cssHeight);
   
@@ -1399,7 +1510,7 @@ function filterOutfitPieces(query) {
     if (!cleanQuery) {
       opt.style.display = 'block';
     } else if (item && item.tags) {
-      const match = item.tags.some(t => t.toLowerCase().includes(cleanQuery));
+      const match = item.tags.some(t => { const node = findNodeById(t, TAXONOMY); const label = node ? node.label.toLowerCase() : t.toLowerCase(); return label.includes(cleanQuery) || t.toLowerCase().includes(cleanQuery); });
       opt.style.display = match ? 'block' : 'none';
     } else {
       // Sécurité par défaut si les objets ne sont pas encore chargés globalement
@@ -1440,12 +1551,43 @@ function canvasRotate(deg){if(selectedPiece!==null){canvasPieces[selectedPiece].
 function canvasScale(f){if(selectedPiece!==null){canvasPieces[selectedPiece].w*=f;canvasPieces[selectedPiece].h*=f;drawCanvas();}}
 
 async function saveOutfitCanvas(){
-  const ids=canvasPieces.map(p=>p.id);
-  const snapshot=canvas.toDataURL('image/png');
-  if(ids.length)outfits[outfitDay]={pieces:ids,snapshot};
-  else delete outfits[outfitDay];
-  ids.forEach(id=>{const item=items.find(i=>i.id===id);if(!item)return;if(!item.wearDates.includes(outfitDay)){item.wears++;item.wearDates.push(outfitDay);}});
-  closeAll();await saveData();renderCalendar();
+  const ids = canvasPieces.map(p => p.id);
+  const snapshot = canvas.toDataURL('image/png');
+  const layout = canvasPieces.map(p => ({id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot}));
+  const newHash = ids.slice().sort().join('|');
+  // Ne PAS propager aux autres dates partageant les mêmes pièces.
+  // On nettoie uniquement l'ancienne tenue pour les dates explicitement sélectionnées.
+  window.currentOutfitDates.forEach(d => {
+     if(outfits[d] && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash) {
+         delete outfits[d];
+     }
+  });
+
+
+  // Assigner la nouvelle tenue (avec ses positions) à toutes les dates sélectionnées
+  if(ids.length) {
+      window.currentOutfitDates.forEach(d => {
+         outfits[d] = { pieces: ids, snapshot: snapshot, layout: layout };
+         ids.forEach(id => {
+             const item = items.find(i => i.id === id);
+             if(item && !item.wearDates.includes(d)) { item.wears++; item.wearDates.push(d); }
+         });
+      });
+  }
+
+  closeAll(); await saveData(); renderCalendar();
+}
+
+async function saveOutfitCanvasNoDate(){
+  const ids = canvasPieces.map(p => p.id);
+  if(!ids.length){alert('Ajoutez au moins une pièce.');return;}
+  const snapshot = canvas.toDataURL('image/png');
+  const layout = canvasPieces.map(p => ({id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot}));
+  // Clé spéciale sans date : "nodate-" + hash des pièces
+  const hash = ids.slice().sort().join('|');
+  const key = 'nodate-' + hash;
+  outfits[key] = { pieces: ids, snapshot: snapshot, layout: layout, noDate: true };
+  closeAll(); await saveData(); renderCalendar();
 }
 
 async function deleteOutfit(){
@@ -1463,6 +1605,7 @@ function toggleOutfitDatePicker(){
     renderOutfitMiniCal();
   }
 }
+
 function renderOutfitMiniCal(){
   const val=document.getElementById('outfit-month-pick').value;
   if(!val)return;
@@ -1474,24 +1617,25 @@ function renderOutfitMiniCal(){
   for(let i=1;i<dow;i++)html+='<div></div>';
   for(let d=1;d<=last.getDate();d++){
     const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const isSelected=ds===outfitDay;
+    const isSelected=window.currentOutfitDates.includes(ds);
     const hasO=outfits[ds]&&outfits[ds].pieces&&outfits[ds].pieces.length;
     html+=`<div onclick="selectOutfitDate('${ds}')" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;border-radius:5px;cursor:pointer;background:${isSelected?'var(--accent)':hasO?'var(--surface)':'transparent'};color:${isSelected?'var(--bg)':'var(--text)'};">${d}</div>`;
   }
   document.getElementById('outfit-mini-cal').innerHTML=html;
 }
+
 function selectOutfitDate(ds){
-  outfitDay=ds;
-  const[,m,d]=ds.split('-');
-  document.getElementById('outfit-day-title').textContent=`tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
-  const o=outfits[ds],selIds=(o&&o.pieces)?o.pieces:[];
-  document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
-  document.getElementById('outfit-date-picker').style.display='none';
+  const idx = window.currentOutfitDates.indexOf(ds);
+  if (idx > -1) {
+      if (window.currentOutfitDates.length > 1) { // Toujours garder au moins 1 date
+          window.currentOutfitDates.splice(idx, 1);
+      }
+  } else {
+      window.currentOutfitDates.push(ds);
+  }
   renderOutfitMiniCal();
 }
 
-// ════════════════════════════════════════════════
-// DICE
 
 // ════════════════════════════════════════════════
 // DICE
@@ -1823,9 +1967,9 @@ async function useDiceOutfit() {
 // ════════════════════════════════════════════════
 // STATISTICS
 // ════════════════════════════════════════════════
-function openStatsGlobal(){renderStats();open('ov-stats');buildCustomTagCategorySelect();buildDeleteTagSelect();buildRenameTagSelect();}
-function openStatsInv(){renderStats();open('ov-stats');}
-function openStatsCal(){renderStats();open('ov-stats');}
+function openStatsGlobal(){renderStats('usage');open('ov-stats');buildCustomTagCategorySelect();buildDeleteTagSelect();buildRenameTagSelect();}
+function openStatsInv(){renderStats('usage');open('ov-stats');}
+function openStatsCal(){renderStats('usage');open('ov-stats');}
 
 // Palette principale alignée exactement sur les couleurs SEMANTIC
 
@@ -2083,23 +2227,44 @@ function lineChart(series){
     months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, label:d.toLocaleDateString('fr',{month:'short'})});
   }
   // Compter ports par mois par série
+  // Comptabilisation semaine par semaine, puis totalisation par mois affiché
+  const getWeekKey = d => {
+    const dt = new Date(d + 'T12:00:00');
+    const day = dt.getDay() || 7; // lundi=1
+    const monday = new Date(dt); monday.setDate(dt.getDate() - day + 1);
+    return `${monday.getFullYear()}-${String(monday.getMonth()+1).padStart(2,'0')}-${String(monday.getDate()).padStart(2,'0')}`;
+  };
   const data=series.map(s=>{
     return months.map(m=>{
-      return Object.keys(outfits).filter(d=>d.startsWith(m.key)).reduce((sum,d)=>{
-        const o=outfits[d]; if(!o||!o.pieces) return sum;
-        return sum+(o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(s.id);})?1:0);
-      },0);
+      // Semaines dont le lundi tombe dans ce mois
+      const weeksInMonth = new Set(
+        Object.keys(outfits)
+          .filter(d=>d.startsWith(m.key))
+          .map(d=>getWeekKey(d))
+      );
+      // Pour chaque semaine, vérifier si le tag a été porté au moins 1 fois
+      let count = 0;
+      weeksInMonth.forEach(wk=>{
+        const worn = Object.keys(outfits).some(d=>{
+          if(getWeekKey(d)!==wk) return false;
+          const o=outfits[d]; if(!o||!o.pieces) return false;
+          return o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(s.id);});
+        });
+        if(worn) count++;
+      });
+      return count;
     });
   });
+
   const allVals=data.flat(); const maxV=Math.max(...allVals,1);
   const dark3=document.documentElement.getAttribute('data-mode')==='dark';
   const SEM_LINE=dark3
-    ? {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune / Orange':'#D0C061','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
+    ? {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
        'Printemps':'#9DC87A','Été':'#D4B84A','Automne':'#C87848','Hiver':'#6AAAD4'}
-    : {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune / Orange':'#D0C061','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
+    : {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
        'Printemps':'#A8C97F','Été':'#E8C84A','Automne':'#C8763A','Hiver':'#7AAED6'};
   const colors=series.map((s,i)=>SEM_LINE[s.label]||(dark3?CHART_COLORS_DARK:CHART_COLORS_LIGHT)[i%10]);
-  const W=280,H=100,padL=20,padB=18,padT=8,padR=8;
+  const W = window.innerWidth > 480 ? 440 : window.innerWidth - 40; const H=130,padL=20,padB=18,padT=8,padR=8;
   const gW=W-padL-padR, gH=H-padT-padB;
   const xStep=gW/(months.length-1);
   let paths='',dots='';
@@ -2117,141 +2282,97 @@ function lineChart(series){
   return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${paths}${dots}${xLabels}</svg></div><div style="margin-top:4px;display:flex;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;">${legend}</div>`;
 }
 
-function renderStats(){
+function renderStats(mode){
+  mode = mode || window._statsMode || 'usage';
+  window._statsMode = mode;
+  // Mettre à jour les boutons
+  document.getElementById('btn-stat-usage').className = 'btn ' + (mode==='usage'?'btn-p':'btn-s');
+  document.getElementById('btn-stat-inv').className = 'btn ' + (mode==='inv'?'btn-p':'btn-s');
   const el=document.getElementById('stats-content');
   if(!items.length){el.innerHTML='<p class="empty">aucune donnée</p>';return;}
-  const totalWears=items.reduce((s,i)=>s+i.wears,0);
-  const sorted=[...items].sort((a,b)=>b.wears-a.wears);
-  let html=section('usage',[
-    `<div class="bar-row"><span class="bar-label">total ports</span><span class="bar-val">${totalWears}</span></div>`,
-    `<div class="bar-row"><span class="bar-label">jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length} / ${items.length}</span></div>`,
-    sorted[0]?`<div class="bar-row"><span class="bar-label">+ porté</span><span class="bar-val">${sorted[0].wears} ×</span></div>`:'',
-  ].join(''));
-  html+=barSection('origine',['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']);
-  // Camembert couleur
-// Métallique + Brillant fusionnés
-  const metalBrillCount = items.filter(i => i.tags.includes('metallique') || i.tags.includes('brillant')).length;
-  const couleurIds = ['blanc','noir','gris','marron','vert','jaune','orange','rouge','rose','violet','bleu'];
-  const couleurLabels = ['Blanc','Noir','Gris','Marron','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu'];
-  // On ajoute manuellement la catégorie fusionnée
-  const couleurHtml = (() => {
-    const counts = couleurIds.map(function(id) { return items.filter(function(i) { return i.tags.includes(id); }).length; });
-    counts.push(metalBrillCount);
-    const allIds = [...couleurIds, '__metalbrillant'];
-    const allLabels = [...couleurLabels, 'Métallique & Brillant'];
+
+  // Helpers
+  const pieInv = (ids, labels, minPct=5) => {
+    // Camembert basé sur la possession (tous items, pas de filtrage par wears)
+    const counts = ids.map(id => items.filter(i => i.tags.includes(id)).length);
     const total = counts.reduce((a,b)=>a+b,0);
     if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
-    let segments=[], autres=0;
-    allIds.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<5) autres+=counts[j]; else segments.push({label:allLabels[j],count:counts[j]}); });
-    if(autres) segments.push({label:'Autres',count:autres});
-    const dark2 = document.documentElement.getAttribute('data-mode')==='dark';
-    const sem2 = dark2 ? {Blanc:'#D9D5CC',Noir:'#575757',Gris:'#AEAEAE',Marron:'#A2866E',Vert:'#8EB889',Jaune:'#C4AC72',Orange:'#D39A76',Rouge:'#C98282',Rose:'#C08AA7',Violet:'#9E8CC9',Bleu:'#7EA8C8','Métallique & Brillant':'url(#hatch)',Autres:'#9B9B9B'} : {Blanc:'#E7E4DC',Noir:'#3F3F3F',Gris:'#9D9D9D',Marron:'#8F745E',Vert:'#7FA57A',Jaune:'#D0C061',Orange:'#C28A68',Rouge:'#B97171',Rose:'#D392A3',Violet:'#8D7CB5',Bleu:'#6F97B5','Métallique & Brillant':'url(#hatch)',Autres:'#8F8F8F'};
-    const fb = chartColors(segments.length);
-    const colors = segments.map((s,i)=>sem2[s.label]||fb[i]);
+    let segs=[], autres=0;
+    ids.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<minPct) autres+=counts[j]; else segs.push({label:labels[j],count:counts[j]}); });
+    if(autres) segs.push({label:'Autres',count:autres});
+    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>fb[i]);
     const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
-    segments.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const large=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
-    const legend=segments.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
-    return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;padding-left:8px;">${legend}</div></div>`;
-  })();
-  html += section('couleur', couleurHtml);
-  ;
-  // Camembert type
-  html+=section('type de vêtement', pieChart(
-    ['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],
-    ['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']
-  ));
-  // Camembert saison
-  html+=section('saison', pieChart(
-    ['printemps','ete','automne','hiver'],
-    ['Printemps','Été','Automne','Hiver'], 8
-  ));
-  html+=section('matière', pieChart(
-    ['soie','laine','synthetique','cuir','coton','lin'],
-    ['Soie','Laine','Synthétique','Cuir','Coton','Lin'], 5
-  ));
-// Motif + Texture avec "non taggé" inclus
-  const motifTexIds = ['geometrique','fleuri','rayures','velours','dentelle','transp-tex','ajoure'];
-  const motifTexLabels = ['Géométrique','Fleuri','Rayures','Velours','Dentelle','Transparent','Ajouré'];
-  const motifTexCounts = motifTexIds.map(function(id) { return items.filter(function(i) { return i.tags.includes(id); }).length; });
-  const nonTaggueMotif = items.filter(function(i) { return !motifTexIds.some(function(id) { return i.tags.includes(id); }); }).length;
-  const allMotifIds = [...motifTexIds, '__none'];
-  const allMotifLabels = [...motifTexLabels, 'Aucun motif'];
-  const allMotifCounts = [...motifTexCounts, nonTaggueMotif];
-  const totalMotif = allMotifCounts.reduce((a,b)=>a+b,0);
-  if (totalMotif) {
-    let segM=[], autresM=0;
-    allMotifIds.forEach((id,j)=>{ if(!allMotifCounts[j]) return; const pct=allMotifCounts[j]/totalMotif*100; if(pct<5) autresM+=allMotifCounts[j]; else segM.push({label:allMotifLabels[j],count:allMotifCounts[j]}); });
-    if(autresM) segM.push({label:'Autres',count:autresM});
-    const fbM=chartColors(segM.length);
-    const colM=segM.map((s,i)=>fbM[i]);
-    const R2=70,CX2=75,CY2=75; let ang2=-Math.PI/2,paths2='';
-    segM.forEach((s,i)=>{ const a=s.count/totalMotif*2*Math.PI; const x1=CX2+R2*Math.cos(ang2),y1=CY2+R2*Math.sin(ang2),x2=CX2+R2*Math.cos(ang2+a),y2=CY2+R2*Math.sin(ang2+a); const lg=a>Math.PI?1:0; paths2+=`<path d="M${CX2},${CY2} L${x1.toFixed(1)},${y1.toFixed(1)} A${R2},${R2} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colM[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;ang2+=a; });
-    const legM=segM.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colM[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/totalMotif*100)}% — ${s.count}</span></div>`).join('');
-    html+=section('motif & texture',`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths2}</svg><div style="flex:1;min-width:130px;padding-left:8px;">${legM}</div></div>`);
-  }
-  // Graphe d'évolution couleur
-  const couleurSeries=[
-    {label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},
-    {label:'Marron',id:'marron'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},
-    {label:'Jaune / Orange',id:'jaune'},{label:'Rouge',id:'rouge'},
-    {label:'Rose',id:'rose'},{label:'Violet',id:'violet'},
-    {label:'Métal.',id:'metallique'},
-  ].filter(s=>items.some(i=>i.tags.includes(s.id)));
-  if(couleurSeries.length && Object.keys(outfits).length){
-    html+=section('évolution — couleurs portées (12 mois)', lineChart(couleurSeries));
-  }
-
-  // Graphe d'évolution saisons portées
-  const saisonSeries=[
-    {label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},
-    {label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'},
-  ].filter(s=>items.some(i=>i.tags.includes(s.id)));
-  if(saisonSeries.length && Object.keys(outfits).length){
-    html+=section('évolution — saisons portées (12 mois)', lineChart(saisonSeries));
-  }
-
-  // Graphe en colonnes : talons & soirées (ports par mois, 12 mois)
-  if(Object.keys(outfits).length){
-    const now2=new Date();
-    const months12=[];
-    for(let i=11;i>=0;i--){const d=new Date(now2.getFullYear(),now2.getMonth()-i,1);months12.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('fr',{month:'short'})});}
-    const countMonthTag = function(tagId) {
-    return months12.map(function(m) {
-      return Object.keys(outfits).filter(function(d) { return d.startsWith(m.key); }).reduce(function(s, d) {
-        const o = outfits[d];
-        if(!o || !o.pieces) return s;
-        return s + (o.pieces.some(function(pid) {
-          const it = items.find(function(i) { return i.id === pid; });
-          return it && it.tags.includes(tagId);
-        }) ? 1 : 0);
-      }, 0);
-    });
+    segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
+    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
+    return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
   };
-    const talonsData=countMonthTag('talons');
-    const soireeData=countMonthTag('soiree');
-    const pantalonsData=countMonthTag('pantalons');
-    if(talonsData.some(v=>v>0)||soireeData.some(v=>v>0)){
-      const maxV2=Math.max(...talonsData,...soireeData,1);
-      const barW=10,gap=2,groupGap=6,padL2=20,padT2=8,padB2=18;
-      const gW2=months12.length*(barW*2+gap+groupGap);
-      const W2=padL2+gW2+8,H2=110;
-      const gH2=H2-padT2-padB2;
-      const [cTalon,cSoiree]=chartColors(2);
-      let bars='',xLbls='';
-      months12.forEach((m,xi)=>{
-        const x0=padL2+xi*(barW*2+gap+groupGap);
-        const hT=talonsData[xi]/maxV2*gH2;
-        const hS=soireeData[xi]/maxV2*gH2;
-        bars+=`<rect x="${x0}" y="${padT2+gH2-hT}" width="${barW}" height="${hT}" fill="${cTalon}" rx="2"/>`;
-        bars+=`<rect x="${x0+barW+gap}" y="${padT2+gH2-hS}" width="${barW}" height="${hS}" fill="${cSoiree}" rx="2"/>`;
-        if(xi%2===0) xLbls+=`<text x="${x0+barW}" y="${H2-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${m.label}</text>`;
-      });
-      const legend2=`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${cTalon};display:inline-block;"></span>Talons</span><span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${cSoiree};display:inline-block;"></span>Soirée</span>`;
-      html+=section('talons & soirées (12 mois)',`<div style="overflow-x:auto;"><svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}" style="color:var(--text);display:block;">${bars}${xLbls}</svg></div><div style="margin-top:4px;">${legend2}</div>`);
+
+  const pieUsage = (ids, labels, minPct=5) => {
+    // Camembert basé sur le nombre de ports (wears des items portés)
+    const counts = ids.map(id => items.filter(i => i.tags.includes(id)).reduce((s,i)=>s+i.wears,0));
+    const total = counts.reduce((a,b)=>a+b,0);
+    if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
+    let segs=[], autres=0;
+    ids.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<minPct) autres+=counts[j]; else segs.push({label:labels[j],count:counts[j]}); });
+    if(autres) segs.push({label:'Autres',count:autres});
+    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>fb[i]);
+    const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
+    segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
+    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
+    return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
+  };
+
+  let html = '';
+
+  if (mode === 'usage') {
+    const totalWears=items.reduce((s,i)=>s+i.wears,0);
+    const sorted=[...items].sort((a,b)=>b.wears-a.wears);
+    html+=section('résumé',[
+      `<div class="bar-row"><span class="bar-label">Total des ports</span><span class="bar-val">${totalWears}</span></div>`,
+      `<div class="bar-row"><span class="bar-label">Jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length} / ${items.length}</span></div>`,
+      sorted[0]?`<div class="bar-row"><span class="bar-label">Le plus porté</span><span class="bar-val">${sorted[0].wears} ×</span></div>`:'',
+    ].join(''));
+    html+=section('origine (ports)', pieUsage(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
+    html+=section('couleur (ports)', pieUsage(['blanc','noir','gris','marron','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Marron','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
+    html+=section('type de vêtement (ports)', pieUsage(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
+    html+=section('saison (ports)', pieUsage(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],8));
+    // Graphes d'évolution
+    const couleurSeries=[{label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},{label:'Marron',id:'marron'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},{label:'Jaune',id:'jaune'},{label:'Orange',id:'orange'},{label:'Rouge',id:'rouge'},{label:'Rose',id:'rose'},{label:'Violet',id:'violet'},{label:'Métal.',id:'metallique'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
+    if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution — couleurs portées (12 mois)',lineChart(couleurSeries));
+    const saisonSeries=[{label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},{label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
+    if(saisonSeries.length&&Object.keys(outfits).length) html+=section('évolution — saisons portées (12 mois)',lineChart(saisonSeries));
+    // Talons & soirées
+    if(Object.keys(outfits).length){
+      const now2=new Date();const months12=[];
+      for(let i=11;i>=0;i--){const d=new Date(now2.getFullYear(),now2.getMonth()-i,1);months12.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('fr',{month:'short'})});}
+      const countMonthTag=tagId=>months12.map(m=>Object.keys(outfits).filter(d=>d.startsWith(m.key)).reduce((s,d)=>{const o=outfits[d];if(!o||!o.pieces)return s;return s+(o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(tagId);})?1:0);},0));
+      const talonsData=countMonthTag('talons'),soireeData=countMonthTag('soiree');
+      if(talonsData.some(v=>v>0)||soireeData.some(v=>v>0)){
+        const maxV2=Math.max(...talonsData,...soireeData,1);const barW=10,gap=2,groupGap=6,padL2=20,padT2=8,padB2=18;const W2=window.innerWidth>480?440:window.innerWidth-40,H2=110;const gH2=H2-padT2-padB2;const[cTalon,cSoiree]=chartColors(2);let bars='',xLbls='';
+        months12.forEach((m,xi)=>{const x0=padL2+xi*(barW*2+gap+groupGap);const hT=talonsData[xi]/maxV2*gH2;const hS=soireeData[xi]/maxV2*gH2;bars+=`<rect x="${x0}" y="${padT2+gH2-hT}" width="${barW}" height="${hT}" fill="${cTalon}" rx="2"/>`;bars+=`<rect x="${x0+barW+gap}" y="${padT2+gH2-hS}" width="${barW}" height="${hS}" fill="${cSoiree}" rx="2"/>`;if(xi%2===0)xLbls+=`<text x="${x0+barW}" y="${H2-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${m.label}</text>`;});
+        const legend2=`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${cTalon};display:inline-block;"></span>Talons</span><span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${cSoiree};display:inline-block;"></span>Soirée</span>`;
+        html+=section('talons & soirées (12 mois)',`<div style="overflow-x:auto;"><svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}" style="color:var(--text);display:block;">${bars}${xLbls}</svg></div><div style="margin-top:4px;">${legend2}</div>`);
+      }
     }
+    const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
+    if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
+
+  } else {
+    // Mode INVENTAIRE : ce qui est owned, sans tenir compte des ports
+    html+=section('inventaire',[
+      `<div class="bar-row"><span class="bar-label">Total</span><span class="bar-val">${items.length} pièces</span></div>`,
+      `<div class="bar-row"><span class="bar-label">Jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length}</span></div>`,
+    ].join(''));
+    html+=section('origine (inventaire)', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
+    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','marron','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Marron','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
+    html+=section('type de vêtement (inventaire)', pieInv(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
+    html+=section('saison (inventaire)', pieInv(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],8));
+    html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],5));
+    html+=section('origine du vêtement', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
+    const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
+    if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
   }
-  const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
-  if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
+
   el.innerHTML=html;
 }
 
@@ -2501,7 +2622,7 @@ function injectCustomTags() {
 }
 
 injectCustomTags();
- 
+
 // ════════════════════════════════════════════════
 // UI HELPERS
 // ════════════════════════════════════════════════

@@ -448,7 +448,8 @@ label,
       <button class="screen-header-btn" onclick="openFilterSheet()" id="cal-filter-btn" style="display:none;">☴ filtrer</button>
       <div style="flex:1"></div>
       <button class="screen-header-btn" onclick="toggleCalGridColumns()" id="cal-grid-view-btn" style="display:none;">⊞ 3</button>
-      <button class="screen-header-btn" id="cal-sort-btn" onclick="cycleCalSort()" style="display:none;font-family:var(--mono);font-size:13px;color:var(--muted);cursor:pointer;padding:4px 2px;border:none;background:transparent;">| Date ↓</button>
+      <button class="screen-header-btn" id="cal-sort-btn" onclick="cycleCalSort()" style="display:none;font-family:var(--mono);font-size:13px;color:var(--muted);cursor:pointer;padding:4px 2px;border:none;background:transparent;">| Ports totaux</button>
+      <button class="screen-header-btn" id="cal-sort-dir-btn" onclick="toggleCalSortDir()" style="display:none;font-family:var(--mono);font-size:15px;color:var(--text);cursor:pointer;padding:4px 2px;border:none;background:transparent;">↓</button>
       <button class="screen-header-btn" id="cal-view-btn" onclick="cycleCalView()">Vue mensuelle</button>
     </div>
     <div id="cal-filter-bar" style="display:none; margin-bottom:.75rem;"><div class="filter-scroll" id="cal-active-filters-row"></div></div>
@@ -741,7 +742,7 @@ const TAXONOMY = [
   {id:'decollete',label:'Décolleté'},
   {id:'capuche',label:'Capuche'},
   {id:'ensemble',label:'Ensemble'},
-  {id:'soiree',label:'Soirée'},
+  {id:'formel',label:'Formel'},
   {id:'type',label:'Type de vêtement',rootOnly:true,children:[
     {id:'haut',label:'Haut',children:[
       {id:'chemise',label:'Chemise',children:[{id:'blouse',label:'Blouse'},{id:'chemise-mc',label:'Chemise manches courtes'}]},
@@ -755,7 +756,7 @@ const TAXONOMY = [
       {id:'pantalons',label:'Pantalons',children:[{id:'jeans',label:'Jeans'},{id:'velours-cote',label:'Velours côtelé'},{id:'pantalon-fluide',label:'Pantalon fluide'},{id:'pantalon-noue',label:'Pantalon qui se noue'}]}
     ]},
     {id:'une-piece',label:'Une pièce',children:[
-      {id:'robe',label:'Robe',children:[{id:'robe-courte',label:'Robe courte'},{id:'robe-genoux',label:'Robe aux genoux'},{id:'robe-longue',label:'Robe longue'},{id:'robe-formelle',label:'Robe formelle'}]},
+      {id:'robe',label:'Robe',children:[{id:'robe-courte',label:'Robe courte'},{id:'robe-genoux',label:'Robe aux genoux'},{id:'robe-longue',label:'Robe longue'}]},
       {id:'combinaison',label:'Combinaison'},{id:'tunique',label:'Tunique'}
     ]},
     {id:'couche',label:'Couche supplémentaire',children:[
@@ -777,7 +778,7 @@ const TAXONOMY = [
       {id:'ch-informelles',label:'Chaussures informelles',children:[{id:'baskets',label:'Baskets'},{id:'tennis',label:'Tennis'},{id:'bottes-pluie',label:'Bottes de pluie'}]}
     ]},
     {id:'accessoires',label:'Accessoires',children:[
-      {id:'ceinture',label:'Ceinture',children:[{id:'ceinture-cuir',label:'Ceinture en cuir'},{id:'ceinture-large',label:'Ceinture large'}]},
+      {id:'ceinture',label:'Ceinture',children:[{id:'ceinture-large',label:'Ceinture large'}]},
       {id:'acc-costume',label:'Accessoires de costume',children:[{id:'cravate',label:'Cravate'},{id:'noeud-pap',label:'Nœud papillon'},{id:'bretelles',label:'Bretelles'}]},
       {id:'sac',label:'Sac',children:[{id:'tote',label:'Tote bag'},{id:'pochette',label:'Pochette'},{id:'sac-cuir',label:'Sac en cuir'}]},
       {id:'cheveux',label:'Cheveux',children:[{id:'peigne',label:'Peigne'},{id:'pince',label:'Pince'},{id:'serre-tete',label:'Serre-tête',children:[{id:'bandeau',label:'Bandeau'}]},{id:'barrette',label:'Barrette'},{id:'elastique',label:'Élastique',children:[{id:'chouchou',label:'Chouchou'}]}]},
@@ -797,14 +798,14 @@ const TAXONOMY = [
   ]},
   {id:'couleur',label:'Couleur',rootOnly:true,children:[
     {id:'blanc',label:'Blanc',children:[{id:'transparent',label:'Transparent'},{id:'ecru',label:'Écru'}]},
-    {id:'noir',label:'Noir'},{id:'gris',label:'Gris',children:[{id:'gris-clair',label:'Gris clair'},{id:'gris-fonce',label:'Gris foncé'},{id:'bleu-gris',label:'Bleu-gris'}]},
-    {id:'marron',label:'Marron',children:[{id:'beige',label:'Beige'},{id:'taupe',label:'Taupe'}]},
+    {id:'noir',label:'Noir'},{id:'gris',label:'Gris',children:[{id:'bleu-gris',label:'Bleu-gris'}]},
+    {id:'brun',label:'Brun',children:[{id:'taupe',label:'Taupe'}]},
     {id:'bleu',label:'Bleu',children:[{id:'bleu-marine',label:'Bleu marine'},{id:'bleu-ciel',label:'Bleu ciel'}]},
     {id:'vert',label:'Vert',children:[{id:'kaki',label:'Kaki'},{id:'turquoise',label:'Turquoise'}]},
-    {id:'jaune',label:'Jaune'},{id:'orange',label:'Orange'},
+    {id:'jaune',label:'Jaune',children:[{id:'beige',label:'Beige'}]},{id:'orange',label:'Orange'},
     {id:'rouge',label:'Rouge',children:[{id:'bordeaux',label:'Bordeaux'}]},
     {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
-    {id:'metallique',label:'Métallique',children:[{id:'dore',label:'Doré'},{id:'argente',label:'Argenté'},{id:'cuivre',label:'Cuivre'}]},
+    {id:'metallique',label:'Métallique',children:[{id:'dore',label:'Doré'},{id:'argente',label:'Argenté'}]},
     {id:'brillant',label:'Brillant',children:[{id:'vernis',label:'Vernis'},{id:'paillettes',label:'Paillettes / perles'},{id:'brillants',label:'Brillants'}]}
   ]},
   {id:'saison',label:'Saison',rootOnly:true,children:[
@@ -1051,12 +1052,10 @@ async function saveNewItems(){
   tags.forEach(t=>ancestorsOf(t).filter(a=>!isRootOnly(a)).forEach(a=>allTags.add(a)));
   
  
-  pendingPhotos.forEach(photo=>{
-    items.push({id:String(Date.now()+Math.random()), photo: photo.data, thumb: photo.thumb, _size: photo.size, tags:[...allTags], wears:0, wearDates:[], addedAt:Date.now()});
-  });
   if(allTags.has('debardeur')){allTags.add('epaules-nues');}
   if(allTags.has('sac')){allTags.add('poches');}
   if(allTags.has('sabots')||allTags.has('escarpins')){allTags.add('talons');}
+  if(allTags.has('turquoise')){allTags.add('bleu');}
   pendingPhotos.forEach(photo=>{
     items.push({id:String(Date.now()+Math.random()), photo: photo.data, thumb: photo.thumb, _size: photo.size, tags:[...allTags], wears:0, wearDates:[], addedAt:Date.now()});
   });
@@ -1169,7 +1168,7 @@ function openDetail(id){
   const coItems={};
   Object.values(outfits).forEach(o=>{if(o.pieces&&o.pieces.includes(id))o.pieces.forEach(pid=>{if(pid!==id)coItems[pid]=(coItems[pid]||0)+1;});});
   const topCo=Object.entries(coItems)
-    .filter(([pid])=>{const pi=items.find(i=>i.id===pid);if(!pi)return false;if(!pi.tags.includes('chaussures'))return true;return pi.tags.includes('talons')||pi.tags.includes('soiree');})
+    .filter(([pid])=>{const pi=items.find(i=>i.id===pid);if(!pi)return false;if(!pi.tags.includes('chaussures'))return true;return pi.tags.includes('talons')||pi.tags.includes('formel');})
     .sort((a,b)=>b[1]-a[1]).slice(0,6);
   const wwr=document.getElementById('worn-with-row'),wwl=document.getElementById('worn-with-lbl');
   if(topCo.length){wwl.style.display='block';wwr.innerHTML=topCo.map(([pid])=>{const pi=items.find(i=>i.id===pid);return pi?`<img class="worn-with-thumb" src="${pi.photo}" onclick="openDetail('${pid}')" alt="">`:''}).join('');}
@@ -1222,22 +1221,30 @@ function fmtDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart
 function dateFromOffset(offset){const d=new Date(today);d.setDate(d.getDate()+offset);return d;}
 
 function cycleCalView(){const views=['today','month','list'];calView=views[(views.indexOf(calView)+1)%3];renderCalendar();}
+const CAL_SORT_CRIT=[
+  {value:'freq',  label:"| Ports totaux"},
+  {value:'add',   label:"| Date d'ajout"},
+  {value:'date',  label:"| Date de port"},
+];
+window.calSortCrit = window.calSortCrit || 'freq';
+window.calSortDir  = window.calSortDir  || 'desc';
+
+function updateCalSortBtns(){
+  const c=CAL_SORT_CRIT.find(m=>m.value===window.calSortCrit);
+  document.getElementById('cal-sort-btn').textContent=c?c.label:'| Ports totaux';
+  document.getElementById('cal-sort-dir-btn').textContent=window.calSortDir==='desc'?'↓':'↑';
+}
 function cycleCalSort(){
-  const modes=[
-    {value:'date-desc',label:'| Date ↓'},
-    {value:'date-asc',label:'| Date ↑'},
-    {value:'wears-desc',label:'| Ports ↓'},
-    {value:'wears-asc',label:'| Ports ↑'},
-    {value:'add-desc',label:'| Ajout ↓'},
-    {value:'add-asc',label:'| Ajout ↑'},
-  ];
-  const cur=window.calListSort||'date-desc';
-  const idx=modes.findIndex(m=>m.value===cur);
-  window.calListSort=modes[(idx+1)%modes.length].value;
-  document.getElementById('cal-sort-btn').textContent=modes.find(m=>m.value===window.calListSort).label;
+  const idx=CAL_SORT_CRIT.findIndex(m=>m.value===window.calSortCrit);
+  window.calSortCrit=CAL_SORT_CRIT[(idx+1)%CAL_SORT_CRIT.length].value;
+  updateCalSortBtns();
   renderCalendar();
 }
-
+function toggleCalSortDir(){
+  window.calSortDir=window.calSortDir==='desc'?'asc':'desc';
+  updateCalSortBtns();
+  renderCalendar();
+}
 
 function renderCalendar(){
   const labels={today:'Tenue du jour',month:'Vue mensuelle',list:'| Liste'};
@@ -1245,11 +1252,13 @@ function renderCalendar(){
     const isListView = calView === 'list';
   document.getElementById('cal-grid-view-btn').style.display = isListView ? 'block' : 'none';
   document.getElementById('cal-sort-btn').style.display = isListView ? 'block' : 'none';
+  document.getElementById('cal-sort-dir-btn').style.display = isListView ? 'block' : 'none';
   document.getElementById('cal-filter-btn').style.display = isListView ? 'block' : 'none';
   document.getElementById('cal-filter-bar').style.display = (isListView && (activeInclTags.length || activeExclTags.length)) ? 'block' : 'none';
   if (calView === 'month') {
     document.getElementById('cal-grid-view-btn').style.display = 'none';
     document.getElementById('cal-sort-btn').style.display = 'none';
+    document.getElementById('cal-sort-dir-btn').style.display = 'none';
     document.getElementById('cal-filter-btn').style.display = 'none';
     document.getElementById('cal-filter-bar').style.display = 'none';
   }
@@ -1280,16 +1289,7 @@ function renderCalendar(){
         <button class="today-nav-btn" onclick="todayOffset++;renderCalendar()">›</button>
       </div>
       ${outfitHtml}
-      ${(()=>{
-        if(!o||!o.pieces||!o.pieces.length) return '';
-        const hash=o.pieces.slice().sort().join('|');
-        const otherDates=Object.keys(outfits).filter(d=>d!==ds&&!outfits[d].noDate&&outfits[d].pieces&&outfits[d].pieces.slice().sort().join('|')===hash).sort();
-        if(!otherDates.length) return '';
-        const JOURS_LONG=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
-        const curYear=new Date().getFullYear();
-        const fmt=d=>{const dt=new Date(d+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};
-        return `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi porté : ${otherDates.map(fmt).join(' · ')}</p>`;
-      })()}
+
       ${(()=>{if(!o||!o.pieces||!o.pieces.length)return '';const hash=o.pieces.slice().sort().join('|');const otherDates=Object.keys(outfits).filter(d=>d!==ds&&!outfits[d].noDate&&outfits[d].pieces&&outfits[d].pieces.slice().sort().join('|')===hash).sort();if(!otherDates.length)return '';const JOURS_LONG=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];const curYear=new Date().getFullYear();const fmt=d=>{const dt=new Date(d+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};return `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi portée le : ${otherDates.map(fmt).join(' · ')}</p>`;})()} 
       <button class="btn btn-p btn-sm" onclick="openOutfitDay('${ds}')">composer la tenue</button>
       ${o&&o.pieces&&o.pieces.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi.thumb||pi.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);display:block;white-space:normal;line-height:1.2;">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>`:''}
@@ -1342,18 +1342,17 @@ function renderCalendar(){
     });
     entries = Array.from(uniqueOutfits.values());
 
-    const listSort = window.calListSort || 'date-desc';
-    // Calcul des ports totaux d'une tenue (somme des ports de ses pièces / nb de pièces)
+    const sc = window.calSortCrit || 'freq';
+    const sd = window.calSortDir  || 'desc';
+    const dir = sd === 'desc' ? -1 : 1;
     const outfitWears = ([ds,o]) => {
       if(!o.pieces||!o.pieces.length) return 0;
       return o.pieces.reduce((s,id)=>{const it=items.find(i=>i.id===id);return s+(it?it.wears:0);},0)/o.pieces.length;
     };
-    if (listSort === 'date-desc') entries.sort((a,b)=>b[0].localeCompare(a[0]));
-    else if (listSort === 'date-asc') entries.sort((a,b)=>a[0].localeCompare(b[0]));
-    else if (listSort === 'wears-desc') entries.sort((a,b)=>outfitWears(b)-outfitWears(a));
-    else if (listSort === 'wears-asc') entries.sort((a,b)=>outfitWears(a)-outfitWears(b));
-    else if (listSort === 'add-desc') entries.sort((a,b)=>b[0].localeCompare(a[0]));
-    else if (listSort === 'add-asc') entries.sort((a,b)=>a[0].localeCompare(b[0]));
+    if (sc === 'freq') entries.sort((a,b)=>(outfitWears(b)-outfitWears(a))*dir);
+    else if (sc === 'add') entries.sort((a,b)=>((b[1].addedAt||0)-(a[1].addedAt||0))*dir);
+    else if (sc === 'date') entries.sort((a,b)=>b[0].localeCompare(a[0])*dir);
+    updateCalSortBtns();
 
 
     if (!entries.length) { el.innerHTML='<p class="empty">aucune tenue trouvée</p>'; return; }
@@ -1361,7 +1360,7 @@ function renderCalendar(){
     if (calListGrid) {
       el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([ds,o])=>{
       const thumb=o.snapshot?o.snapshot:(o.pieces[0]?items.find(i=>i.id===o.pieces[0])?.photo:'');
-      const dateLabel = o.noDate ? 'sans date' : ds.substring(5);
+      const dateLabel = o.noDate ? 'sans date' : (()=>{const dt=new Date(ds+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})();
       const clickAction = o.noDate ? `openOutfitDay('${ds}')` : `goToTodayView('${ds}')`;
       return `<div class="g-item g-item-outfit" onclick="${clickAction}"><img src="${thumb}" style="object-fit:cover;width:100%;height:100%;" alt=""><div class="g-item-overlay"><span class="g-item-tag">${dateLabel}</span></div></div>`;
 
@@ -1370,7 +1369,8 @@ function renderCalendar(){
       el.innerHTML=entries.map(([ds,o])=>{
         const[,m,day]=ds.split('-');
         const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
-        return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
+        const dtLbl=(()=>{const dt=new Date(ds+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})();
+        return `<div class="outfit-entry" onclick="openOutfitDay('${ds}')"><span class="outfit-date">${dtLbl}</span><div class="outfit-thumbs">${thumb}</div></div>`;
       }).join('');
     }
   }
@@ -1398,8 +1398,7 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
   const o = outfits[dateStr], selIds = (o && o.pieces) ? o.pieces : [];
   // Gérer la synchronisation des tenues identiques
   window.currentOutfitPiecesHash = selIds.slice().sort().join('|');
-  window.currentOutfitDates = Object.keys(outfits).filter(d => outfits[d].pieces && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash);
-  if (!window.currentOutfitDates.includes(dateStr)) window.currentOutfitDates.push(dateStr);
+  window.currentOutfitDates = [dateStr];
   document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
   
   document.getElementById('outfit-piece-selector').innerHTML=[...items].sort((a,b) => { const lastA = a.wearDates.length ? Math.max(...a.wearDates.map(d=>new Date(d))) : 0; const lastB = b.wearDates.length ? Math.max(...b.wearDates.map(d=>new Date(d))) : 0; return lastB - lastA; }).map(item=>
@@ -1432,26 +1431,17 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
       // Chercher le layout dans la tenue du jour, ou dans une tenue antérieure identique
       let savedLayout = (o && o.layout) ? o.layout.find(l => l.id === id) : null;
       if (!savedLayout && window.currentOutfitPiecesHash) {
-        const matchDate = Object.keys(outfits).find(d => outfits[d].pieces && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash && outfits[d].layout);
+        const matchDates = Object.keys(outfits).filter(d => d !== outfitDay && outfits[d].pieces && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash && outfits[d].layout).sort();
+        const matchDate = matchDates[0]; // la plus ancienne
         if (matchDate) savedLayout = outfits[matchDate].layout.find(l => l.id === id);
       }
-
       
       if (savedLayout) {
           canvasPieces.push({id, img, x: savedLayout.x, y: savedLayout.y, w: savedLayout.w, h: savedLayout.h, rot: savedLayout.rot, selected: false});
       } else {
           // Placement automatique par défaut
           let posX = cssWidth/2 - size/2, posY = cssHeight/2 - size/2;
-          // Priorité décroissante : les catégories vestimentaires principales d'abord
-          if (item.tags.includes('chaussures')) { posX = cssWidth - size - 20; posY = cssHeight - size - 20; }
-          else if (item.tags.includes('accessoires')) { posX = 20; posY = cssHeight - size - 20; }
-          else if (item.tags.includes('exterieur')) { posX = cssWidth - size - 20; posY = 20; }
-          else if (item.tags.includes('couche')) { posX = cssWidth - size - 20; posY = 20; }
-          else if (item.tags.includes('bas')) { posX = cssWidth/2 - size/2; posY = cssHeight/2 - size/2; }
-          else if (item.tags.includes('une-piece')) { posX = cssWidth/2 - size/2; posY = cssHeight/2 - size/2; }
-          else if (item.tags.includes('haut')) { posX = 20; posY = 20; }
 
-          
           canvasPieces.push({id, img, x: posX, y: posY, w: size, h: size, rot: 0, selected: false});
       }
       res();
@@ -1469,7 +1459,7 @@ function togglePiece(id){
   const cssHeight = cssWidth / 0.8;
   
   if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id).classList.remove('on-canvas');}
-  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.28;let posX=cssWidth/2-size/2,posY=cssHeight/2-size/2;if(item.tags.includes('chaussures')){posX=cssWidth-size-20;posY=cssHeight-size-20;}else if(item.tags.includes('accessoires')){posX=20;posY=cssHeight-size-20;}else if(item.tags.includes('exterieur')||item.tags.includes('couche')){posX=cssWidth-size-20;posY=20;}else if(item.tags.includes('bas')||item.tags.includes('une-piece')){posX=cssWidth/2-size/2;posY=cssHeight/2-size/2;}else if(item.tags.includes('haut')){posX=20;posY=20;}canvasPieces.push({id,img,x:posX,y:posY,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
+  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.30;const cx=cssWidth/2-size/2,cyTop=cssHeight*0.08,cyMid=cssHeight*0.28-size/2,cyLow=cssHeight*0.48-size/2,cyBot=cssHeight*0.60-size/2;let posX=cx,posY=cyMid;if(item.tags.includes('chaussures')){posX=cx;posY=cyBot;}else if(item.tags.includes('accessoires')){posX=cx+size*0.2;posY=cyBot;}else if(item.tags.includes('exterieur')||item.tags.includes('couche')){posX=cx-size*0.15;posY=cyTop;}else if(item.tags.includes('bas')||item.tags.includes('robe')||item.tags.includes('jupe')){posX=cx;posY=cyLow;}else if(item.tags.includes('une-piece')){posX=cx;posY=cyMid;}else if(item.tags.includes('haut')){posX=cx;posY=cyTop;}canvasPieces.push({id,img,x:posX,y:posY,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
   drawCanvas();
 }
 
@@ -1651,28 +1641,28 @@ const DICE_COLS_DEF = [
 ];
 
 const DICE_INCL_TAGS = [
-  {id:'soiree',label:'Soirée'},{id:'ensemble',label:'Ensemble'},
+  {id:'formel',label:'Formel'},{id:'ensemble',label:'Ensemble'},
   {id:'printemps',label:'Printemps'},{id:'ete',label:'Été'},{id:'automne',label:'Automne'},{id:'hiver',label:'Hiver'},
   {id:'poches',label:'Poches'},{id:'epaules-nues',label:'Épaules nues'},
   {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'gris',label:'Gris'},
-  {id:'marron',label:'Marron'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
+  {id:'brun',label:'Brun'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
   {id:'jaune',label:'Jaune'},{id:'rouge',label:'Rouge'},{id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
   {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'},
   {id:'velours-tex',label:'Velours'},{id:'dentelle',label:'Dentelle'},
   {id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures'},{id:'uni',label:'Uni'},
 ];
 const DICE_EXCL_TAGS = [
-  {id:'soiree',label:'Soirée'},{id:'talons',label:'Talons'},
+  {id:'formel',label:'Formel'},{id:'talons',label:'Talons'},
   {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'rouge',label:'Rouge'},
   {id:'trop-petit',label:'Trop petit'},{id:'trop-grand',label:'Trop grand'},
   {id:'tache',label:'Taché'},{id:'troue',label:'Troué'},{id:'use',label:'Usé'},
   {id:'trop-court',label:'Trop court'},{id:'trop-long',label:'Trop long'},
 ];
 
-const STRICT_POSITIVE   = new Set(['soiree','ensemble']); // stricts : tous les items doivent remplir
+const STRICT_POSITIVE   = new Set(['formel','ensemble']); // stricts : tous les items doivent remplir
 const SAISON_TAGS       = new Set(['printemps','ete','automne','hiver']); // règle spéciale saison
 const AT_LEAST_ONE_POS  = new Set(['poches','epaules-nues','dos-nu','capuche','soie','laine','cuir','coton','lin','velours','dentelle','transp-tex','ajoure','geometrique','fleuri','rayures']); // au moins un item
-const COULEUR_ALL       = new Set(['metallique','brillant','blanc','noir','gris','marron','bleu','vert','jaune','orange','rouge','rose','violet']); // tous les items
+const COULEUR_ALL       = new Set(['metallique','brillant','blanc','noir','gris','brun','bleu','vert','jaune','orange','rouge','rose','violet']); // tous les items
 
 // State
 let diceActiveCats = new Set(['haut-bas','bas','couche','exterieur','chaussures']);
@@ -1704,12 +1694,12 @@ function toggleDiceCat(btn) {
 const DICE_INCL_GROUPS = [
   { label: 'Style', tags: [
     {id:'poches',label:'Poches'},
-    {id:'capuche',label:'Capuche'},{id:'ensemble',label:'Ensemble'},{id:'soiree',label:'Soirée'},{id:'bijou',label:'Bijou'},{id:'ceinture',label:'Ceinture'},
+    {id:'capuche',label:'Capuche'},{id:'ensemble',label:'Ensemble'},{id:'formel',label:'Formel'},{id:'bijou',label:'Bijou'},{id:'ceinture',label:'Ceinture'},
   ], rule: 'at-least-one' },
   { label: 'Couleur', tags: [
     {id:'metallique',label:'Métallique'},{id:'brillant',label:'Brillant'},
     {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'gris',label:'Gris'},
-    {id:'marron',label:'Marron'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
+    {id:'brun',label:'Brun'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
     {id:'jaune',label:'Jaune'},{id:'orange',label:'Orange'},{id:'rouge',label:'Rouge'},
     {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
   ], rule: 'all' },
@@ -1729,14 +1719,14 @@ const DICE_INCL_GROUPS = [
 
 const DICE_EXCL_GROUPS = [
   { label: 'Style', tags: [
-    {id:'capuche',label:'Capuche'},{id:'soiree',label:'Soirée'},{id:'talons',label:'Talons'},{id:'autres',label:'Sport / bain'},
+    {id:'capuche',label:'Capuche'},{id:'formel',label:'Formel'},{id:'talons',label:'Talons'},{id:'autres',label:'Sport / bain'},
     {id:'pantalons-shorts',label:'Pantalon'},{id:'jupe-robe',label:'Jupe'},
     {id:'epaules-nues',label:'Épaules nues'},{id:'dos-nu',label:'Dos nu'},
   ]},
   { label: 'Couleur', tags: [
     {id:'metallique',label:'Métallique'},{id:'brillant',label:'Brillant'},
     {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'gris',label:'Gris'},
-    {id:'marron',label:'Marron'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
+    {id:'brun',label:'Brun'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
     {id:'jaune',label:'Jaune'},{id:'orange',label:'Orange'},{id:'rouge',label:'Rouge'},
     {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
   ]},
@@ -1974,29 +1964,16 @@ function openStatsCal(){renderStats('usage');open('ov-stats');}
 // Palette principale alignée exactement sur les couleurs SEMANTIC
 
 const CHART_COLORS_LIGHT = [
-  '#6F97B5', // Bleu
-  '#7FA57A', // Vert
-  '#D0C061', // Jaune
-  '#C28A68', // Orange
-  '#B97171', // Rouge
-  '#D392A3', // Rose
-  '#8D7CB5', // Violet
-  '#6FA89A', // turquoise / vert d’eau
-  '#7D8FAF', // bleu lavande
-  '#9B8773'  // brun taupe
-];
-
-const CHART_COLORS_DARK = [
-  '#7EA8C8', // Bleu
-  '#8EB889', // Vert
-  '#C4AC72', // Jaune
-  '#D39A76', // Orange
-  '#C98282', // Rouge
-  '#C08AA7', // Rose
-  '#9E8CC9', // Violet
-  '#7EB8AA', // turquoise / vert d’eau
-  '#8D9FBE', // bleu lavande
-  '#AC9884'  // brun taupe
+  '#9fc5e8', // Bleu
+  '#B6D7A8', // Vert
+  '#FFE599', // Jaune
+  '#F9CB9C', // Orange
+  '#EA9999', // Rouge
+  '#D5A6BD', // Rose
+  '#B4A7D6', // Violet
+  '#A2C4C9', // turquoise / vert d’eau
+  '#B0BAE9', // bleu lavande
+  '#cdc0b0'  // brun taupe
 ];
 
 // Camembert SVG inline, seuil "Autres" < minPct
@@ -2041,74 +2018,45 @@ function pieChart(rawIds, rawLabels, minPct = 5){
   });
 
   if(autres){
-    segments.push({
-      label:'Autres',
-      count:autres
-    });
+    // Identifier les tags regroupés dans "Autres"
+    const autreSegments = rawIds.filter((_,j)=>counts[j]>0&&counts[j]/total*100<minPct);
+    const autreLabel = autreSegments.length===1
+      ? rawLabels[rawIds.indexOf(autreSegments[0])]
+      : 'Autres';
+    segments.push({label:autreLabel, count:autres});
   }
 
   // Couleurs sémantiques harmonisées
-  const SEMANTIC = {
+  
+const SEMANTIC = {
 
-    'Blanc':'#E7E4DC',
-    'Noir':'#3F3F3F',
-    'Gris':'#9D9D9D',
-    'Marron':'#8F745E',
+    'Blanc':'#F7F6F4',
+    'Noir':'#1B1B1B',
+    'Gris':'#A9A9A9',
+    'Brun':'#A0784F',
 
-    'Bleu':'#6F97B5',
-    'Vert':'#7FA57A',
-    'Jaune':'#D0C061',
-    'Orange':'#C28A68',
-    'Rouge':'#B97171',
-    'Rose':'#D392A3',
-    'Violet':'#8D7CB5',
+    'Vert':'#B6D7A8',
+    'Jaune':'#FFE599',
+    'Orange':'#F9CB9C',
+    'Rouge':'#EA9999',
+    'Rose':'#D5A6BD',
+    'Violet':'#B4A7D6',
+    'Bleu':'#A2C4C9',
 
     'Métallique & Brillant':'url(#hatch)',
-    'Métallique':'#B5A58B',
-    'Brillant':'#CDBE7A',
 
-    'Printemps':'#7FA57A',
-    'Été':'#D0C061',
-    'Automne':'#C28A68',
-    'Hiver':'#6F97B5',
+    'Printemps':'#93C47D',
+    'Été':'#FFD966',
+    'Automne':'#E06666',
+    'Hiver':'#6FA8DC',
 
-    'Autres':'#8F8F8F',
+    'Autres':'#8B8378',
   };
 
-  const SEMANTIC_DARK = {
-
-    'Blanc':'#D9D5CC',
-    'Noir':'#575757',
-    'Gris':'#AEAEAE',
-    'Marron':'#A2866E',
-
-    'Bleu':'#7EA8C8',
-    'Vert':'#8EB889',
-    'Jaune':'#C4AC72',
-    'Orange':'#D39A76',
-    'Rouge':'#C98282',
-    'Rose':'#C08AA7',
-    'Violet':'#9E8CC9',
-
-    'Métallique':'#C3B395',
-    'Brillant':'#D8CB89',
-
-    'Printemps':'#8EB889',
-    'Été':'#C4AC72',
-    'Automne':'#D39A76',
-    'Hiver':'#7EA8C8',
-
-    'Autres':'#9B9B9B',
-  };
-
-  const dark = document.documentElement.getAttribute('data-mode') === 'dark';
-
-  const sem = dark ? SEMANTIC_DARK : SEMANTIC;
-
-  const fallback = chartColors(segments.length);
+const fallback = chartColors(segments.length);
 
   const colors = segments.map(
-    (s,i) => sem[s.label] || fallback[i]
+    (s,i) => SEMANTIC[s.label] || fallback[i]
   );
 
   // Arcs SVG
@@ -2219,11 +2167,17 @@ function chartColors(n){
 
 // Graphe d'évolution mensuel (12 derniers mois) sur une catégorie de tags
 // series = [{label, id}] — on trace ports/mois
+
+
+
 function lineChart(series){
   const now=new Date();
+  // Début de l'année affichée = septembre de l'année courante (ou précédente si on est avant septembre)
   const months=[];
-  for(let i=11;i>=0;i--){
-    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+  const startYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear()-1;
+  const startMonth = 8; // septembre = index 8
+  for(let i=0;i<12;i++){
+    const d=new Date(startYear, startMonth+i, 1);
     months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, label:d.toLocaleDateString('fr',{month:'short'})});
   }
   // Compter ports par mois par série
@@ -2257,13 +2211,8 @@ function lineChart(series){
   });
 
   const allVals=data.flat(); const maxV=Math.max(...allVals,1);
-  const dark3=document.documentElement.getAttribute('data-mode')==='dark';
-  const SEM_LINE=dark3
-    ? {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
-       'Printemps':'#9DC87A','Été':'#D4B84A','Automne':'#C87848','Hiver':'#6AAAD4'}
-    : {'Noir':'#3F3F3F','Blanc':'#C8C5BB','Gris':'#9D9D9D','Marron':'#8F745E','Bleu':'#6F97B5','Vert':'#7FA57A','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#B97171','Rose':'#D392A3','Violet':'#8D7CB5','Métal.':'#B5A58B',
-       'Printemps':'#A8C97F','Été':'#E8C84A','Automne':'#C8763A','Hiver':'#7AAED6'};
-  const colors=series.map((s,i)=>SEM_LINE[s.label]||(dark3?CHART_COLORS_DARK:CHART_COLORS_LIGHT)[i%10]);
+  const SEM_LINE={'Noir':'#1B1B1B','Blanc':'#C8C5BB','Gris':'#A9A9A9','Brun':'#A0784F','Marron':'#A0784F','Bleu':'#A2C4C9','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Métal.':'#B5A58B','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC'};
+  const colors=series.map((s,i)=>SEM_LINE[s.label]||CHART_COLORS_LIGHT[i%10]);
   const W = window.innerWidth > 480 ? 440 : window.innerWidth - 40; const H=130,padL=20,padB=18,padT=8,padR=8;
   const gW=W-padL-padR, gH=H-padT-padB;
   const xStep=gW/(months.length-1);
@@ -2300,7 +2249,8 @@ function renderStats(mode){
     let segs=[], autres=0;
     ids.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<minPct) autres+=counts[j]; else segs.push({label:labels[j],count:counts[j]}); });
     if(autres) segs.push({label:'Autres',count:autres});
-    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>fb[i]);
+    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Métallique & Brillant':'url(#hatch)','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
+    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
     const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
     segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
     const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
@@ -2315,7 +2265,8 @@ function renderStats(mode){
     let segs=[], autres=0;
     ids.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<minPct) autres+=counts[j]; else segs.push({label:labels[j],count:counts[j]}); });
     if(autres) segs.push({label:'Autres',count:autres});
-    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>fb[i]);
+    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Métallique & Brillant':'url(#hatch)','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
+    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
     const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
     segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
     const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
@@ -2333,27 +2284,76 @@ function renderStats(mode){
       sorted[0]?`<div class="bar-row"><span class="bar-label">Le plus porté</span><span class="bar-val">${sorted[0].wears} ×</span></div>`:'',
     ].join(''));
     html+=section('origine (ports)', pieUsage(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
-    html+=section('couleur (ports)', pieUsage(['blanc','noir','gris','marron','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Marron','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
+    html+=section('couleur (ports)', pieUsage(['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
     html+=section('type de vêtement (ports)', pieUsage(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
-    html+=section('saison (ports)', pieUsage(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],8));
+    html+=section('saison (ports)', pieUsage(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0));
     // Graphes d'évolution
-    const couleurSeries=[{label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},{label:'Marron',id:'marron'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},{label:'Jaune',id:'jaune'},{label:'Orange',id:'orange'},{label:'Rouge',id:'rouge'},{label:'Rose',id:'rose'},{label:'Violet',id:'violet'},{label:'Métal.',id:'metallique'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
-    if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution — couleurs portées (12 mois)',lineChart(couleurSeries));
+    const couleurSeries=[{label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},{label:'Brun',id:'brun'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},{label:'Jaune',id:'jaune'},{label:'Orange',id:'orange'},{label:'Rouge',id:'rouge'},{label:'Rose',id:'rose'},{label:'Violet',id:'violet'},{label:'Métal.',id:'metallique'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
+    if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution des couleurs portées',lineChart(couleurSeries));
     const saisonSeries=[{label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},{label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
-    if(saisonSeries.length&&Object.keys(outfits).length) html+=section('évolution — saisons portées (12 mois)',lineChart(saisonSeries));
-    // Talons & soirées
+    if(saisonSeries.length&&Object.keys(outfits).length) html+=section('évolution des saisons portées',lineChart(saisonSeries));
+
+// Talons, Formel & tags spéciaux
     if(Object.keys(outfits).length){
-      const now2=new Date();const months12=[];
-      for(let i=11;i>=0;i--){const d=new Date(now2.getFullYear(),now2.getMonth()-i,1);months12.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('fr',{month:'short'})});}
-      const countMonthTag=tagId=>months12.map(m=>Object.keys(outfits).filter(d=>d.startsWith(m.key)).reduce((s,d)=>{const o=outfits[d];if(!o||!o.pieces)return s;return s+(o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(tagId);})?1:0);},0));
-      const talonsData=countMonthTag('talons'),soireeData=countMonthTag('soiree');
-      if(talonsData.some(v=>v>0)||soireeData.some(v=>v>0)){
-        const maxV2=Math.max(...talonsData,...soireeData,1);const barW=10,gap=2,groupGap=6,padL2=20,padT2=8,padB2=18;const W2=window.innerWidth>480?440:window.innerWidth-40,H2=110;const gH2=H2-padT2-padB2;const[cTalon,cSoiree]=chartColors(2);let bars='',xLbls='';
-        months12.forEach((m,xi)=>{const x0=padL2+xi*(barW*2+gap+groupGap);const hT=talonsData[xi]/maxV2*gH2;const hS=soireeData[xi]/maxV2*gH2;bars+=`<rect x="${x0}" y="${padT2+gH2-hT}" width="${barW}" height="${hT}" fill="${cTalon}" rx="2"/>`;bars+=`<rect x="${x0+barW+gap}" y="${padT2+gH2-hS}" width="${barW}" height="${hS}" fill="${cSoiree}" rx="2"/>`;if(xi%2===0)xLbls+=`<text x="${x0+barW}" y="${H2-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${m.label}</text>`;});
-        const legend2=`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${cTalon};display:inline-block;"></span>Talons</span><span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${cSoiree};display:inline-block;"></span>Soirée</span>`;
-        html+=section('talons & soirées (12 mois)',`<div style="overflow-x:auto;"><svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}" style="color:var(--text);display:block;">${bars}${xLbls}</svg></div><div style="margin-top:4px;">${legend2}</div>`);
+      const COMPOSITE2={
+        '_metallique-brillant':['metallique','brillant'],
+        '_fourrure-soie-velours':['fourrure','soie','velours'],
+        '_dentelle-perles-transp-noeud':['dentelle','perles','transp-tex','noeud'],
+      };
+      const specialSeries = [
+        {label:'Talons', id:'talons'},
+        {label:'Formel', id:'formel'},
+        {label:'Décolleté', id:'decollete'},
+        {label:'Ensemble', id:'ensemble'},
+        {label:'Brillant', id:'_metallique-brillant'},
+        {label:'Fourrure, plumes, soie, velours', id:'_fourrure-soie-velours'},
+        {label:'Dentelle, perles, transparences, nœud', id:'_dentelle-perles-transp-noeud'},
+      ].filter(s=>{
+        if(!s.id.startsWith('_')) return items.some(i=>i.tags.includes(s.id)&&i.wears>0);
+        return true;
+      });
+      if(specialSeries.length){
+        // Même axe mois que lineChart : septembre → août
+        const now2=new Date();
+        const startYear2=now2.getMonth()>=8?now2.getFullYear():now2.getFullYear()-1;
+        const months2=[];
+        for(let i=0;i<12;i++){const d=new Date(startYear2,8+i,1);months2.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('fr',{month:'short'})});}
+        const getWeekKey2=d=>{const dt=new Date(d+'T12:00:00');const day=dt.getDay()||7;const mon=new Date(dt);mon.setDate(dt.getDate()-day+1);return `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,'0')}-${String(mon.getDate()).padStart(2,'0')}`;};
+        const data2=specialSeries.map(s=>{
+          const testTags=COMPOSITE2[s.id]||[s.id];
+          return months2.map(m=>{
+            const weeksInMonth=new Set(Object.keys(outfits).filter(d=>d.startsWith(m.key)).map(d=>getWeekKey2(d)));
+            let count=0;
+            weeksInMonth.forEach(wk=>{
+              const worn=Object.keys(outfits).some(d=>{
+                if(getWeekKey2(d)!==wk)return false;
+                const o=outfits[d];if(!o||!o.pieces)return false;
+                return o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&testTags.some(t=>it.tags.includes(t));});
+              });
+              if(worn)count++;
+            });
+            return count;
+          });
+        });
+        if(data2.some(d=>d.some(v=>v>0))){
+          const SEM2={'Talons':'#ea9999','Formel':'#b4a7d6','Décolleté':'#d5a6bd','Ensemble':'#9fc5e8','Brillant':'#ffe599','Fourrure, plumes, soie, velours':'#f9cb9c','Dentelle, perles, transparences, nœud':'#b6d7a8'};
+          const colors2=specialSeries.map(s=>SEM2[s.label]||'#999');
+          const allVals2=data2.flat();const maxV2=Math.max(...allVals2,1);
+          const W2=window.innerWidth>480?440:window.innerWidth-40;const H2=130,padL2=20,padB2=18,padT2=8,padR2=8;
+          const gW2=W2-padL2-padR2,gH2=H2-padT2-padB2;const xStep2=gW2/(months2.length-1);
+          let paths2='',dots2='';
+          data2.forEach((vals,si)=>{
+            const pts=vals.map((v,xi)=>`${padL2+xi*xStep2},${padT2+gH2-(v/maxV2*gH2)}`);
+            paths2+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${colors2[si]}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+            pts.forEach((pt,xi)=>{if(vals[xi]>0)dots2+=`<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="3" fill="${colors2[si]}"/>`;});
+          });
+          const xLabels2=months2.map((m,xi)=>`<text x="${padL2+xi*xStep2}" y="${H2-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${xi%2===0?m.label:''}</text>`).join('');
+          const legend2=specialSeries.map((s,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:8px;"><span style="width:12px;height:3px;background:${colors2[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`).join('');
+          html+=section('symptôme soirée',`<div style="overflow-x:auto;"><svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}" style="color:var(--text);display:block;">${paths2}${dots2}${xLabels2}</svg></div><div style="margin-top:4px;display:flex;flex-wrap:wrap;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;">${legend2}</div>`);
+        }
       }
     }
+
     const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
     if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
 
@@ -2364,9 +2364,9 @@ function renderStats(mode){
       `<div class="bar-row"><span class="bar-label">Jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length}</span></div>`,
     ].join(''));
     html+=section('origine (inventaire)', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
-    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','marron','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Marron','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
+    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
     html+=section('type de vêtement (inventaire)', pieInv(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
-    html+=section('saison (inventaire)', pieInv(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],8));
+    html+=section('saison (inventaire)', pieInv(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0));
     html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],5));
     html+=section('origine du vêtement', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
     const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));

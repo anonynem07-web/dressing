@@ -1107,6 +1107,37 @@ async function saveNewItems(){
   
   closeAll();await saveData();pendingPhotos=[];renderInventory();
 }
+
+document.getElementById('file-import').addEventListener('change', function() {
+  const f = this.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!Array.isArray(d.items)) {
+        alert('Fichier invalide : pas de liste d\'articles trouvée.');
+        return;
+      }
+      if (!confirm(`Importer ${d.items.length} vêtement(s) et ${Object.keys(d.outfits||{}).length} tenue(s) ? Les données actuelles seront remplacées.`)) return;
+      items = d.items;
+      outfits = d.outfits || {};
+      // Réinitialiser les filtres actifs pour éviter un affichage vide
+      activeInclTags = [];
+      activeExclTags = [];
+      await saveData();
+      closeAll();
+      renderInventory();
+      alert('Import réussi.');
+    } catch(err) {
+      alert('Erreur lors de l\'import : ' + err.message);
+    }
+  };
+  reader.readAsText(f);
+  // Réinitialiser pour pouvoir réimporter le même fichier
+  this.value = '';
+});
+
 // changement de photo
 
 document.getElementById('file-change-photo').addEventListener('change', function() {

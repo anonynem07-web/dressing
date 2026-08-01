@@ -1695,14 +1695,14 @@ function filterOutfitPieces(query) {
     const item = typeof items !== 'undefined' ? items.find(i => i.id == itemId) : null;
     
     if (!cleanQuery) {
-      opt.style.display = 'block';
+      opt.style.display = 'flex';
     } else if (item && item.tags) {
       const match = item.tags.some(t => { 
         const node = findNodeById(t, TAXONOMY); 
-        const label = node ? node.label.toLowerCase() : ''; 
-        return label.includes(cleanQuery); 
+        const label = node ? node.label.toLowerCase() : t.toLowerCase(); 
+        return label.includes(cleanQuery) || t.includes(cleanQuery);
       });
-      opt.style.display = match ? 'block' : 'none';
+      opt.style.display = match ? 'flex' : 'none';
     } else {
       // Sécurité par défaut si les objets ne sont pas encore chargés globalement
       opt.style.display = 'block';

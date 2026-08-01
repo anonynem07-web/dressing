@@ -339,7 +339,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 #montage-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
 .canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;}
-.piece-selector{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:.875rem;max-height:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:4px;}
+.piece-selector{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:.875rem;height:80px;min-height:80px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:4px;align-items:center;}
 .piece-selector::-webkit-scrollbar{display:none;}
 .piece-opt{width:72px;height:72px;flex-shrink:0;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--bg);}
 .piece-opt img{width:100%;height:100%;object-fit:contain;display:block;}
@@ -556,7 +556,7 @@ label,
     <datalist id="tag-suggestions"></datalist>
   </div>
 
-  <div class="piece-selector" id="outfit-piece-selector" style="max-height:200px; background:var(--bg); border-radius:var(--rs); padding:4px; margin-bottom:6px;"></div>
+  <div class="piece-selector" id="outfit-piece-selector" style="background:var(--bg); border-radius:var(--rs); padding:4px; margin-bottom:6px;"></div>
   
   <div id="canvas-wrap" style="margin-bottom:6px;"><canvas id="montage-canvas"></canvas></div>
   

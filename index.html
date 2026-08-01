@@ -326,7 +326,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .stat-num{font-family:var(--mono);font-size:18px;font-weight:bold;color:var(--text);}
 .stat-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px;}
 /* Flèches latérales vue détail */
-.detail-arrow{position:fixed;top:50%;transform:translateY(-50%);background:none;border:none;font-size:28px;color:var(--muted);opacity:.35;cursor:pointer;z-index:200;padding:12px 6px;line-height:1;-webkit-tap-highlight-color:transparent;}
+.detail-arrow{position:fixed;bottom:15%;background:none;border:none;font-size:28px;color:var(--muted);opacity:.35;cursor:pointer;z-index:200;padding:12px 6px;line-height:1;-webkit-tap-highlight-color:transparent;}
 .detail-arrow:disabled{opacity:.1;pointer-events:none;}
 #btn-prev-item{left:2px;}
 #btn-next-item{right:2px;}
@@ -498,9 +498,11 @@ label,
   </div>
   <p class="section-lbl" id="worn-with-lbl" style="display:none">souvent porté avec</p>
   <div class="worn-with-row" id="worn-with-row"></div>
-  <button id="btn-prev-item" class="detail-arrow" onclick="openDetail(prevDetailId)">‹</button>
-  <button id="btn-next-item" class="detail-arrow" onclick="openDetail(nextDetailId)">›</button>
-  <button class="btn btn-p" onclick="wearToday()">porté aujourd'hui</button>
+  <div style="display:flex;gap:6px;margin-bottom:.5rem;">
+    <button id="btn-prev-item" class="btn btn-s btn-sm" style="flex:1" onclick="openDetail(prevDetailId)">‹ avant</button>
+    <button id="btn-next-item" class="btn btn-s btn-sm" style="flex:1" onclick="openDetail(nextDetailId)">après ›</button>
+  </div>
+  <button class="btn btn-p" onclick="closeAll()">fermer</button>
   <button class="btn btn-d" onclick="deleteItem()">supprimer</button>
 </div>
 </div>
@@ -534,7 +536,10 @@ label,
   <div class="sheet-handle"></div>
   <h2>Filtrer la garde-robe</h2>
   <div id="filter-tax-wrap"></div>
-  <button class="btn btn-p" onclick="applyFilters()">appliquer</button>
+  <div style="display:flex;gap:4px;">
+    <button class="btn btn-p" style="flex:1;" onclick="applyFilters('any')" title="Affiche tout ce qui contient au moins un des critères cochés">filtre positif (au moins un)</button>
+    <button class="btn btn-p" style="flex:1;" onclick="applyFilters('all')" title="Affiche seulement ce qui remplit tous les critères cochés">filtre négatif (tous)</button>
+  </div>
   <button class="btn btn-s" onclick="closeAll()">fermer</button>
 </div>
 </div>
@@ -824,10 +829,10 @@ const TAXONOMY = [
     {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'cuir',label:'Cuir'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'},{id:'fourrure',label:'Fourrure / plumes'}
   ]},
   {id:'texture',label:'Texture',rootOnly:true,children:[
-    {id:'velours',label:'Velours',children:[{id:'cote',label:'Côtelé'}]},{id:'dentelle',label:'Dentelle',children:[{id:'ajoure',label:'Ajouré'}]},{id:'transp-tex',label:'Transparent'},{id:'jersey',label:'Tricot'},{id:'perles',label:'Perles'},{id:'plis',label:'Plis'}
+    {id:'velours',label:'Velours',children:[{id:'cote',label:'Côtelé'}]},{id:'dentelle',label:'Dentelle',children:[{id:'ajoure',label:'Ajouré'}]},{id:'transp-tex',label:'Transparent'},{id:'maille',label:'Maille',children:[{id:'jersey',label:'Tricot'}]},{id:'perles',label:'Perles'},{id:'plis',label:'Plis'}
   ]},
   {id:'motif',label:'Motif',rootOnly:true,children:[
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'noeud',label:'Nœud'}
+    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'noeud',label:'Nœud'},{id:'figuratif',label:'Figuratif'}
   ]},
   {id:'origine',label:'Origine',rootOnly:true,children:[
     {id:'heritage',label:'Héritage'},{id:'cadeau',label:'Cadeau'},{id:'achete',label:'Acheté'},{id:'trouve',label:'Trouvé'},{id:'fait-main',label:'Fait main'}
@@ -909,6 +914,7 @@ function toggleCalGridColumns() {
 // ════════════════════════════════════════════════
 let items=[],outfits={},weather={city:'',data:null,fetched:0},locationHistory=[];
 let activeInclTags=[],activeExclTags=[],currentId=null,outfitDay=null;
+window.filterMode='all';
 let calView='today',calYear,calMonth,diceResult=[];
 let multiSelectMode=false,multiSelected=new Set();
 let todayOffset=0;
@@ -926,8 +932,38 @@ let idb;
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('garderobe4',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('kv');r.onsuccess=e=>{idb=e.target.result;res();};r.onerror=()=>rej(r.error);});}
 function idbGet(k){return new Promise((res,rej)=>{const r=idb.transaction('kv','readonly').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 function idbSet(k,v){return new Promise((res,rej)=>{const r=idb.transaction('kv','readwrite').objectStore('kv').put(v,k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
-async function loadData(){items=(await idbGet('items'))||[];outfits=(await idbGet('outfits'))||{};weather=(await idbGet('weather'))||{city:'',data:null,fetched:0};locationHistory=(await idbGet('locHistory'))||[];activeInclTags=(await idbGet('activeInclTags'))||[];activeExclTags=(await idbGet('activeExclTags'))||[];}
-async function saveData(){await idbSet('items',items);await idbSet('outfits',outfits);await idbSet('weather',weather);await idbSet('locHistory',locationHistory);await idbSet('activeInclTags',activeInclTags);await idbSet('activeExclTags',activeExclTags);verifierExportAuto();}
+async function loadData(){items=(await idbGet('items'))||[];outfits=(await idbGet('outfits'))||{};weather=(await idbGet('weather'))||{city:'',data:null,fetched:0};locationHistory=(await idbGet('locHistory'))||[];activeInclTags=(await idbGet('activeInclTags'))||[];activeExclTags=(await idbGet('activeExclTags'))||[];window.filterMode=(await idbGet('filterMode'))||'all';if(migrateOutfits())await idbSet('outfits',outfits);}
+async function saveData(){await idbSet('items',items);await idbSet('outfits',outfits);await idbSet('weather',weather);await idbSet('locHistory',locationHistory);await idbSet('activeInclTags',activeInclTags);await idbSet('activeExclTags',activeExclTags);await idbSet('filterMode',window.filterMode);verifierExportAuto();}
+
+// Migration : donne un champ "date" explicite à chaque tenue (au lieu de le déduire de sa clé,
+// source des anciens bugs "undefined NaN") et supprime les doublons créés par l'ancien système
+// de clés "date_horodatage".
+function migrateOutfits(){
+  let changed=false;
+  const dateRe=/^\d{4}-\d{2}-\d{2}/;
+  Object.keys(outfits).forEach(k=>{
+    const o=outfits[k];
+    if(!o||typeof o!=='object')return;
+    if(o.date!==undefined)return;
+    if(o.noDate||k.startsWith('nodate-')){o.date=null;o.noDate=true;}
+    else if(dateRe.test(k)){o.date=k.slice(0,10);}
+    else{o.date=null;o.noDate=true;}
+    changed=true;
+  });
+  Object.keys(outfits).forEach(k=>{
+    const m=k.match(/^(\d{4}-\d{2}-\d{2})_\d+$/);
+    if(!m)return;
+    const canonical=outfits[m[1]];
+    const o=outfits[k];
+    if(canonical&&o&&canonical.pieces&&o.pieces&&canonical.pieces.slice().sort().join('|')===o.pieces.slice().sort().join('|')){
+      delete outfits[k];
+      changed=true;
+    }
+  });
+  return changed;
+}
+function newOutfitKey(){return 'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function outfitsForDate(ds){return Object.entries(outfits).filter(([k,o])=>o&&o.date===ds&&o.pieces&&o.pieces.length).sort((a,b)=>(a[1].addedAt||0)-(b[1].addedAt||0));}
 
 // ════════════════════════════════════════════════
 // TAXONOMY
@@ -1136,7 +1172,7 @@ async function saveMultiTags(){
 // ════════════════════════════════════════════════
 // INVENTORY
 // ════════════════════════════════════════════════
-function filteredItems(){return items.filter(item=>{if(activeInclTags.length&&!activeInclTags.every(t=>item.tags.includes(t)))return false;if(activeExclTags.some(t=>item.tags.includes(t)))return false;return true;});}
+function filteredItems(){return items.filter(item=>{if(activeInclTags.length){if(window.filterMode==='any'){if(!activeInclTags.some(t=>item.tags.includes(t)))return false;}else{if(!activeInclTags.every(t=>item.tags.includes(t)))return false;}}if(activeExclTags.some(t=>item.tags.includes(t)))return false;return true;});}
 
 function renderInventory(){
   renderActiveFiltersRow();
@@ -1170,7 +1206,13 @@ function handleGridTap(id){
 }
 
 function renderActiveFiltersRow(){
-  const html=[...activeInclTags.map(t=>`<button class="f-pill active" onclick="removeInclFilter('${t}')">${t} ×</button>`),...activeExclTags.map(t=>`<button class="f-pill neg-active" onclick="removeExclFilter('${t}')">${t} ×</button>`)].join('');
+  const html=[...activeInclTags.map(t=>{
+      const n=findNodeById(t,TAXONOMY); 
+      return `<button class="f-pill active" onclick="removeInclFilter('${t}')">${n?n.label:t} ×</button>`;
+  }),...activeExclTags.map(t=>{
+      const n=findNodeById(t,TAXONOMY); 
+      return `<button class="f-pill neg-active" onclick="removeExclFilter('${t}')">${n?n.label:t} ×</button>`;
+  })].join('');
   document.getElementById('active-filters-row').innerHTML=html;
   const calRow=document.getElementById('cal-active-filters-row');
   if(calRow) calRow.innerHTML=html;
@@ -1179,7 +1221,7 @@ function removeInclFilter(t){activeInclTags=activeInclTags.filter(x=>x!==t);save
 function removeExclFilter(t){activeExclTags=activeExclTags.filter(x=>x!==t);saveData();renderInventory();}
 
 function openFilterSheet(){buildTaxUI(document.getElementById('filter-tax-wrap'),[...activeInclTags,...activeExclTags],'filter');open('ov-filter');}
-async function applyFilters(){const all=getCheckedTags(document.getElementById('filter-tax-wrap'));activeInclTags=all.filter(t=>!isNegTag(t));activeExclTags=all.filter(t=>isNegTag(t));await saveData();closeAll();renderInventory();}
+async function applyFilters(mode){const all=getCheckedTags(document.getElementById('filter-tax-wrap'));activeInclTags=all.filter(t=>!isNegTag(t));activeExclTags=all.filter(t=>isNegTag(t));window.filterMode=mode||'all';await saveData();closeAll();renderInventory();}
 async function clearFilters(){activeInclTags=[];activeExclTags=[];await saveData();closeAll();renderInventory();}
 
 // ════════════════════════════════════════════════
@@ -1225,18 +1267,6 @@ function openDetail(id){
   document.getElementById('btn-prev-item').disabled = !prevId;
   document.getElementById('btn-next-item').disabled = !nextId;
   open('ov-detail');
-  // Swipe horizontal
-  const sheet = document.querySelector('#ov-detail .sheet');
-  let _swX = null;
-  sheet.ontouchstart = e => { _swX = e.touches[0].clientX; };
-  sheet.ontouchend = e => {
-    if (_swX === null) return;
-    const dx = e.changedTouches[0].clientX - _swX;
-    _swX = null;
-    if (Math.abs(dx) < 40) return;
-    if (dx < 0 && nextDetailId) openDetail(nextDetailId);
-    else if (dx > 0 && prevDetailId) openDetail(prevDetailId);
-  };
 }
 
 function openEditTags(){
@@ -1316,34 +1346,51 @@ function renderCalendar(){
   const el=document.getElementById('cal-content');
   renderActiveFiltersRow();
 
-  // vue tenue du jour avec navigation ←→
+  // vue tenue du jour avec navigation ←→ : gère désormais plusieurs tenues pour une même date
   if(calView==='today'){
     const d=dateFromOffset(todayOffset);
     const ds=fmtDate(d);
-    const o=outfits[ds];
-    // afficher snapshot canvas si disponible, sinon thumbs
-    let outfitHtml='';
-    if(o&&o.snapshot){
-      outfitHtml=`<img class="today-snapshot" src="${o.snapshot}" alt="tenue">`;
-    } else if(o&&o.pieces&&o.pieces.length){
-      const thumbs=o.pieces.map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="today-thumb" src="${it.photo}" alt="">`:''}).join('');
-      outfitHtml=`<div class="today-thumbs">${thumbs}</div>`;
-    } else {
-      outfitHtml=`<p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:.75rem;">aucune tenue enregistrée</p>`;
-    }
+    const dayOutfits=outfitsForDate(ds);
     const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
     const label=todayOffset===0?`aujourd'hui, ${JOURS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`:JOURS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+
+    const cardHtml = ([key,o]) => {
+      const outfitHtml = o.snapshot
+        ? `<img class="today-snapshot" src="${o.snapshot}" alt="tenue">`
+        : (o.pieces&&o.pieces.length ? `<div class="today-thumbs">${o.pieces.map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="today-thumb" src="${it.photo}" alt="">`:''}).join('')}</div>` : '');
+      const weatherLine = formatOutfitWeather(o);
+      const weatherHtml = o.city ? `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;margin-top:-5px;margin-bottom:10px;">📍 ${o.city}${weatherLine ? ' · ' + weatherLine : ''}</p>` : '';
+      const hash=o.pieces.slice().sort().join('|');
+      const otherDates=Object.entries(outfits).filter(([k,oo])=>k!==key&&oo.date&&oo.date!==ds&&oo.pieces&&oo.pieces.slice().sort().join('|')===hash).map(([k,oo])=>oo.date).sort();
+      const JOURS_LONG=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+      const curYear=new Date().getFullYear();
+      const fmtOther=dd=>{const dt=new Date(dd+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};
+      const alsoWornHtml = otherDates.length ? `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi portée le : ${[...new Set(otherDates)].map(fmtOther).join(' · ')}</p>` : '';
+      const piecesRow = (o.pieces&&o.pieces.length) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi.thumb||pi.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);display:block;white-space:normal;line-height:1.2;">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o2=>o2!==t&&ancestorsOf(o2).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>` : '';
+      return `<div class="today-outfit-card" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--surface);">
+        ${weatherHtml}
+        ${outfitHtml}
+        ${alsoWornHtml}
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn btn-p btn-sm" style="flex:1;margin-bottom:0;" onclick="editOutfit('${key}')">modifier</button>
+          <button class="btn btn-d btn-sm" style="flex:1;margin-bottom:0;" onclick="quickDeleteOutfit('${key}')">supprimer</button>
+        </div>
+        ${piecesRow}
+      </div>`;
+    };
+
+    const cardsHtml = dayOutfits.length
+      ? dayOutfits.map(cardHtml).join('')
+      : `<p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:.75rem;">aucune tenue enregistrée</p>`;
+
     el.innerHTML=`<div class="today-outfit-area">
       <div class="today-nav">
         <button class="today-nav-btn" onclick="todayOffset--;renderCalendar()">‹</button>
         <span class="today-label">${label}</span>
         <button class="today-nav-btn" onclick="todayOffset++;renderCalendar()">›</button>
       </div>
-      ${outfitHtml}
-
-      ${(()=>{if(!o||!o.pieces||!o.pieces.length)return '';const hash=o.pieces.slice().sort().join('|');const otherDates=Object.keys(outfits).filter(d=>d!==ds&&!outfits[d].noDate&&outfits[d].pieces&&outfits[d].pieces.slice().sort().join('|')===hash).sort();if(!otherDates.length)return '';const JOURS_LONG=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];const curYear=new Date().getFullYear();const fmt=d=>{const dt=new Date(d+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};return `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi portée le : ${otherDates.map(fmt).join(' · ')}</p>`;})()} 
-      <button class="btn btn-p btn-sm" onclick="openOutfitDay('${ds}')">composer la tenue</button>
-      ${o&&o.pieces&&o.pieces.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi.thumb||pi.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);display:block;white-space:normal;line-height:1.2;">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>`:''}
+      ${cardsHtml}
+      <button class="btn btn-p btn-sm" onclick="openOutfitDay('${ds}')">${dayOutfits.length ? '+ ajouter une autre tenue' : 'composer la tenue'}</button>
     </div>`;
     return;
   }
@@ -1356,24 +1403,24 @@ function renderCalendar(){
     for(let i=1;i<dow;i++)html+='<div></div>';
     for(let d=1;d<=last.getDate();d++){
       const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-      const isT=ds===fmtDate(today),has=outfits[ds]&&outfits[ds].pieces&&outfits[ds].pieces.length;
+      const isT=ds===fmtDate(today),has=outfitsForDate(ds).length>0;
       html+=`<div class="cal-day in-month${isT?' today':''}${has?' has-outfit':''}" onclick="goToTodayView('${ds}')">${d}</div>`;
     }
     html+='</div>';
     const prefix=`${calYear}-${String(calMonth+1).padStart(2,'0')}`;
-    const entries=Object.entries(outfits).filter(([d])=>d.startsWith(prefix)&&outfits[d].pieces&&outfits[d].pieces.length).sort((a,b)=>b[0].localeCompare(a[0]));
+    const entries=Object.entries(outfits).filter(([k,o])=>o.date&&o.date.startsWith(prefix)&&o.pieces&&o.pieces.length).sort((a,b)=>{const c=b[1].date.localeCompare(a[1].date);return c!==0?c:(b[1].addedAt||0)-(a[1].addedAt||0);});
     html+='<p class="section-lbl" style="margin-top:.75rem">historique</p>';
-    html+=entries.length?entries.map(([ds,o])=>{
-      const[,m,day]=ds.split('-');
+    html+=entries.length?entries.map(([key,o])=>{
+      const[,m,day]=o.date.split('-');
       // afficher snapshot dans liste si dispo
       const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
-      return `<div class="outfit-entry" onclick="goToTodayView('${ds}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
+      return `<div class="outfit-entry" onclick="goToTodayView('${o.date}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
     }).join(''):'<p class="empty" style="padding:1rem 0">aucune tenue ce mois</p>';
     el.innerHTML=html;return;
   }
 
   if(calView==='list'){
-    let entries=Object.entries(outfits).filter(([ds,o])=>{
+    let entries=Object.entries(outfits).filter(([key,o])=>{
       if(!o.pieces||!o.pieces.length) return false;
 
       const oTags=o.pieces.flatMap(id=>{const it=items.find(i=>i.id===id);return it?it.tags:[]});
@@ -1383,12 +1430,13 @@ function renderCalendar(){
     });
 
     // Tri et ordre
-    // Regroupement par hash des pièces
+    // Regroupement par hash des pièces (garde l'occurrence la plus récente)
     const uniqueOutfits = new Map();
-    entries.forEach(([ds, o]) => {
+    entries.forEach(([key, o]) => {
       const hash = [...o.pieces].sort().join('|');
-      if (!uniqueOutfits.has(hash) || ds > uniqueOutfits.get(hash)[0]) {
-        uniqueOutfits.set(hash, [ds, o]);
+      const existing = uniqueOutfits.get(hash);
+      if (!existing || (o.addedAt||0) > (existing[1].addedAt||0)) {
+        uniqueOutfits.set(hash, [key, o]);
       }
     });
     entries = Array.from(uniqueOutfits.values());
@@ -1396,44 +1444,43 @@ function renderCalendar(){
     const sc = window.calSortCrit || 'freq';
     const sd = window.calSortDir  || 'desc';
     const dir = sd === 'desc' ? -1 : 1;
-    const outfitWears = ([ds,o]) => {
+    const outfitWears = ([key,o]) => {
       if(!o.pieces||!o.pieces.length) return 0;
       return o.pieces.reduce((s,id)=>{const it=items.find(i=>i.id===id);return s+(it?it.wears:0);},0)/o.pieces.length;
     };
     if (sc === 'freq') entries.sort((a,b)=>{
       const wa=outfitWears(a), wb=outfitWears(b);
       // sans date → portées le moins (valeur 0) : toujours à la fin côté "moins portées"
-      const isNoDateA=a[1].noDate?1:0, isNoDateB=b[1].noDate?1:0;
+      const isNoDateA=!a[1].date?1:0, isNoDateB=!b[1].date?1:0;
       if(dir===-1){ if(isNoDateA&&!isNoDateB)return 1; if(!isNoDateA&&isNoDateB)return -1; }
       else{ if(isNoDateA&&!isNoDateB)return -1; if(!isNoDateA&&isNoDateB)return 1; }
       return (wb-wa)*dir;
     });
     else if (sc === 'date') entries.sort((a,b)=>{
-      // sans date → traités comme les plus anciens (clé "nodate-..." < toute vraie date)
-      const da=a[1].noDate?'0000-00-00':a[0];
-      const db=b[1].noDate?'0000-00-00':b[0];
-      return db.localeCompare(da)*dir;
+      // sans date → traités comme les plus anciens
+      const da=a[1].date||'0000-00-00';
+      const db=b[1].date||'0000-00-00';
+      const c=db.localeCompare(da)*dir;
+      return c!==0?c:((b[1].addedAt||0)-(a[1].addedAt||0))*dir;
     });
 
 
     if (!entries.length) { el.innerHTML='<p class="empty">aucune tenue trouvée</p>'; return; }
 
     if (calListGrid) {
-      el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([ds,o])=>{
+      el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([key,o])=>{
       const thumb=o.snapshot?o.snapshot:(o.pieces[0]?items.find(i=>i.id===o.pieces[0])?.photo:'');
-      const dateLabel = o.noDate ? '' : (()=>{const dt=new Date(ds+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})();
-      const clickAction = o.noDate ? `openOutfitDay('${ds}')` : `goToTodayView('${ds}')`;
+      const dateLabel = !o.date ? '' : (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})();
+      const clickAction = o.date ? `goToTodayView('${o.date}')` : `editOutfit('${key}')`;
       return `<div class="g-item g-item-outfit" onclick="${clickAction}"><img src="${thumb}" style="object-fit:cover;width:100%;height:100%;" alt="">${dateLabel?`<div class="g-item-overlay"><span class="g-item-tag">${dateLabel}</span></div>`:''}</div>`;
 
     }).join('') + `</div>`;
   }else {
-      el.innerHTML=entries.map(([ds,o])=>{
-        const[,m,day]=ds.split('-');
+      el.innerHTML=entries.map(([key,o])=>{
         const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
-        const dtLbl=(()=>{const dt=new Date(ds+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})();
-        const clickLst = o.noDate ? `openOutfitDay('${ds}')` : `goToTodayView('${ds}')`;
-        const dtLblLst = o.noDate ? 'sans date' : dtLbl;
-        return `<div class="outfit-entry" onclick="${clickLst}"><span class="outfit-date">${dtLblLst}</span><div class="outfit-thumbs">${thumb}</div></div>`;
+        const dtLbl = o.date ? (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})() : 'sans date';
+        const clickLst = o.date ? `goToTodayView('${o.date}')` : `editOutfit('${key}')`;
+        return `<div class="outfit-entry" onclick="${clickLst}"><span class="outfit-date">${dtLbl}</span><div class="outfit-thumbs">${thumb}</div></div>`;
       }).join('');
     }
   }
@@ -1448,22 +1495,70 @@ window.goToTodayView = function(ds) {
     renderCalendar();
 };
 
+// Supprime une tenue précise depuis la vue "tenue du jour" (plusieurs tenues possibles par date)
+async function quickDeleteOutfit(key){
+  if(!confirm('Supprimer cette tenue ?'))return;
+  const o=outfits[key];
+  if(o&&o.pieces){
+    const d=o.date;
+    o.pieces.forEach(id=>{
+      const item=items.find(i=>i.id===id);
+      if(!item)return;
+      const stillUsed = d && Object.entries(outfits).some(([k,oo])=>k!==key&&oo.date===d&&oo.pieces&&oo.pieces.includes(id));
+      if(d && !stillUsed){ item.wearDates=item.wearDates.filter(dd=>dd!==d); item.wears=item.wearDates.length; }
+    });
+  }
+  delete outfits[key];
+  await saveData();renderCalendar();
+}
+
+// Ouvre l'éditeur sur une tenue existante précise (identifiée par sa clé, pas par sa date)
+function editOutfit(key){
+  const o=outfits[key];
+  openOutfitDay(o?o.date:null, key);
+}
+
+// Formatte les données météo enregistrées avec une tenue en une courte ligne lisible
+// (corrige l'affichage "[object Object]")
+const WEATHER_ICONS_OUTFIT={0:'☀️',1:'🌤',2:'⛅️',3:'🌥',45:'☁️',48:'☁️',51:'🌧︎',53:'🌧︎',55:'☂️',56:'🌧︎',57:'☂️',61:'🌧︎',63:'☔️',65:'☔️',66:'☔️',67:'☔️',71:'❄️',73:'❄️',75:'❄️',77:'❄️',80:'💧',81:'💧',82:'💧',85:'❄️',86:'❄️',95:'⚡️',96:'⚡️',99:'⚡️'};
+function formatOutfitWeather(o){
+  if(!o||!o.weather||typeof o.weather!=='object') return '';
+  const w=o.weather;
+  const cw=w.current||w.current_weather||{};
+  const icon=WEATHER_ICONS_OUTFIT[cw.weather_code||cw.weathercode]||'🌡︎';
+  const daily=w.daily;
+  let temp;
+  if(daily&&daily.temperature_2m_max&&daily.temperature_2m_max.length) temp=Math.round(daily.temperature_2m_max[0]);
+  else if(cw.temperature_2m!==undefined) temp=Math.round(cw.temperature_2m);
+  else if(cw.temperature!==undefined) temp=Math.round(cw.temperature);
+  if(temp===undefined||isNaN(temp)) return '';
+  return `${icon} ${temp}°`;
+}
+
 // ════════════════════════════════════════════════
 // OUTFIT + CANVAS
 // ════════════════════════════════════════════════
 let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
 
 
- function openOutfitDay(dateStr){
+// dateStr : date affichée/associée par défaut (peut être null pour une composition sans date)
+// key : clé d'une tenue existante à éditer (optionnel — absent = nouvelle tenue)
+ function openOutfitDay(dateStr, key){
   outfitDay=dateStr;
-  const[,m,d]=dateStr.split('-');
-  const isNoDate = outfits[dateStr] && outfits[dateStr].noDate;
-  document.getElementById('outfit-day-title').textContent = isNoDate ? 'Tenue' : `Tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
-  const o = outfits[dateStr], selIds = (o && o.pieces) ? o.pieces : [];
+  window.editingOutfitKey = key || null;
+  const o = key ? outfits[key] : null;
+  const isNoDate = o ? !o.date : false;
+  if(dateStr){
+    const[y,m,d]=dateStr.split('-');
+    document.getElementById('outfit-day-title').textContent = isNoDate ? 'Tenue' : `Tenue du ${parseInt(d)} ${MONTHS[parseInt(m)-1]}`;
+  } else {
+    document.getElementById('outfit-day-title').textContent = 'Tenue';
+  }
+  const selIds = (o && o.pieces) ? o.pieces : [];
   // Gérer la synchronisation des tenues identiques
   window.currentOutfitPiecesHash = selIds.slice().sort().join('|');
-  window.currentOutfitDates = [dateStr];
-  document.getElementById('btn-del-outfit').style.display=selIds.length?'block':'none';
+  window.currentOutfitDates = dateStr ? [dateStr] : [];
+  document.getElementById('btn-del-outfit').style.display= key ? 'block' : 'none';
   
   document.getElementById('outfit-piece-selector').innerHTML=[...items].sort((a,b) => { const lastA = a.wearDates.length ? Math.max(...a.wearDates.map(d=>new Date(d))) : 0; const lastB = b.wearDates.length ? Math.max(...b.wearDates.map(d=>new Date(d))) : 0; return lastB - lastA; }).map(item=>
     `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
@@ -1492,13 +1587,13 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
     const img=new Image();
     img.onload=()=>{
       const size = cssWidth * 0.28;
-      // Chercher le layout dans la tenue du jour, ou dans une tenue antérieure identique
+      // Chercher le layout dans la tenue en cours d'édition, ou dans une tenue antérieure identique
       let savedLayout = (o && o.layout) ? o.layout.find(l => l.id === id) : null;
       if (!savedLayout && window.currentOutfitPiecesHash) {
-        // Chercher dans toutes les tenues avec le même hash (y compris d'autres dates), la plus récente en priorité
-        const matchDates = Object.keys(outfits).filter(d => outfits[d].pieces && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash && outfits[d].layout).sort().reverse();
-        const matchDate = matchDates[0]; // la plus récente
-        if (matchDate) savedLayout = outfits[matchDate].layout.find(l => l.id === id);
+        // Chercher parmi toutes les tenues avec le même hash (autres dates/clés), la plus récente en priorité
+        const matches = Object.entries(outfits).filter(([k,oo]) => oo.pieces && oo.pieces.slice().sort().join('|') === window.currentOutfitPiecesHash && oo.layout).sort((a,b)=>(b[1].addedAt||0)-(a[1].addedAt||0));
+        const match = matches[0];
+        if (match) savedLayout = match[1].layout.find(l => l.id === id);
       }
       
       if (savedLayout) {
@@ -1525,6 +1620,12 @@ function togglePiece(id){
   
   if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id).classList.remove('on-canvas');}
   else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.32;const cx=cssWidth/2-size/2,cyTop=cssHeight*0.04,cyHaut=cssHeight*0.13-size/2,cyMid=cssHeight*0.25-size/2,cyLow=cssHeight*0.40-size/2,cyBot=cssHeight*0.52-size/2;let posX=cx,posY=cyMid;if(item.tags.includes('chaussures')){posX=cx;posY=cyBot;}else if(item.tags.includes('accessoires')){posX=cx+size*0.15;posY=cyBot-size*0.1;}else if(item.tags.includes('exterieur')||item.tags.includes('couche')){posX=cx-size*0.1;posY=cyTop;}else if(item.tags.includes('bas')||item.tags.includes('robe')||item.tags.includes('jupe')){posX=cx;posY=cyLow;}else if(item.tags.includes('une-piece')){posX=cx;posY=cyHaut;}else if(item.tags.includes('haut')){posX=cx;posY=cyHaut;}canvasPieces.push({id,img,x:posX,y:posY,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
+  const searchInput = document.getElementById('outfit-tag-filter');
+  if (searchInput) {
+      searchInput.value = '';
+      filterOutfitPieces('');
+  }
+  drawCanvas();
   drawCanvas();
 }
 
@@ -1565,7 +1666,11 @@ function filterOutfitPieces(query) {
     if (!cleanQuery) {
       opt.style.display = 'block';
     } else if (item && item.tags) {
-      const match = item.tags.some(t => { const node = findNodeById(t, TAXONOMY); const label = node ? node.label.toLowerCase() : t.toLowerCase(); return label.includes(cleanQuery) || t.toLowerCase().includes(cleanQuery); });
+      const match = item.tags.some(t => { 
+        const node = findNodeById(t, TAXONOMY); 
+        const label = node ? node.label.toLowerCase() : ''; 
+        return label.includes(cleanQuery); 
+      });
       opt.style.display = match ? 'block' : 'none';
     } else {
       // Sécurité par défaut si les objets ne sont pas encore chargés globalement
@@ -1605,34 +1710,37 @@ function canvasRemoveSelected(){if(selectedPiece===null)return;const p=canvasPie
 function canvasRotate(deg){if(selectedPiece!==null){canvasPieces[selectedPiece].rot+=deg;drawCanvas();}}
 function canvasScale(f){if(selectedPiece!==null){canvasPieces[selectedPiece].w*=f;canvasPieces[selectedPiece].h*=f;drawCanvas();}}
 
+// Enregistre la composition en cours. Si on édite une tenue existante (clé connue) et qu'une seule
+// date est ciblée, on met à jour cette même entrée en place ; sinon on crée une nouvelle tenue
+// (éventuellement une par date, si plusieurs dates sont sélectionnées via le sélecteur ▾).
 async function saveOutfitCanvas(){
   const ids = canvasPieces.map(p => p.id);
+  if(!ids.length){alert('Ajoutez au moins une pièce.');return;}
   const snapshot = canvas.toDataURL('image/png');
   const layout = canvasPieces.map(p => ({id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot}));
-  const newHash = ids.slice().sort().join('|');
-  // Ne PAS propager aux autres dates partageant les mêmes pièces.
-  // On nettoie uniquement l'ancienne tenue pour les dates explicitement sélectionnées.
-  window.currentOutfitDates.forEach(d => {
-     if(outfits[d] && outfits[d].pieces.slice().sort().join('|') === window.currentOutfitPiecesHash) {
-         delete outfits[d];
-     }
+  const dates = (window.currentOutfitDates && window.currentOutfitDates.length) ? window.currentOutfitDates : [outfitDay || fmtDate(today)];
+
+  dates.forEach(d => {
+    // Réutiliser la clé en cours d'édition seulement si on ne cible qu'une seule date
+    let key = (window.editingOutfitKey && dates.length === 1) ? window.editingOutfitKey : null;
+    // Sinon, si une tenue existe déjà pour cette date avec exactement les mêmes pièces, la mettre à jour plutôt que d'en dupliquer une nouvelle
+    if(!key){
+      const existingSame = outfitsForDate(d).find(([k,o])=>o.pieces.slice().sort().join('|')===ids.slice().sort().join('|'));
+      if(existingSame) key = existingSame[0];
+    }
+    if(!key) key = newOutfitKey();
+    const existing = outfits[key];
+    outfits[key] = {
+      pieces: ids, snapshot: snapshot, layout: layout,
+      date: d, noDate: false,
+      weather: weather.data, city: weather.city,
+      addedAt: (existing && existing.addedAt) || Date.now()
+    };
+    ids.forEach(id => {
+      const item = items.find(i => i.id === id);
+      if(item && !item.wearDates.includes(d)) { item.wears++; item.wearDates.push(d); }
+    });
   });
-
-
-  // Assigner la nouvelle tenue (avec ses positions) à toutes les dates sélectionnées
-  if(ids.length) {
-      window.currentOutfitDates.forEach(d => {
-         const wasNoDate = outfits[d] && outfits[d].noDate;
-         outfits[d] = { pieces: ids, snapshot: snapshot, layout: layout };
-         if(wasNoDate) { outfits[d].noDate = true; outfits[d].addedAt = outfits[d].addedAt || Date.now(); }
-         if(!wasNoDate) {
-             ids.forEach(id => {
-                 const item = items.find(i => i.id === id);
-                 if(item && !item.wearDates.includes(d)) { item.wears++; item.wearDates.push(d); }
-             });
-         }
-      });
-  }
 
   closeAll(); await saveData(); renderCalendar();
 }
@@ -1642,17 +1750,28 @@ async function saveOutfitCanvasNoDate(){
   if(!ids.length){alert('Ajoutez au moins une pièce.');return;}
   const snapshot = canvas.toDataURL('image/png');
   const layout = canvasPieces.map(p => ({id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot}));
-  // Clé spéciale sans date : "nodate-" + hash des pièces
-  const hash = ids.slice().sort().join('|');
-  const key = 'nodate-' + hash;
-  outfits[key] = { pieces: ids, snapshot: snapshot, layout: layout, noDate: true, addedAt: Date.now() };
+  // Si on éditait déjà une tenue sans date, on la met à jour en place plutôt que d'en créer une nouvelle
+  const editingKey = window.editingOutfitKey;
+  const key = (editingKey && outfits[editingKey] && !outfits[editingKey].date) ? editingKey : newOutfitKey();
+  const existing = outfits[key];
+  outfits[key] = { pieces: ids, snapshot: snapshot, layout: layout, date: null, noDate: true, addedAt: (existing && existing.addedAt) || Date.now() };
   closeAll(); await saveData(); renderCalendar();
 }
 
 async function deleteOutfit(){
-  const o=outfits[outfitDay];
-  if(o&&o.pieces)o.pieces.forEach(id=>{const item=items.find(i=>i.id===id);if(!item)return;item.wearDates=item.wearDates.filter(d=>d!==outfitDay);item.wears=item.wearDates.length;});
-  delete outfits[outfitDay];await saveData();closeAll();renderCalendar();
+  const key = window.editingOutfitKey;
+  if(!key)return;
+  const o=outfits[key];
+  if(o&&o.pieces){
+    const d=o.date;
+    o.pieces.forEach(id=>{
+      const item=items.find(i=>i.id===id);
+      if(!item)return;
+      const stillUsed = d && Object.entries(outfits).some(([k,oo])=>k!==key&&oo.date===d&&oo.pieces&&oo.pieces.includes(id));
+      if(d && !stillUsed){ item.wearDates=item.wearDates.filter(dd=>dd!==d); item.wears=item.wearDates.length; }
+    });
+  }
+  delete outfits[key];await saveData();closeAll();renderCalendar();
 }
 
 function toggleOutfitDatePicker(){
@@ -1677,7 +1796,7 @@ function renderOutfitMiniCal(){
   for(let d=1;d<=last.getDate();d++){
     const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const isSelected=window.currentOutfitDates.includes(ds);
-    const hasO=outfits[ds]&&outfits[ds].pieces&&outfits[ds].pieces.length;
+    const hasO=outfitsForDate(ds).length>0;
     html+=`<div onclick="selectOutfitDate('${ds}')" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;border-radius:5px;cursor:pointer;background:${isSelected?'var(--accent)':hasO?'var(--surface)':'transparent'};color:${isSelected?'var(--bg)':'var(--text)'};">${d}</div>`;
   }
   document.getElementById('outfit-mini-cal').innerHTML=html;
@@ -1686,9 +1805,7 @@ function renderOutfitMiniCal(){
 function selectOutfitDate(ds){
   const idx = window.currentOutfitDates.indexOf(ds);
   if (idx > -1) {
-      if (window.currentOutfitDates.length > 1) { // Toujours garder au moins 1 date
-          window.currentOutfitDates.splice(idx, 1);
-      }
+      window.currentOutfitDates.splice(idx, 1); // peut désormais revenir à 0 date = enregistrement sans date
   } else {
       window.currentOutfitDates.push(ds);
   }
@@ -2016,7 +2133,8 @@ async function useDiceOutfit() {
   const picked = activeDiceCols().map(c => diceResult[c.id]).filter(Boolean);
   if (!picked.length) return;
   const d = fmtDate(today);
-  outfits[d] = { pieces: picked.map(i => i.id) };
+  const key = newOutfitKey();
+  outfits[key] = { pieces: picked.map(i => i.id), date: d, noDate: false, addedAt: Date.now() };
   picked.forEach(item => {
     if (!item.wearDates.includes(d)) { item.wears++; item.wearDates.push(d); }
   });
@@ -2239,65 +2357,148 @@ function chartColors(n){
 
 
 
-function lineChart(series){
-  const now=new Date();
-  // Début de l'année affichée = septembre de l'année courante (ou précédente si on est avant septembre)
-  const months=[];
-  const startYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear()-1;
-  const startMonth = 8; // septembre = index 8
-  for(let i=0;i<12;i++){
-    const d=new Date(startYear, startMonth+i, 1);
-    months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, label:d.toLocaleDateString('fr',{month:'short'})});
+function lineChart(series, opts){
+  opts = opts || {};
+  const percent = !!opts.percent;
+  // stacked ignoré : toujours des courbes séparées
+
+  // ── Construire l'axe temporel exact ──────────────────────────────
+  // On récupère toutes les dates de port réelles, on les trie,
+  // et on construit des points hebdomadaires entre la plus ancienne
+  // et la plus récente.
+  const datedOutfits = Object.values(outfits).filter(o=>o&&o.date&&o.pieces&&o.pieces.length);
+  if(!datedOutfits.length) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
+
+  // Fenêtre : 12 mois glissants jusqu'à aujourd'hui
+  const now = new Date();
+  const windowEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const windowStart = new Date(windowEnd);
+  windowStart.setFullYear(windowStart.getFullYear() - 1);
+  windowStart.setDate(1); // premier du mois il y a 12 mois
+
+  // Semaines : lundi de chaque semaine dans la fenêtre
+  function getMondayOf(dt){
+    const d = new Date(dt);
+    const day = d.getDay() || 7;
+    d.setDate(d.getDate() - day + 1);
+    d.setHours(0,0,0,0);
+    return d;
   }
-  // Compter ports par mois par série
-  // Comptabilisation semaine par semaine, puis totalisation par mois affiché
-  const getWeekKey = d => {
-    const dt = new Date(d + 'T12:00:00');
-    const day = dt.getDay() || 7; // lundi=1
-    const monday = new Date(dt); monday.setDate(dt.getDate() - day + 1);
-    return `${monday.getFullYear()}-${String(monday.getMonth()+1).padStart(2,'0')}-${String(monday.getDate()).padStart(2,'0')}`;
-  };
-  const data=series.map(s=>{
-    return months.map(m=>{
-      // Semaines dont le lundi tombe dans ce mois
-      const weeksInMonth = new Set(
-        Object.keys(outfits)
-          .filter(d=>d.startsWith(m.key))
-          .map(d=>getWeekKey(d))
-      );
-      // Pour chaque semaine, vérifier si le tag a été porté au moins 1 fois
-      let count = 0;
-      weeksInMonth.forEach(wk=>{
-        const worn = Object.keys(outfits).some(d=>{
-          if(getWeekKey(d)!==wk) return false;
-          const o=outfits[d]; if(!o||!o.pieces) return false;
-          return o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes(s.id);});
-        });
-        if(worn) count++;
-      });
-      return count;
+
+  const weeks = [];
+  let cur = getMondayOf(windowStart);
+  while(cur <= windowEnd){
+    weeks.push(new Date(cur));
+    cur = new Date(cur);
+    cur.setDate(cur.getDate() + 7);
+  }
+  if(weeks.length < 2) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">pas assez de données</p>';
+
+  // Pour chaque semaine : quels outfits ont été portés dans cette semaine ?
+  function weekContains(mondayDate, outfit){
+    const d = new Date(outfit.date + 'T12:00:00');
+    const oMonday = getMondayOf(d);
+    return oMonday.getTime() === mondayDate.getTime();
+  }
+
+  // ── Calcul des valeurs par série et par semaine ───────────────────
+  const rawData = series.map(s => {
+    return weeks.map(wk => {
+      const outfitsThisWeek = datedOutfits.filter(o => weekContains(wk, o));
+      if(!outfitsThisWeek.length) return 0;
+      // Nombre d'outfits de la semaine contenant au moins une pièce de cette série
+      return outfitsThisWeek.filter(o =>
+        o.pieces.some(pid => { const it = items.find(i=>i.id===pid); return it && it.tags.includes(s.id); })
+      ).length;
     });
   });
 
-  const allVals=data.flat(); const maxV=Math.max(...allVals,1);
-  const SEM_LINE={'Noir':'#1B1B1B','Blanc':'#F7F6F4','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Métal.':'#8B8378','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC'};
-  const colors=series.map((s,i)=>SEM_LINE[s.label]||CHART_COLORS_LIGHT[i%10]);
-  const W = window.innerWidth > 480 ? 440 : window.innerWidth - 40; const H=130,padL=20,padB=18,padT=8,padR=8;
-  const gW=W-padL-padR, gH=H-padT-padB;
-  const xStep=gW/(months.length-1);
-  let paths='',dots='';
-  data.forEach((vals,si)=>{
-    const pts=vals.map((v,xi)=>`${padL+xi*xStep},${padT+gH-(v/maxV*gH)}`);
-    paths+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${colors[si]}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
-    pts.forEach((pt,xi)=>{
-      if(vals[xi]>0) dots+=`<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="3" fill="${colors[si]}"/>`;
+  // ── Convertir en pourcentage si demandé ──────────────────────────
+  let renderData, maxV;
+  if(percent){
+    const weekTotals = weeks.map((_,wi) => rawData.reduce((sum,vals) => sum + vals[wi], 0));
+    renderData = rawData.map(vals => vals.map((v,wi) => weekTotals[wi] ? v / weekTotals[wi] * 100 : 0));
+    maxV = 100;
+  } else {
+    renderData = rawData;
+    maxV = Math.max(...rawData.flat(), 1);
+  }
+
+  // ── Labels de l'axe X : un label par mois ────────────────────────
+  // On place le label au milieu de chaque mois
+  const W = window.innerWidth > 480 ? 440 : window.innerWidth - 40;
+  const H = 140, padL = 24, padB = 20, padT = 10, padR = 8;
+  const gW = W - padL - padR, gH = H - padT - padB;
+
+  // Fonction de conversion semaine → x
+  const totalWeeks = weeks.length - 1;
+  const xOf = wi => padL + (wi / totalWeeks) * gW;
+  const yOf = v => padT + gH - (v / maxV * gH);
+
+  // ── Courbes lissées (Bézier cubique) ─────────────────────────────
+  function smoothPath(pts){
+    // pts = [{x,y}, ...]
+    if(pts.length < 2) return '';
+    let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+    for(let i = 1; i < pts.length; i++){
+      const prev = pts[i-1];
+      const curr = pts[i];
+      // Tension : 0.3 donne une belle courbe sans trop d'oscillations
+      const tension = 0.3;
+      const cpx1 = prev.x + (curr.x - prev.x) * tension;
+      const cpy1 = prev.y;
+      const cpx2 = curr.x - (curr.x - prev.x) * tension;
+      const cpy2 = curr.y;
+      d += ` C${cpx1.toFixed(1)},${cpy1.toFixed(1)} ${cpx2.toFixed(1)},${cpy2.toFixed(1)} ${curr.x.toFixed(1)},${curr.y.toFixed(1)}`;
+    }
+    return d;
+  }
+
+  // ── Couleurs sémantiques ──────────────────────────────────────────
+  const SEM_LINE = {
+    'Noir':'#1B1B1B','Blanc':'#C8C5BB','Gris':'#A9A9A9','Brun':'#A0784F',
+    'Vert':'#7FA87A','Jaune':'#C4A847','Orange':'#D4875A','Rouge':'#B97171',
+    'Rose':'#B07A96','Violet':'#8D7CB5','Bleu':'#6F97B5','Métal.':'#B5A58B',
+    'Métallique':'#B5A58B','Brillant':'#D4C570',
+    'Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC'
+  };
+  const colors = series.map((s,i) => SEM_LINE[s.label] || CHART_COLORS_LIGHT[i % 10]);
+
+  // ── Rendu SVG ─────────────────────────────────────────────────────
+  let paths = '', dots = '';
+  renderData.forEach((vals, si) => {
+    const pts = vals.map((v, wi) => ({ x: xOf(wi), y: yOf(v) }));
+    // N'afficher que les points où il y a une valeur > 0
+    const d = smoothPath(pts);
+    paths += `<path d="${d}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
+    // Points uniquement sur les semaines avec données
+    pts.forEach((pt, wi) => {
+      if(vals[wi] > 0) dots += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors[si]}" opacity="0.8"/>`;
     });
   });
-  // Axe X (labels mois)
-  const xLabels=months.map((m,xi)=>`<text x="${padL+xi*xStep}" y="${H-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${xi%2===0?m.label:''}</text>`).join('');
-  // Légende
-  const legend=series.map((s,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;"><span style="width:12px;height:3px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`).join('');
-  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${paths}${dots}${xLabels}</svg></div><div style="margin-top:4px;display:flex;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;">${legend}</div>`;
+
+  // Labels mois sur l'axe X
+  let xLabels = '';
+  let lastLabelMonth = -1;
+  weeks.forEach((wk, wi) => {
+    if(wk.getMonth() !== lastLabelMonth){
+      lastLabelMonth = wk.getMonth();
+      const label = wk.toLocaleDateString('fr', {month:'short'});
+      xLabels += `<text x="${xOf(wi).toFixed(1)}" y="${H-3}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${label}</text>`;
+    }
+  });
+
+  // Ligne de base
+  const baseline = `<line x1="${padL}" y1="${padT+gH}" x2="${padL+gW}" y2="${padT+gH}" stroke="currentColor" stroke-width="0.5" opacity=".2"/>`;
+
+  // Légende scrollable
+  const legend = series.map((s,i) =>
+    `<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;white-space:nowrap;">` +
+    `<span style="width:14px;height:3px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`
+  ).join('');
+
+  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${baseline}${paths}${dots}${xLabels}</svg></div>` +
+    `<div style="margin-top:4px;display:flex;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;">${legend}</div>`;
 }
 
 function renderStats(mode){
@@ -2312,7 +2513,8 @@ function renderStats(mode){
   // Helpers
   const pieInv = (ids, labels, minPct=5, noOther=false, exclude=null) => {
     // Camembert basé sur la possession (tous items, pas de filtrage par wears)
-    const pool = exclude ? items.filter(i => !i.tags.includes(exclude)) : items;
+    const excludeList = exclude ? (Array.isArray(exclude) ? exclude : [exclude]) : [];
+    const pool = excludeList.length ? items.filter(i => !excludeList.some(ex => i.tags.includes(ex))) : items;
     const counts = ids.map(id => pool.filter(i => i.tags.includes(id)).length);
     const sansDataInv = noOther ? 0 : pool.filter(i => !ids.some(id => i.tags.includes(id))).length;
     const total = counts.reduce((a,b)=>a+b,0) + sansDataInv;
@@ -2328,10 +2530,12 @@ function renderStats(mode){
     return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
   };
 
-  const pieUsage = (ids, labels, minPct=3, noOther=false) => {
+  const pieUsage = (ids, labels, minPct=3, noOther=false, exclude=null) => {
     // Camembert basé sur le nombre de ports (wears des items portés)
-    const counts = ids.map(id => items.filter(i => i.tags.includes(id)).reduce((s,i)=>s+i.wears,0));
-    const sansDataUsage = noOther ? 0 : items.filter(i => !ids.some(id => i.tags.includes(id))).reduce((s,i)=>s+i.wears,0);
+    const excludeList = exclude ? (Array.isArray(exclude) ? exclude : [exclude]) : [];
+    const pool = excludeList.length ? items.filter(i => !excludeList.some(ex => i.tags.includes(ex))) : items;
+    const counts = ids.map(id => pool.filter(i => i.tags.includes(id)).reduce((s,i)=>s+i.wears,0));
+    const sansDataUsage = noOther ? 0 : pool.filter(i => !ids.some(id => i.tags.includes(id))).reduce((s,i)=>s+i.wears,0);
     const total = counts.reduce((a,b)=>a+b,0) + sansDataUsage;
     if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
     let segs=[], autres=sansDataUsage;
@@ -2359,11 +2563,12 @@ function renderStats(mode){
     html+=section('couleur (ports)', pieUsage(['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
     html+=section('type de vêtement (ports)', pieUsage(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
     html+=section('saison (ports)', pieUsage(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
+    html+=section('matière (ports)', pieUsage(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],3,false,['accessoires','chaussures']));
     // Graphes d'évolution
     const couleurSeries=[{label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},{label:'Brun',id:'brun'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},{label:'Jaune',id:'jaune'},{label:'Orange',id:'orange'},{label:'Rouge',id:'rouge'},{label:'Rose',id:'rose'},{label:'Violet',id:'violet'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
-    if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution des couleurs portées',lineChart(couleurSeries));
+    if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution des couleurs portées',lineChart(couleurSeries,{percent:true,stacked:false}));
     const saisonSeries=[{label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},{label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
-    if(saisonSeries.length&&Object.keys(outfits).length) html+=section('évolution des saisons portées',lineChart(saisonSeries));
+    if(saisonSeries.length&&Object.keys(outfits).length) html+=section('évolution des saisons portées',lineChart(saisonSeries,{percent:true,stacked:false}));
 
 // Talons, Formel & tags spéciaux
     if(Object.keys(outfits).length){
@@ -2391,15 +2596,15 @@ function renderStats(mode){
         const months2=[];
         for(let i=0;i<12;i++){const d=new Date(startYear2,8+i,1);months2.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('fr',{month:'short'})});}
         const getWeekKey2=d=>{const dt=new Date(d+'T12:00:00');const day=dt.getDay()||7;const mon=new Date(dt);mon.setDate(dt.getDate()-day+1);return `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,'0')}-${String(mon.getDate()).padStart(2,'0')}`;};
+        const datedOutfits2=Object.values(outfits).filter(o=>o&&o.date&&o.pieces&&o.pieces.length);
         const data2=specialSeries.map(s=>{
           const testTags=COMPOSITE2[s.id]||[s.id];
           return months2.map(m=>{
-            const weeksInMonth=new Set(Object.keys(outfits).filter(d=>d.startsWith(m.key)).map(d=>getWeekKey2(d)));
+            const weeksInMonth=new Set(datedOutfits2.filter(o=>o.date.startsWith(m.key)).map(o=>getWeekKey2(o.date)));
             let count=0;
             weeksInMonth.forEach(wk=>{
-              const worn=Object.keys(outfits).some(d=>{
-                if(getWeekKey2(d)!==wk)return false;
-                const o=outfits[d];if(!o||!o.pieces)return false;
+              const worn=datedOutfits2.some(o=>{
+                if(getWeekKey2(o.date)!==wk)return false;
                 return o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&testTags.some(t=>it.tags.includes(t));});
               });
               if(worn)count++;
@@ -2415,9 +2620,16 @@ function renderStats(mode){
           const gW2=W2-padL2-padR2,gH2=H2-padT2-padB2;const xStep2=gW2/(months2.length-1);
           let paths2='',dots2='';
           data2.forEach((vals,si)=>{
-            const pts=vals.map((v,xi)=>`${padL2+xi*xStep2},${padT2+gH2-(v/maxV2*gH2)}`);
-            paths2+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${colors2[si]}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
-            pts.forEach((pt,xi)=>{if(vals[xi]>0)dots2+=`<circle cx="${pt.split(',')[0]}" cy="${pt.split(',')[1]}" r="3" fill="${colors2[si]}"/>`;});
+            const ptObjs=vals.map((v,xi)=>({x:padL2+xi*xStep2, y:padT2+gH2-(v/maxV2*gH2)}));
+            // Bézier cubique lissé
+            let d2=`M${ptObjs[0].x.toFixed(1)},${ptObjs[0].y.toFixed(1)}`;
+            for(let i=1;i<ptObjs.length;i++){
+              const p=ptObjs[i-1],c=ptObjs[i],t=0.3;
+              const cpx1=p.x+(c.x-p.x)*t,cpy1=p.y,cpx2=c.x-(c.x-p.x)*t,cpy2=c.y;
+              d2+=` C${cpx1.toFixed(1)},${cpy1.toFixed(1)} ${cpx2.toFixed(1)},${cpy2.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)}`;
+            }
+            paths2+=`<path d="${d2}" fill="none" stroke="${colors2[si]}" stroke-width="2" stroke-linecap="round" opacity="0.9"/>`;
+            ptObjs.forEach((pt,xi)=>{if(vals[xi]>0)dots2+=`<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors2[si]}" opacity="0.8"/>`;});
           });
           const xLabels2=months2.map((m,xi)=>`<text x="${padL2+xi*xStep2}" y="${H2-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${xi%2===0?m.label:''}</text>`).join('');
           const legend2=specialSeries.map((s,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:8px;"><span style="width:12px;height:3px;background:${colors2[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`).join('');
@@ -2439,8 +2651,7 @@ function renderStats(mode){
     html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
     html+=section('type de vêtement (inventaire)', pieInv(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
     html+=section('saison (inventaire)', pieInv(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
-    html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],3,false,'accessoires'));
-    html+=section('origine du vêtement', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
+    html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],3,false,['accessoires','chaussures']));
     const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
     if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
   }
@@ -2509,8 +2720,16 @@ function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');
 // ════════════════════════════════════════════════
 // EXPORT / IMPORT / CLEAR
 // ════════════════════════════════════════════════
-function exportData(){const blob=new Blob([JSON.stringify({items,outfits},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='garderobe-'+'.json';a.click();}
-document.getElementById('file-import').addEventListener('change',function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=async e=>{try{const d=JSON.parse(e.target.result);if(!Array.isArray(d.items))throw 0;if(!confirm(`Importer ${d.items.length} vêtement(s) ? Les données actuelles seront remplacées.`))return;items=d.items;outfits=d.outfits||{};await saveData();closeAll();renderInventory();}catch{alert('Fichier invalide.');}};r.readAsText(f);});
+function exportData() {
+  const dateStr = new Date().toISOString().split('T')[0];
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({items, outfits, weather, locationHistory, activeInclTags, activeExclTags}));
+  const dlAnchorElem = document.createElement('a');
+  dlAnchorElem.setAttribute("href", dataStr);
+  dlAnchorElem.setAttribute("download", `garderobe_${dateStr}.json`);
+  document.body.appendChild(dlAnchorElem);
+  dlAnchorElem.click();
+  dlAnchorElem.remove();
+}
 
 // ════════════════════════════════════════════════
 // TAGS PERSONNALISÉS MANUELS

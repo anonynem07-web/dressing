@@ -1120,8 +1120,18 @@ document.getElementById('file-import').addEventListener('change', function() {
         return;
       }
       if (!confirm(`Importer ${d.items.length} vêtement(s) et ${Object.keys(d.outfits||{}).length} tenue(s) ? Les données actuelles seront remplacées.`)) return;
-      items = d.items;
-      outfits = d.outfits || {};
+      if (d.items) {
+        // Fusion : ajouter les items qui n'existent pas encore (par id)
+        const existingIds = new Set(items.map(i => i.id));
+        const nouveaux = d.items.filter(i => !existingIds.has(i.id));
+        items = [...items, ...nouveaux];
+        if (!confirm(`${nouveaux.length} nouveaux vêtements ajoutés (${d.items.length - nouveaux.length} déjà présents ignorés).\nContinuer avec le prochain fichier ?`)) {
+          await saveData(); closeAll(); renderInventory(); return;
+        }
+      }
+      if (d.outfits) {
+        outfits = { ...outfits, ...d.outfits };
+      }
       // Réinitialiser les filtres actifs pour éviter un affichage vide
       activeInclTags = [];
       activeExclTags = [];
@@ -2751,15 +2761,37 @@ function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');
 // ════════════════════════════════════════════════
 // EXPORT / IMPORT / CLEAR
 // ════════════════════════════════════════════════
-function exportData() {
+async function exportData() {
   const dateStr = new Date().toISOString().split('T')[0];
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({items, outfits, weather, locationHistory, activeInclTags, activeExclTags}));
-  const dlAnchorElem = document.createElement('a');
-  dlAnchorElem.setAttribute("href", dataStr);
-  dlAnchorElem.setAttribute("download", `garderobe_${dateStr}.json`);
-  document.body.appendChild(dlAnchorElem);
-  dlAnchorElem.click();
-  dlAnchorElem.remove();
+
+  // Export en trois fichiers séparés pour éviter le crash mémoire
+  const chunks = [
+    { name: `garderobe_items_1_${dateStr}.json`,    data: { items: items.slice(0, 100) } },
+    { name: `garderobe_items_2_${dateStr}.json`,    data: { items: items.slice(100, 200) } },
+    { name: `garderobe_items_3_${dateStr}.json`,    data: { items: items.slice(200) } },
+    { name: `garderobe_outfits_${dateStr}.json`,    data: { outfits } },
+  ].filter(c => {
+    // Ne pas générer un fichier vide
+    const d = c.data;
+    if (d.items && d.items.length === 0) return false;
+    if (d.outfits && Object.keys(d.outfits).length === 0) return false;
+    return true;
+  });
+
+  for (let i = 0; i < chunks.length; i++) {
+    await new Promise(resolve => setTimeout(resolve, 600)); // pause entre chaque fichier
+    const blob = new Blob([JSON.stringify(chunks[i].data)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = chunks[i].name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  alert(`Export terminé : ${chunks.length} fichiers téléchargés.\nPour restaurer, importez d'abord items_1, puis items_2, puis items_3, puis outfits.`);
 }
 
 // ════════════════════════════════════════════════

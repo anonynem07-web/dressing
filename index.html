@@ -752,8 +752,8 @@ document.addEventListener('DOMContentLoaded', loadThemePreferences);
 // TAXONOMY
 // ════════════════════════════════════════════════
 const TAXONOMY = [
-  {id:'poches',label:'Poches'},{id:'epaules-nues',label:'Épaules nues',children:[{id:'dos-nu',label:'Dos nu'}]},
-  {id:'decollete',label:'Décolleté'},
+  {id:'poches',label:'Poches'},
+  {id:'decouvert',label:'Découvert',children:[{id:'epaules-nues',label:'Épaules nues'},{id:'dos-nu',label:'Dos nu'},{id:'decollete',label:'Décolleté'}]},
   {id:'capuche',label:'Capuche'},
   {id:'ensemble',label:'Ensemble'},
   {id:'formel',label:'Formel'},
@@ -829,13 +829,13 @@ const TAXONOMY = [
     {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'cuir',label:'Cuir'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'},{id:'fourrure',label:'Fourrure / plumes'}
   ]},
   {id:'texture',label:'Texture',rootOnly:true,children:[
-    {id:'velours',label:'Velours',children:[{id:'cote',label:'Côtelé'}]},{id:'dentelle',label:'Dentelle',children:[{id:'ajoure',label:'Ajouré'}]},{id:'transp-tex',label:'Transparent'},{id:'maille',label:'Maille',children:[{id:'jersey',label:'Tricot'}]},{id:'perles',label:'Perles'},{id:'plis',label:'Plis'}
+    {id:'velours',label:'Velours',children:[{id:'cote',label:'Côtelé'}]},{id:'dentelle',label:'Dentelle',children:[{id:'ajoure',label:'Ajouré'}]},{id:'transp-tex',label:'Transparent'},{id:'maille',label:'Maille',children:[{id:'jersey',label:'Tricot'},{id:'crochet',label:'Crochet'}]},{id:'perles',label:'Perles'},{id:'plis',label:'Plis'}
   ]},
   {id:'motif',label:'Motif',rootOnly:true,children:[
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'noeud',label:'Nœud'},{id:'figuratif',label:'Figuratif'}
+    {id:'geometrique',label:'Géométrique'},{id:'vegetal',label:'Végétal',children:[{id:'fleuri',label:'Fleuri'}]},{id:'rayures',label:'Rayures / carreaux'},{id:'noeud',label:'Nœud'},{id:'figuratif',label:'Figuratif'}
   ]},
   {id:'origine',label:'Origine',rootOnly:true,children:[
-    {id:'heritage',label:'Héritage'},{id:'cadeau',label:'Cadeau'},{id:'achete',label:'Acheté'},{id:'trouve',label:'Trouvé'},{id:'fait-main',label:'Fait main'}
+    {id:'heritage',label:'Héritage',children:[{id:'donne',label:'Donné'}]},{id:'cadeau',label:'Cadeau'},{id:'achete',label:'Acheté'},{id:'trouve',label:'Trouvé'},{id:'fait-main',label:'Fait main'}
   ]},
   {id:'etat',label:'État',rootOnly:true,neg:true,children:[
     {id:'tache',label:'Taché'},{id:'troue',label:'Troué'},{id:'recoudre',label:'À recoudre / cordonnier'},
@@ -929,11 +929,130 @@ calYear=today.getFullYear(); calMonth=today.getMonth();
 // INDEXEDDB
 // ════════════════════════════════════════════════
 let idb;
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('garderobe4',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('kv');r.onsuccess=e=>{idb=e.target.result;res();};r.onerror=()=>rej(r.error);});}
+// ── IndexedDB : store 'kv' pour métadonnées, store 'photos' pour les blobs ──
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('garderobe4',2); // version 2 : ajout du store 'photos'
+  r.onupgradeneeded=e=>{
+    const db=e.target.result;
+    if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+    if(!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+  };
+  r.onsuccess=e=>{idb=e.target.result;res();};
+  r.onerror=()=>rej(r.error);
+});}
+
 function idbGet(k){return new Promise((res,rej)=>{const r=idb.transaction('kv','readonly').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 function idbSet(k,v){return new Promise((res,rej)=>{const r=idb.transaction('kv','readwrite').objectStore('kv').put(v,k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
-async function loadData(){items=(await idbGet('items'))||[];outfits=(await idbGet('outfits'))||{};weather=(await idbGet('weather'))||{city:'',data:null,fetched:0};locationHistory=(await idbGet('locHistory'))||[];activeInclTags=(await idbGet('activeInclTags'))||[];activeExclTags=(await idbGet('activeExclTags'))||[];window.filterMode=(await idbGet('filterMode'))||'all';if(migrateOutfits())await idbSet('outfits',outfits);}
-async function saveData(){await idbSet('items',items);await idbSet('outfits',outfits);await idbSet('weather',weather);await idbSet('locHistory',locationHistory);await idbSet('activeInclTags',activeInclTags);await idbSet('activeExclTags',activeExclTags);await idbSet('filterMode',window.filterMode);verifierExportAuto();}
+
+// Lecture/écriture dans le store photos
+function photoGet(k){return new Promise((res,rej)=>{const r=idb.transaction('photos','readonly').objectStore('photos').get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error);});}
+function photoSet(k,v){return new Promise((res,rej)=>{const r=idb.transaction('photos','readwrite').objectStore('photos').put(v,k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
+function photoDel(k){return new Promise((res,rej)=>{const r=idb.transaction('photos','readwrite').objectStore('photos').delete(k);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
+function photoGetAll(){return new Promise((res,rej)=>{
+  const result={};
+  const tx=idb.transaction('photos','readonly');
+  const req=tx.objectStore('photos').openCursor();
+  req.onsuccess=e=>{const cur=e.target.result;if(cur){result[cur.key]=cur.value;cur.continue();}else res(result);};
+  req.onerror=()=>rej(req.error);
+});}
+
+// Génère un id unique pour une photo
+function newPhotoId(){return 'ph_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);}
+
+// ── Résolution de photo : renvoie la data URL depuis le store photos ──────────
+async function resolvePhoto(item){
+  if(item.photoId){
+    const data=await photoGet(item.photoId);
+    return data||'';
+  }
+  // Ancien format : photo inline — on migre à la volée
+  if(item.photo){
+    const pid=newPhotoId();
+    await photoSet(pid,item.photo);
+    item.photoId=pid;
+    if(item.thumb){
+      const tid=pid+'_thumb';
+      await photoSet(tid,item.thumb);
+      item.thumbId=tid;
+      delete item.thumb;
+    }
+    delete item.photo;
+    return data||item.photo||''; // fallback pendant migration
+  }
+  return '';
+}
+
+// Version synchrone pour les cas où on a déjà la donnée en cache
+function getPhotoUrl(item){
+  return item._photoCache||item.photo||'';
+}
+
+// Charge toutes les photos en cache mémoire (appelé une fois au démarrage)
+async function warmPhotoCache(){
+  const all=await photoGetAll();
+  items.forEach(item=>{
+    if(item.photoId&&all[item.photoId]) item._photoCache=all[item.photoId];
+    if(item.thumbId&&all[item.thumbId]) item._thumbCache=all[item.thumbId];
+    // Compatibilité : si photo encore inline, utiliser directement
+    if(!item._photoCache&&item.photo) item._photoCache=item.photo;
+    if(!item._thumbCache&&item.thumb) item._thumbCache=item.thumb;
+  });
+}
+
+// ── Migration de masse : extrait les base64 inline vers le store photos ───────
+async function migratePhotosToStore(){
+  let migrated=0;
+  for(const item of items){
+    if(item.photo&&!item.photoId){
+      const pid=newPhotoId();
+      await photoSet(pid,item.photo);
+      item.photoId=pid;
+      item._photoCache=item.photo;
+      delete item.photo;
+      migrated++;
+    }
+    if(item.thumb&&!item.thumbId){
+      const tid=(item.photoId||newPhotoId())+'_thumb';
+      await photoSet(tid,item.thumb);
+      item.thumbId=tid;
+      item._thumbCache=item.thumb;
+      delete item.thumb;
+    }
+  }
+  if(migrated>0){
+    await idbSet('items',items);
+    console.log(`Migration : ${migrated} photos déplacées vers le store photos.`);
+  }
+  return migrated;
+}
+
+async function loadData(){
+  items=(await idbGet('items'))||[];
+  outfits=(await idbGet('outfits'))||{};
+  weather=(await idbGet('weather'))||{city:'',data:null,fetched:0};
+  locationHistory=(await idbGet('locHistory'))||[];
+  activeInclTags=(await idbGet('activeInclTags'))||[];
+  activeExclTags=(await idbGet('activeExclTags'))||[];
+  window.filterMode=(await idbGet('filterMode'))||'all';
+  if(migrateOutfits()) await idbSet('outfits',outfits);
+  // Migration photos base64 → store séparé (une seule fois)
+  await migratePhotosToStore();
+  // Charger toutes les photos en cache mémoire
+  await warmPhotoCache();
+}
+
+async function saveData(){
+  // Ne jamais sauvegarder les données photo inline dans 'items'
+  const itemsSafe=items.map(it=>{const c={...it};delete c.photo;delete c.thumb;delete c._photoCache;delete c._thumbCache;return c;});
+  await idbSet('items',itemsSafe);
+  await idbSet('outfits',outfits);
+  await idbSet('weather',weather);
+  await idbSet('locHistory',locationHistory);
+  await idbSet('activeInclTags',activeInclTags);
+  await idbSet('activeExclTags',activeExclTags);
+  await idbSet('filterMode',window.filterMode);
+  verifierExportAuto();
+}
 
 // Migration : donne un champ "date" explicite à chaque tenue (au lieu de le déduire de sa clé,
 // source des anciens bugs "undefined NaN") et supprime les doublons créés par l'ancien système
@@ -1101,10 +1220,14 @@ async function saveNewItems(){
   if(allTags.has('sac')){allTags.add('poches');}
   if(allTags.has('sabots')||allTags.has('escarpins')){allTags.add('talons');}
   if(allTags.has('turquoise')){allTags.add('bleu');}
-  pendingPhotos.forEach(photo=>{
-    items.push({id:String(Date.now()+Math.random()), photo: photo.data, thumb: photo.thumb, _size: photo.size, tags:[...allTags], wears:0, wearDates:[], addedAt:Date.now()});
-  });
-  
+  for(const photo of pendingPhotos){
+    const pid=newPhotoId();
+    const tid=pid+'_thumb';
+    await photoSet(pid, photo.data);
+    await photoSet(tid, photo.thumb);
+    const newItem={id:String(Date.now()+Math.random()), photoId:pid, thumbId:tid, _photoCache:photo.data, _thumbCache:photo.thumb, _size:photo.size, tags:[...allTags], wears:0, wearDates:[], addedAt:Date.now()};
+    items.push(newItem);
+  }
   closeAll();await saveData();pendingPhotos=[];renderInventory();
 }
 
@@ -1115,24 +1238,70 @@ document.getElementById('file-import').addEventListener('change', function() {
   reader.onload = async function(e) {
     try {
       const d = JSON.parse(e.target.result);
-      if (!Array.isArray(d.items)) {
-        alert('Fichier invalide : pas de liste d\'articles trouvée.');
+
+      // Fichier photos uniquement (export séparé)
+      if (d.photos && !d.items && !d.outfits) {
+        let restored = 0;
+        for (const [pid, data] of Object.entries(d.photos)) {
+          await photoSet(pid, data);
+          // Mettre à jour le cache en mémoire
+          const item = items.find(it => it.photoId === pid || it.thumbId === pid);
+          if (item) {
+            if (item.photoId === pid) item._photoCache = data;
+            if (item.thumbId === pid) item._thumbCache = data;
+          }
+          restored++;
+        }
+        alert(`${restored} photo(s) restaurée(s).`);
+        renderInventory();
         return;
       }
-      if (!confirm(`Importer ${d.items.length} vêtement(s) et ${Object.keys(d.outfits||{}).length} tenue(s) ? Les données actuelles seront remplacées.`)) return;
-      if (d.items) {
-        // Fusion : ajouter les items qui n'existent pas encore (par id)
+
+      // Accepter : { items:[...], outfits:{...} }  (ancien et nouveau format)
+      if (!Array.isArray(d.items) && !d.outfits) {
+        alert('Fichier invalide : format non reconnu.');
+        return;
+      }
+      const nbItems = d.items ? d.items.length : 0;
+      const nbOutfits = d.outfits ? Object.keys(d.outfits).length : 0;
+      if (!confirm(`Importer ${nbItems} vêtement(s) et ${nbOutfits} tenue(s) ?\nLes données actuelles seront fusionnées (les doublons ignorés).`)) return;
+
+      // ── Importer les items ──────────────────────────────────────────
+      if (d.items && d.items.length) {
         const existingIds = new Set(items.map(i => i.id));
-        const nouveaux = d.items.filter(i => !existingIds.has(i.id));
-        items = [...items, ...nouveaux];
-        if (!confirm(`${nouveaux.length} nouveaux vêtements ajoutés (${d.items.length - nouveaux.length} déjà présents ignorés).\nContinuer avec le prochain fichier ?`)) {
-          await saveData(); closeAll(); renderInventory(); return;
+        let migrated = 0;
+        for (const srcItem of d.items) {
+          if (existingIds.has(srcItem.id)) continue; // doublon ignoré
+          const newItem = { ...srcItem };
+          // Ancien format : photo base64 inline → migrer vers store photos
+          if (newItem.photo && !newItem.photoId) {
+            const pid = newPhotoId();
+            await photoSet(pid, newItem.photo);
+            newItem.photoId = pid;
+            newItem._photoCache = newItem.photo;
+            delete newItem.photo;
+            migrated++;
+          }
+          if (newItem.thumb && !newItem.thumbId) {
+            const tid = (newItem.photoId || newPhotoId()) + '_thumb';
+            await photoSet(tid, newItem.thumb);
+            newItem.thumbId = tid;
+            newItem._thumbCache = newItem.thumb;
+            delete newItem.thumb;
+          }
+          items.push(newItem);
+          existingIds.add(newItem.id);
         }
+        if (migrated > 0) console.log(`Import : ${migrated} photos migrées vers le store photos.`);
       }
+
+      // ── Importer les tenues ─────────────────────────────────────────
       if (d.outfits) {
-        outfits = { ...outfits, ...d.outfits };
+        Object.entries(d.outfits).forEach(([k, o]) => {
+          if (!outfits[k]) outfits[k] = o;
+        });
       }
-      // Réinitialiser les filtres actifs pour éviter un affichage vide
+
       activeInclTags = [];
       activeExclTags = [];
       await saveData();
@@ -1144,7 +1313,6 @@ document.getElementById('file-import').addEventListener('change', function() {
     }
   };
   reader.readAsText(f);
-  // Réinitialiser pour pouvoir réimporter le même fichier
   this.value = '';
 });
 
@@ -1168,10 +1336,18 @@ document.getElementById('file-change-photo').addEventListener('change', function
       };
       const item = items.find(i => i.id === currentId);
       if (!item) return;
-      item.photo = resizeImage(800);
-      item.thumb = resizeImage(200);
+      const hdData = resizeImage(800);
+      const thumbData = resizeImage(200);
+      item._photoCache = hdData;
+      item._thumbCache = thumbData;
       item._size = f.size;
-      document.getElementById('detail-photo').src = item.photo;
+      // Persister dans le store photos
+      const pid = item.photoId || newPhotoId();
+      const tid = item.thumbId || pid + '_thumb';
+      item.photoId = pid;
+      item.thumbId = tid;
+      photoSet(pid, hdData).then(() => photoSet(tid, thumbData));
+      document.getElementById('detail-photo').src = hdData;
       saveData().then(() => renderInventory());
     };
     img.src = e.target.result;
@@ -1234,7 +1410,7 @@ function renderInventory(){
       const topTag=leafTags[0]||'';
       const isSel=multiSelected.has(item.id);
       return `<div class="g-item${isSel?' selected-multi':''}" onclick="handleGridTap('${item.id}')" oncontextmenu="enterMultiSelect('${item.id}');return false;">
-        <img src="${item.thumb || item.photo}" loading="lazy" alt="">
+        <img src="${item._thumbCache||item._photoCache||''}" loading="lazy" alt="">
         ${hasneg?'<div class="g-item-neg"></div>':''}
       </div>`;
     }).join('')
@@ -1271,7 +1447,7 @@ async function clearFilters(){activeInclTags=[];activeExclTags=[];await saveData
 function openDetail(id){
   currentId=id;
   const item=items.find(i=>i.id===id);
-  document.getElementById('detail-photo').src=item.photo;
+  document.getElementById('detail-photo').src=item._photoCache||'';
   const firstWear=item.wearDates.length?new Date(Math.min(...item.wearDates)):null;
   const daysSince=firstWear?Math.round((Date.now()-firstWear)/86400000):null;
   const freq=(daysSince&&item.wears>1)?Math.round(daysSince/item.wears):null;
@@ -1294,7 +1470,7 @@ function openDetail(id){
     .filter(([pid])=>{const pi=items.find(i=>i.id===pid);if(!pi)return false;if(!pi.tags.includes('chaussures'))return true;return pi.tags.includes('talons')||pi.tags.includes('formel');})
     .sort((a,b)=>b[1]-a[1]).slice(0,6);
   const wwr=document.getElementById('worn-with-row'),wwl=document.getElementById('worn-with-lbl');
-  if(topCo.length){wwl.style.display='block';wwr.innerHTML=topCo.map(([pid])=>{const pi=items.find(i=>i.id===pid);return pi?`<img class="worn-with-thumb" src="${pi.photo}" onclick="openDetail('${pid}')" alt="">`:''}).join('');}
+  if(topCo.length){wwl.style.display='block';wwr.innerHTML=topCo.map(([pid])=>{const pi=items.find(i=>i.id===pid);return pi?`<img class="worn-with-thumb" src="${pi._photoCache||''}" onclick="openDetail('${pid}')" alt="">`:''}).join('');}
   else{wwl.style.display='none';wwr.innerHTML='';}
 // Navigation prev/next
   const allIds = filteredItems().map(i => i.id);
@@ -1398,7 +1574,7 @@ function renderCalendar(){
     const cardHtml = ([key,o]) => {
       const outfitHtml = o.snapshot
         ? `<img class="today-snapshot" src="${o.snapshot}" alt="tenue">`
-        : (o.pieces&&o.pieces.length ? `<div class="today-thumbs">${o.pieces.map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="today-thumb" src="${it.photo}" alt="">`:''}).join('')}</div>` : '');
+        : (o.pieces&&o.pieces.length ? `<div class="today-thumbs">${o.pieces.map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="today-thumb" src="${it._photoCache||''}" alt="">`:''}).join('')}</div>` : '');
       const weatherLine = formatOutfitWeather(o);
       const weatherHtml = o.city ? `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;margin-top:-5px;margin-bottom:10px;">📍 ${o.city}${weatherLine ? ' · ' + weatherLine : ''}</p>` : '';
       const hash=o.pieces.slice().sort().join('|');
@@ -1407,7 +1583,7 @@ function renderCalendar(){
       const curYear=new Date().getFullYear();
       const fmtOther=dd=>{const dt=new Date(dd+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};
       const alsoWornHtml = otherDates.length ? `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi portée le : ${[...new Set(otherDates)].map(fmtOther).join(' · ')}</p>` : '';
-      const piecesRow = (o.pieces&&o.pieces.length) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi.thumb||pi.photo}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);display:block;white-space:normal;line-height:1.2;">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o2=>o2!==t&&ancestorsOf(o2).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>` : '';
+      const piecesRow = (o.pieces&&o.pieces.length) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi._thumbCache||pi._photoCache||''}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);display:block;white-space:normal;line-height:1.2;">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o2=>o2!==t&&ancestorsOf(o2).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>` : '';
       return `<div class="today-outfit-card" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--surface);">
         ${weatherHtml}
         ${outfitHtml}
@@ -1454,7 +1630,7 @@ function renderCalendar(){
     html+=entries.length?entries.map(([key,o])=>{
       const[,m,day]=o.date.split('-');
       // afficher snapshot dans liste si dispo
-      const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
+      const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it._photoCache||''}" alt="">`:''}).join('');
       return `<div class="outfit-entry" onclick="goToTodayView('${o.date}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
     }).join(''):'<p class="empty" style="padding:1rem 0">aucune tenue ce mois</p>';
     el.innerHTML=html;return;
@@ -1510,7 +1686,7 @@ function renderCalendar(){
 
     if (calListGrid) {
       el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([key,o])=>{
-      const thumb=o.snapshot?o.snapshot:(o.pieces[0]?items.find(i=>i.id===o.pieces[0])?.photo:'');
+      const thumb=o.snapshot?o.snapshot:(o.pieces[0]?items.find(i=>i.id===o.pieces[0])?._photoCache:'');
       const dateLabel = !o.date ? '' : (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})();
       const clickAction = o.date ? `goToTodayView('${o.date}')` : `editOutfit('${key}')`;
       return `<div class="g-item g-item-outfit" onclick="${clickAction}"><img src="${thumb}" style="object-fit:cover;width:100%;height:100%;" alt="">${dateLabel?`<div class="g-item-overlay"><span class="g-item-tag">${dateLabel}</span></div>`:''}</div>`;
@@ -1518,7 +1694,7 @@ function renderCalendar(){
     }).join('') + `</div>`;
   }else {
       el.innerHTML=entries.map(([key,o])=>{
-        const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it.photo}" alt="">`:''}).join('');
+        const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it._thumbCache||it._photoCache||''}" alt="">`:''}).join('');
         const dtLbl = o.date ? (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})() : 'sans date';
         const clickLst = o.date ? `goToTodayView('${o.date}')` : `editOutfit('${key}')`;
         return `<div class="outfit-entry" onclick="${clickLst}"><span class="outfit-date">${dtLbl}</span><div class="outfit-thumbs">${thumb}</div></div>`;
@@ -1602,7 +1778,7 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
   document.getElementById('btn-del-outfit').style.display= key ? 'block' : 'none';
   
   document.getElementById('outfit-piece-selector').innerHTML=[...items].sort((a,b) => { const lastA = a.wearDates.length ? Math.max(...a.wearDates.map(d=>new Date(d))) : 0; const lastB = b.wearDates.length ? Math.max(...b.wearDates.map(d=>new Date(d))) : 0; return lastB - lastA; }).map(item=>
-    `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item.photo}" alt=""></div>`).join('');
+    `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item._photoCache||''}" alt=""></div>`).join('');
     document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => { const node = findNodeById(t, TAXONOMY); return `<option value="${node ? node.label : t}">`; }).join('');
   document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => `<option value="${t}">`).join('');
   
@@ -1647,7 +1823,7 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
       }
       res();
     };
-    img.src=item.photo;
+    img.src=item._photoCache||'';
   }));
   Promise.all(loadPieces).then(drawCanvas);
   setupCanvasEvents();open('ov-outfit');
@@ -1660,7 +1836,7 @@ function togglePiece(id){
   const cssHeight = cssWidth / 0.8;
   
   if(existing>=0){canvasPieces.splice(existing,1);document.getElementById('popt-'+id).classList.remove('on-canvas');}
-  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.32;const cx=cssWidth/2-size/2,cyTop=cssHeight*0.04,cyHaut=cssHeight*0.13-size/2,cyMid=cssHeight*0.25-size/2,cyLow=cssHeight*0.40-size/2,cyBot=cssHeight*0.52-size/2;let posX=cx,posY=cyMid;if(item.tags.includes('chaussures')){posX=cx;posY=cyBot;}else if(item.tags.includes('accessoires')){posX=cx+size*0.15;posY=cyBot-size*0.1;}else if(item.tags.includes('exterieur')||item.tags.includes('couche')){posX=cx-size*0.1;posY=cyTop;}else if(item.tags.includes('bas')||item.tags.includes('robe')||item.tags.includes('jupe')){posX=cx;posY=cyLow;}else if(item.tags.includes('une-piece')){posX=cx;posY=cyHaut;}else if(item.tags.includes('haut')){posX=cx;posY=cyHaut;}canvasPieces.push({id,img,x:posX,y:posY,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item.photo;document.getElementById('popt-'+id).classList.add('on-canvas');}
+  else{const item=items.find(i=>i.id===id);if(!item)return;const img=new Image();img.onload=()=>{const size=cssWidth*0.32;const cx=cssWidth/2-size/2,cyTop=cssHeight*0.04,cyHaut=cssHeight*0.13-size/2,cyMid=cssHeight*0.25-size/2,cyLow=cssHeight*0.40-size/2,cyBot=cssHeight*0.52-size/2;let posX=cx,posY=cyMid;if(item.tags.includes('chaussures')){posX=cx;posY=cyBot;}else if(item.tags.includes('accessoires')){posX=cx+size*0.15;posY=cyBot-size*0.1;}else if(item.tags.includes('exterieur')||item.tags.includes('couche')){posX=cx-size*0.1;posY=cyTop;}else if(item.tags.includes('bas')||item.tags.includes('robe')||item.tags.includes('jupe')){posX=cx;posY=cyLow;}else if(item.tags.includes('une-piece')){posX=cx;posY=cyHaut;}else if(item.tags.includes('haut')){posX=cx;posY=cyHaut;}canvasPieces.push({id,img,x:posX,y:posY,w:size,h:size,rot:0,selected:false});drawCanvas();};img.src=item._photoCache||'';document.getElementById('popt-'+id).classList.add('on-canvas');}
   const searchInput = document.getElementById('outfit-tag-filter');
   if (searchInput) {
       searchInput.value = '';
@@ -1696,27 +1872,25 @@ function drawCanvas(){
 }
   
 function filterOutfitPieces(query) {
-  const cleanQuery = query.toLowerCase().trim();
+  const cleanQuery = query.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const options = document.querySelectorAll('#outfit-piece-selector .piece-opt');
-  
   options.forEach(opt => {
     const itemId = opt.getAttribute('data-id');
-    // Si votre logique stocke les objets vêtements globaux dans un tableau (ex: `items`) :
-    const item = typeof items !== 'undefined' ? items.find(i => i.id == itemId) : null;
-    
-    if (!cleanQuery) {
-      opt.style.display = 'flex';
-    } else if (item && item.tags) {
-      const match = item.tags.some(t => { 
-        const node = findNodeById(t, TAXONOMY); 
-        const label = node ? node.label.toLowerCase() : t.toLowerCase(); 
-        return label.includes(cleanQuery) || t.includes(cleanQuery);
-      });
-      opt.style.display = match ? 'flex' : 'none';
-    } else {
-      // Sécurité par défaut si les objets ne sont pas encore chargés globalement
-      opt.style.display = 'block';
-    }
+    const item = items.find(i => i.id === itemId);
+    if (!cleanQuery) { opt.style.display = 'flex'; return; }
+    if (!item || !item.tags) { opt.style.display = 'none'; return; }
+    // Chercher uniquement dans les tags feuilles (pas les ancêtres propagés automatiquement)
+    // et comparer avec le label affiché dans la taxonomie, pas l'id technique
+    const match = item.tags.some(t => {
+      // Ignorer les tags qui sont des ancêtres d'autres tags de l'item (propagés auto)
+      const isAncestor = item.tags.some(other => other !== t && ancestorsOf(other).includes(t));
+      if (isAncestor) return false;
+      const node = findNodeById(t, TAXONOMY);
+      if (!node) return false;
+      const label = node.label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      return label.includes(cleanQuery);
+    });
+    opt.style.display = match ? 'flex' : 'none';
   });
 }
 
@@ -1771,10 +1945,14 @@ async function saveOutfitCanvas(){
     }
     if(!key) key = newOutfitKey();
     const existing = outfits[key];
+    const curTemp = weather && weather.data && weather.data.current
+      ? (weather.data.current.temperature_2m || weather.data.current.temperature || null)
+      : null;
     outfits[key] = {
       pieces: ids, snapshot: snapshot, layout: layout,
       date: d, noDate: false,
       weather: weather.data, city: weather.city,
+      weatherTemp: curTemp,
       addedAt: (existing && existing.addedAt) || Date.now()
     };
     ids.forEach(id => {
@@ -2040,8 +2218,30 @@ function scoreItem(item, colTypes) {
   // Couleurs : filtre "tous les items" — score bonus uniquement (éliminatoire si score=0 et seuil)
   let score = 0;
   for (let t of diceInclTags) {
-    if (item.tags.includes(t)) score++; // bonus peu importe la règle
+    if (item.tags.includes(t)) score++;
   }
+
+  // Point 4 — Bonus température : favoriser les vêtements portés à une température similaire
+  const curTemp = weather && weather.data && weather.data.current
+    ? (weather.data.current.temperature_2m || weather.data.current.temperature || null)
+    : null;
+  if (curTemp !== null && item.wearDates && item.wearDates.length) {
+    // Calculer la température moyenne aux dates où cet item a été porté
+    const temps = item.wearDates.map(dateStr => {
+      // Chercher si la météo de cette date est stockée dans la tenue
+      const o = Object.values(outfits).find(ot => ot.date === dateStr && ot.pieces && ot.pieces.includes(item.id));
+      return o && o.weatherTemp ? o.weatherTemp : null;
+    }).filter(t => t !== null);
+    if (temps.length) {
+      const avgTemp = temps.reduce((a,b)=>a+b,0) / temps.length;
+      const diff = Math.abs(curTemp - avgTemp);
+      if (diff <= 3) score += 3;       // température très proche → fort bonus
+      else if (diff <= 7) score += 2;  // proche
+      else if (diff <= 12) score += 1; // acceptable
+      // au-delà de 12° d'écart → pas de bonus
+    }
+  }
+
   return score;
 }
 
@@ -2139,7 +2339,7 @@ function renderDice() {
       <div class="dice-col-label">${col.label}</div>
       <div class="dice-item-wrap">
         ${item
-          ? `<img class="dice-item selected" src="${item.photo}" alt="" onclick="swapDiceCol('${col.id}')">`
+          ? `<img class="dice-item selected" src="${item._photoCache||''}" alt="" onclick="swapDiceCol('${col.id}')">`
           : `<div class="dice-item-empty" onclick="swapDiceCol('${col.id}')">+</div>`}
         ${item
           ? `<button class="dice-pin-btn${pinned ? ' pinned' : ''}" onclick="toggleDicePin('${col.id}')" title="${pinned ? 'Désépingler' : 'Épingler'}">${pinned ? '🖈' : '○'}</button>`
@@ -2467,8 +2667,8 @@ function lineChart(series, opts){
 
   // ── Labels de l'axe X : un label par mois ────────────────────────
   // On place le label au milieu de chaque mois
-  const W = window.innerWidth > 480 ? 440 : window.innerWidth - 40;
-  const H = 140, padL = 24, padB = 20, padT = 10, padR = 8;
+  const W = Math.min(window.innerWidth - 24, 500);
+  const H = 200, padL = 30, padB = 24, padT = 14, padR = 10;
   const gW = W - padL - padR, gH = H - padT - padB;
 
   // Fonction de conversion semaine → x
@@ -2532,14 +2732,35 @@ function lineChart(series, opts){
   // Ligne de base
   const baseline = `<line x1="${padL}" y1="${padT+gH}" x2="${padL+gW}" y2="${padT+gH}" stroke="currentColor" stroke-width="0.5" opacity=".2"/>`;
 
-  // Légende scrollable
+  // Légende scrollable et cliquable (cliquer pour masquer/afficher une courbe)
+  const chartId = 'lc_'+Math.random().toString(36).slice(2,7);
   const legend = series.map((s,i) =>
-    `<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;white-space:nowrap;">` +
+    `<span data-chart="${chartId}" data-idx="${i}" onclick="toggleChartSeries(this,'${chartId}',${i})" style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;white-space:nowrap;cursor:pointer;opacity:1;transition:opacity .2s;">` +
     `<span style="width:14px;height:3px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`
   ).join('');
 
-  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${baseline}${paths}${dots}${xLabels}</svg></div>` +
+  // Injecter les paths avec id pour pouvoir les masquer
+  const pathsWithId = renderData.map((vals, si) => {
+    const pts = vals.map((v, wi) => ({ x: xOf(wi), y: yOf(v) }));
+    const d = smoothPath(pts);
+    const dotsHtml = pts.map((pt, wi) => vals[wi] > 0
+      ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors[si]}" opacity="0.8" class="${chartId}_s${si}"/>`
+      : '').join('');
+    return `<path d="${d}" class="${chartId}_s${si}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>${dotsHtml}`;
+  }).join('');
+
+  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${baseline}${pathsWithId}${xLabels}</svg></div>` +
     `<div style="margin-top:4px;display:flex;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;">${legend}</div>`;
+}
+
+// Point 12 — Cliquer sur une légende pour masquer/afficher la série
+function toggleChartSeries(legendEl, chartId, idx){
+  const hidden = legendEl.getAttribute('data-hidden') === '1';
+  legendEl.setAttribute('data-hidden', hidden ? '0' : '1');
+  legendEl.style.opacity = hidden ? '1' : '0.35';
+  document.querySelectorAll('.'+chartId+'_s'+idx).forEach(el=>{
+    el.style.display = hidden ? '' : 'none';
+  });
 }
 
 function renderStats(mode){
@@ -2601,7 +2822,27 @@ function renderStats(mode){
       sorted[0]?`<div class="bar-row"><span class="bar-label">Le plus porté</span><span class="bar-val">${sorted[0].wears} ×</span></div>`:'',
     ].join(''));
     html+=section('origine (ports)', pieUsage(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
-    html+=section('couleur (ports)', pieUsage(['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
+    // Couleur portée : pondérer moins les chaussures, extérieur et accessoires (coeff 0.3)
+    html+=section('couleur (ports)', (()=>{
+      const COEFF={'chaussures':0.3,'exterieur':0.3,'accessoires':0.3};
+      const ids=['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'];
+      const labels=['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu'];
+      const counts=ids.map(id=>items.filter(i=>i.tags.includes(id)).reduce((s,it)=>{
+        const coeff=Object.entries(COEFF).find(([cat])=>it.tags.includes(cat));
+        return s+(it.wears*(coeff?coeff[1]:1));
+      },0));
+      const total=counts.reduce((a,b)=>a+b,0);
+      if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
+      const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9'};
+      let segs=[],autres=0;
+      ids.forEach((id,j)=>{if(!counts[j])return;const pct=counts[j]/total*100;if(pct<3)autres+=counts[j];else segs.push({label:labels[j],count:counts[j]});});
+      if(autres)segs.push({label:'Autres',count:autres});
+      const fb=chartColors(segs.length);const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
+      const R=70,CX=75,CY=75;let angle=-Math.PI/2,paths='';
+      segs.forEach((s,i)=>{const a=s.count/total*2*Math.PI;const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a);const lg=a>Math.PI?1:0;paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a;});
+      const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count.toFixed(0)}</span></div>`).join('');
+      return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
+    })());
     html+=section('type de vêtement (ports)', pieUsage(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
     html+=section('saison (ports)', pieUsage(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
     html+=section('matière (ports)', pieUsage(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],3,false,['accessoires','chaussures']));
@@ -2610,6 +2851,9 @@ function renderStats(mode){
     if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution des couleurs portées',lineChart(couleurSeries,{percent:true,stacked:false}));
     const saisonSeries=[{label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},{label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
     if(saisonSeries.length&&Object.keys(outfits).length) html+=section('évolution des saisons portées',lineChart(saisonSeries,{percent:true,stacked:false}));
+    // Évolution sport (nombre de ports par mois)
+    const sportItems=items.filter(i=>i.tags.includes('sport')&&i.wears>0);
+    if(sportItems.length&&Object.keys(outfits).length) html+=section('évolution sport (ports/mois)',lineChart([{label:'Sport',id:'sport'}],{percent:false,stacked:false}));
 
 // Talons, Formel & tags spéciaux
     if(Object.keys(outfits).length){
@@ -2764,34 +3008,70 @@ function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');
 async function exportData() {
   const dateStr = new Date().toISOString().split('T')[0];
 
-  // Export en trois fichiers séparés pour éviter le crash mémoire
-  const chunks = [
-    { name: `garderobe_items_1_${dateStr}.json`,    data: { items: items.slice(0, 100) } },
-    { name: `garderobe_items_2_${dateStr}.json`,    data: { items: items.slice(100, 200) } },
-    { name: `garderobe_items_3_${dateStr}.json`,    data: { items: items.slice(200) } },
-    { name: `garderobe_outfits_${dateStr}.json`,    data: { outfits } },
-  ].filter(c => {
-    // Ne pas générer un fichier vide
-    const d = c.data;
-    if (d.items && d.items.length === 0) return false;
-    if (d.outfits && Object.keys(d.outfits).length === 0) return false;
-    return true;
+  // Export léger : métadonnées uniquement (pas de base64) — un seul fichier, quelques Ko
+  const itemsSafe = items.map(it => {
+    const c = { ...it };
+    // Supprimer tout ce qui est photo inline ou cache
+    delete c.photo; delete c.thumb; delete c._photoCache; delete c._thumbCache;
+    return c;
+  });
+  // Les outfits snapshots (canvas) peuvent être lourds — on les allège aussi
+  const outfitsSafe = {};
+  Object.entries(outfits).forEach(([k, o]) => {
+    const os = { ...o };
+    delete os.snapshot; // le snapshot canvas sera recalculé si besoin
+    outfitsSafe[k] = os;
   });
 
-  for (let i = 0; i < chunks.length; i++) {
-    await new Promise(resolve => setTimeout(resolve, 600)); // pause entre chaque fichier
-    const blob = new Blob([JSON.stringify(chunks[i].data)], { type: 'application/json' });
+  const payload = JSON.stringify({ items: itemsSafe, outfits: outfitsSafe }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `garderobe_${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+  // Proposer l'export photos séparé (optionnel, lourd)
+  setTimeout(() => {
+    if (confirm(`Métadonnées exportées (${items.length} vêtements).\n\nVoulez-vous aussi exporter les photos ? (fichier lourd — peut prendre du temps)`)) {
+      exportPhotos(dateStr);
+    }
+  }, 500);
+}
+
+async function exportPhotos(dateStr) {
+  // Export des photos en plusieurs petits fichiers de ~50 items
+  const CHUNK = 50;
+  const total = items.length;
+  const nbChunks = Math.ceil(total / CHUNK);
+  for (let ci = 0; ci < nbChunks; ci++) {
+    const chunk = items.slice(ci * CHUNK, (ci + 1) * CHUNK);
+    const photoData = {};
+    for (const item of chunk) {
+      if (item.photoId) {
+        const d = await photoGet(item.photoId);
+        if (d) photoData[item.photoId] = d;
+      }
+      if (item.thumbId) {
+        const d = await photoGet(item.thumbId);
+        if (d) photoData[item.thumbId] = d;
+      }
+    }
+    const blob = new Blob([JSON.stringify({ photos: photoData })], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = chunks[i].name;
+    a.download = `garderobe_photos_${ci + 1}de${nbChunks}_${dateStr}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    await new Promise(r => setTimeout(r, 1500)); // pause entre chaque fichier
   }
-
-  alert(`Export terminé : ${chunks.length} fichiers téléchargés.\nPour restaurer, importez d'abord items_1, puis items_2, puis items_3, puis outfits.`);
+  alert(`Export photos terminé (${nbChunks} fichier(s)).\nPour restaurer les photos, importez chaque fichier photos_X séparément.`);
 }
 
 // ════════════════════════════════════════════════
@@ -2994,7 +3274,7 @@ async function optimizeDatabase() {
   let processed = 0;
   for (let item of items) {
     // Si l'objet n'a pas de miniature, ou si sa photo principale est trop lourde
-    if (!item.thumb || (item.photo && item.photo.length > 500000)) { 
+    if (!item._thumbCache || (item._photoCache && item._photoCache.length > 500000)) { 
       await new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
@@ -3012,7 +3292,7 @@ async function optimizeDatabase() {
           item.thumb = resizeImage(200); // Crée la nouvelle miniature
           resolve();
         };
-        img.src = item.photo;
+        img.src = item._photoCache||'';
       });
       processed++;
     }

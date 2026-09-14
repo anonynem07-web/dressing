@@ -1,4 +1,4 @@
-const CACHE = 'garderobe-v1';
+const CACHE = 'garderobe-v2';
 const FILES = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', e => {

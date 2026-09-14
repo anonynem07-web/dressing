@@ -1302,6 +1302,16 @@ document.getElementById('file-import').addEventListener('change', function() {
         });
       }
 
+      // ── Restaurer aussi la localisation / ville météo si absente localement,
+      //    et fusionner l'historique de lieux (anciens formats de sauvegarde complète) ──
+      if (d.weather && d.weather.city && !weather.city) {
+        weather = d.weather;
+      }
+      if (Array.isArray(d.locationHistory) && d.locationHistory.length) {
+        d.locationHistory.forEach(city => { if (!locationHistory.includes(city)) locationHistory.push(city); });
+        if (locationHistory.length > 8) locationHistory = locationHistory.slice(0, 8);
+      }
+
       activeInclTags = [];
       activeExclTags = [];
       await saveData();
@@ -1583,7 +1593,8 @@ function renderCalendar(){
       const curYear=new Date().getFullYear();
       const fmtOther=dd=>{const dt=new Date(dd+'T12:00:00');const yr=dt.getFullYear();return `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${yr!==curYear?' '+yr:''}`;};
       const alsoWornHtml = otherDates.length ? `<p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;">aussi portée le : ${[...new Set(otherDates)].map(fmtOther).join(' · ')}</p>` : '';
-      const piecesRow = (o.pieces&&o.pieces.length) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi._thumbCache||pi._photoCache||''}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"><span style="font-family:var(--mono);font-size:9px;color:var(--muted);display:block;white-space:normal;line-height:1.2;">${(()=>{const lf=pi.tags.filter(t=>!isRootOnly(t)&&!pi.tags.some(o2=>o2!==t&&ancestorsOf(o2).includes(t)));const n=findNodeById(lf[0]||'',TAXONOMY);return n?n.label:'';})()}</span></div>`:''}).join('')}</div>` : '';
+      // Point 8 — plus de libellé/description sous les vignettes des pièces dans la vue Tenue du jour
+      const piecesRow = (o.pieces&&o.pieces.length) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${o.pieces.map(pid=>{const pi=items.find(i=>i.id===pid);return pi?`<div onclick="openDetail('${pid}')" style="cursor:pointer;text-align:center;width:52px;"><img src="${pi._thumbCache||pi._photoCache||''}" style="width:52px;height:52px;border-radius:8px;object-fit:contain;background:var(--surface);display:block;"></div>`:''}).join('')}</div>` : '';
       return `<div class="today-outfit-card" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--surface);">
         ${weatherHtml}
         ${outfitHtml}
@@ -1742,8 +1753,9 @@ function formatOutfitWeather(o){
   if(!o||!o.weather||typeof o.weather!=='object') return '';
   const w=o.weather;
   const cw=w.current||w.current_weather||{};
-  const icon=WEATHER_ICONS_OUTFIT[cw.weather_code||cw.weathercode]||'🌡︎';
   const daily=w.daily;
+  const dailyCode=daily&&daily.weather_code&&daily.weather_code.length?daily.weather_code[0]:undefined;
+  const icon=WEATHER_ICONS_OUTFIT[cw.weather_code||cw.weathercode||dailyCode]||'🌡︎';
   let temp;
   if(daily&&daily.temperature_2m_max&&daily.temperature_2m_max.length) temp=Math.round(daily.temperature_2m_max[0]);
   else if(cw.temperature_2m!==undefined) temp=Math.round(cw.temperature_2m);
@@ -1780,7 +1792,6 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
   document.getElementById('outfit-piece-selector').innerHTML=[...items].sort((a,b) => { const lastA = a.wearDates.length ? Math.max(...a.wearDates.map(d=>new Date(d))) : 0; const lastB = b.wearDates.length ? Math.max(...b.wearDates.map(d=>new Date(d))) : 0; return lastB - lastA; }).map(item=>
     `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item._photoCache||''}" alt=""></div>`).join('');
     document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => { const node = findNodeById(t, TAXONOMY); return `<option value="${node ? node.label : t}">`; }).join('');
-  document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => `<option value="${t}">`).join('');
   
   canvas=document.getElementById('montage-canvas');
   const wrap=document.getElementById('canvas-wrap');
@@ -1871,9 +1882,26 @@ function drawCanvas(){
   });
 }
   
+// Point 10 — normalise un texte pour comparaison (minuscule, sans accents)
+function normLabel(s){ return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+
+// Point 10 — aplatit toute la taxonomie pour retrouver un nœud dont le libellé
+// correspond EXACTEMENT au terme recherché (utilisé pour ignorer les catégories filles)
+function flattenTaxonomy(nodes, out){
+  out = out || [];
+  nodes.forEach(n => { out.push(n); if (n.children) flattenTaxonomy(n.children, out); });
+  return out;
+}
+const TAXONOMY_FLAT = flattenTaxonomy(TAXONOMY);
+
 function filterOutfitPieces(query) {
-  const cleanQuery = query.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const cleanQuery = normLabel(query);
   const options = document.querySelectorAll('#outfit-piece-selector .piece-opt');
+  // Si le terme tapé correspond exactement au libellé d'une catégorie de la taxonomie,
+  // on ne veut retrouver QUE les pièces portant précisément cette catégorie,
+  // pas ses catégories filles (même si leur libellé contient le même mot, ex. "veste"
+  // ne doit pas ramener "Veste de costume" ou "Veste légère / boléro").
+  const exactNode = cleanQuery ? TAXONOMY_FLAT.find(n => normLabel(n.label) === cleanQuery) : null;
   options.forEach(opt => {
     const itemId = opt.getAttribute('data-id');
     const item = items.find(i => i.id === itemId);
@@ -1887,7 +1915,8 @@ function filterOutfitPieces(query) {
       if (isAncestor) return false;
       const node = findNodeById(t, TAXONOMY);
       if (!node) return false;
-      const label = node.label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      if (exactNode) return t === exactNode.id; // terme reconnu : catégorie filles exclues
+      const label = normLabel(node.label);
       return label.includes(cleanQuery);
     });
     opt.style.display = match ? 'flex' : 'none';
@@ -1935,7 +1964,9 @@ async function saveOutfitCanvas(){
   const layout = canvasPieces.map(p => ({id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot}));
   const dates = (window.currentOutfitDates && window.currentOutfitDates.length) ? window.currentOutfitDates : [outfitDay || fmtDate(today)];
 
-  dates.forEach(d => {
+  // Point 13 — utiliser la météo du JOUR de chaque tenue (et non celle du moment où l'on enregistre),
+  // pour que les tenues préparées à l'avance ou rattrapées après coup gardent une météo correcte.
+  for (const d of dates) {
     // Réutiliser la clé en cours d'édition seulement si on ne cible qu'une seule date
     let key = (window.editingOutfitKey && dates.length === 1) ? window.editingOutfitKey : null;
     // Sinon, si une tenue existe déjà pour cette date avec exactement les mêmes pièces, la mettre à jour plutôt que d'en dupliquer une nouvelle
@@ -1945,13 +1976,14 @@ async function saveOutfitCanvas(){
     }
     if(!key) key = newOutfitKey();
     const existing = outfits[key];
-    const curTemp = weather && weather.data && weather.data.current
-      ? (weather.data.current.temperature_2m || weather.data.current.temperature || null)
+    const dateWeather = await getWeatherForDate(d);
+    const curTemp = dateWeather && dateWeather.daily && dateWeather.daily.temperature_2m_max
+      ? Math.round(dateWeather.daily.temperature_2m_max[0])
       : null;
     outfits[key] = {
       pieces: ids, snapshot: snapshot, layout: layout,
       date: d, noDate: false,
-      weather: weather.data, city: weather.city,
+      weather: dateWeather || weather.data, city: weather.city,
       weatherTemp: curTemp,
       addedAt: (existing && existing.addedAt) || Date.now()
     };
@@ -1959,7 +1991,7 @@ async function saveOutfitCanvas(){
       const item = items.find(i => i.id === id);
       if(item && !item.wearDates.includes(d)) { item.wears++; item.wearDates.push(d); }
     });
-  });
+  }
 
   closeAll(); await saveData(); renderCalendar();
 }
@@ -2667,8 +2699,10 @@ function lineChart(series, opts){
 
   // ── Labels de l'axe X : un label par mois ────────────────────────
   // On place le label au milieu de chaque mois
-  const W = Math.min(window.innerWidth - 24, 500);
-  const H = 200, padL = 30, padB = 24, padT = 14, padR = 10;
+  // Point 3 — graphique agrandi et aéré pour plus de lisibilité (hauteur, marges,
+  // polices et lignes plus grandes qu'avant)
+  const W = Math.min(window.innerWidth - 24, 560);
+  const H = 280, padL = 34, padB = 28, padT = 16, padR = 12;
   const gW = W - padL - padR, gH = H - padT - padB;
 
   // Fonction de conversion semaine → x
@@ -2711,10 +2745,10 @@ function lineChart(series, opts){
     const pts = vals.map((v, wi) => ({ x: xOf(wi), y: yOf(v) }));
     // N'afficher que les points où il y a une valeur > 0
     const d = smoothPath(pts);
-    paths += `<path d="${d}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
+    paths += `<path d="${d}" fill="none" stroke="${colors[si]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
     // Points uniquement sur les semaines avec données
     pts.forEach((pt, wi) => {
-      if(vals[wi] > 0) dots += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors[si]}" opacity="0.8"/>`;
+      if(vals[wi] > 0) dots += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3" fill="${colors[si]}" opacity="0.85"/>`;
     });
   });
 
@@ -2725,18 +2759,29 @@ function lineChart(series, opts){
     if(wk.getMonth() !== lastLabelMonth){
       lastLabelMonth = wk.getMonth();
       const label = wk.toLocaleDateString('fr', {month:'short'});
-      xLabels += `<text x="${xOf(wi).toFixed(1)}" y="${H-3}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${label}</text>`;
+      xLabels += `<text x="${xOf(wi).toFixed(1)}" y="${H-6}" text-anchor="middle" font-family="monospace" font-size="10" fill="currentColor" opacity=".6">${label}</text>`;
     }
   });
+
+  // Point 3 — quadrillage horizontal avec valeurs sur l'axe Y, pour repérer les niveaux d'un coup d'œil
+  let yGrid = '';
+  const nSteps = 4;
+  for(let i = 0; i <= nSteps; i++){
+    const v = maxV * i / nSteps;
+    const y = yOf(v);
+    const label = percent ? `${Math.round(v)}%` : Math.round(v);
+    yGrid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL+gW}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="0.5" opacity="${i===0?.25:.12}"/>`;
+    yGrid += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="9" fill="currentColor" opacity=".55">${label}</text>`;
+  }
 
   // Ligne de base
   const baseline = `<line x1="${padL}" y1="${padT+gH}" x2="${padL+gW}" y2="${padT+gH}" stroke="currentColor" stroke-width="0.5" opacity=".2"/>`;
 
-  // Légende scrollable et cliquable (cliquer pour masquer/afficher une courbe)
+  // Légende scrollable et cliquable (cliquer pour masquer/afficher une courbe) — plus lisible et aérée
   const chartId = 'lc_'+Math.random().toString(36).slice(2,7);
   const legend = series.map((s,i) =>
-    `<span data-chart="${chartId}" data-idx="${i}" onclick="toggleChartSeries(this,'${chartId}',${i})" style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:10px;white-space:nowrap;cursor:pointer;opacity:1;transition:opacity .2s;">` +
-    `<span style="width:14px;height:3px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`
+    `<span data-chart="${chartId}" data-idx="${i}" onclick="toggleChartSeries(this,'${chartId}',${i})" style="display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;margin-right:14px;margin-bottom:6px;white-space:nowrap;cursor:pointer;opacity:1;transition:opacity .2s;">` +
+    `<span style="width:16px;height:4px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`
   ).join('');
 
   // Injecter les paths avec id pour pouvoir les masquer
@@ -2749,8 +2794,8 @@ function lineChart(series, opts){
     return `<path d="${d}" class="${chartId}_s${si}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>${dotsHtml}`;
   }).join('');
 
-  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${baseline}${pathsWithId}${xLabels}</svg></div>` +
-    `<div style="margin-top:4px;display:flex;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;">${legend}</div>`;
+  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${yGrid}${baseline}${pathsWithId}${xLabels}</svg></div>` +
+    `<div style="margin-top:8px;display:flex;flex-wrap:wrap;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;">${legend}</div>`;
 }
 
 // Point 12 — Cliquer sur une légende pour masquer/afficher la série
@@ -2995,6 +3040,55 @@ function renderWeatherDetails() {
     html+=`</div>`;
   }
   el.innerHTML=html;
+}
+
+// Point 13 — cache de géocodage (pour éviter de re-géocoder à chaque tenue enregistrée)
+let _geoCache = {};
+async function geocodeCity(city){
+  if(!city) return null;
+  if(_geoCache[city]) return _geoCache[city];
+  try{
+    const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=fr`);
+    const gd = await geo.json();
+    if(!gd.results || !gd.results.length) return null;
+    const {latitude, longitude} = gd.results[0];
+    _geoCache[city] = {latitude, longitude};
+    return _geoCache[city];
+  }catch(e){ return null; }
+}
+
+// Point 13 — récupère la météo réelle du JOUR CONCERNÉ par la tenue (passé, présent ou futur proche),
+// au lieu de toujours prendre la météo "du moment" (celle de la dernière modification de la tenue).
+// Réutilise les prévisions déjà chargées si la date y figure, sinon interroge l'API adaptée
+// (archives pour le passé, prévisions pour un jour à venir).
+async function getWeatherForDate(dateStr){
+  if(!weather.city || !dateStr) return null;
+  if(weather.data && weather.data.daily && weather.data.daily.time){
+    const idx = weather.data.daily.time.indexOf(dateStr);
+    if(idx !== -1){
+      const d = weather.data.daily;
+      return { daily: {
+        time: [dateStr],
+        temperature_2m_max: [d.temperature_2m_max[idx]],
+        temperature_2m_min: [d.temperature_2m_min[idx]],
+        weather_code: [d.weather_code[idx]],
+        precipitation_probability_max: d.precipitation_probability_max ? [d.precipitation_probability_max[idx]] : undefined
+      }};
+    }
+  }
+  try{
+    const geo = await geocodeCity(weather.city);
+    if(!geo) return null;
+    const todayStr = fmtDate(new Date());
+    const isPast = dateStr < todayStr;
+    const url = isPast
+      ? `https://archive-api.open-meteo.com/v1/archive?latitude=${geo.latitude}&longitude=${geo.longitude}&start_date=${dateStr}&end_date=${dateStr}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`
+      : `https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&start_date=${dateStr}&end_date=${dateStr}&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto`;
+    const r = await fetch(url);
+    const wd = await r.json();
+    if(!wd.daily || !wd.daily.temperature_2m_max || wd.daily.temperature_2m_max[0]==null) return null;
+    return { daily: wd.daily };
+  }catch(e){ return null; }
 }
 
 function setLocInput(city){document.getElementById('loc-input').value=city;}

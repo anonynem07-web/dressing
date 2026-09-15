@@ -692,12 +692,12 @@ label,
     <button class="btn btn-p btn-sm" onclick="optimizeDatabase()">optimiser</button>
   </div>
   <div class="row-between">
-    <div><div class="row-between-label">exporter</div><div class="row-between-sub">sauvegarde JSON complète</div></div>
+    <div><div class="row-between-label">exporter</div><div class="row-between-sub">données + photos, plusieurs fichiers</div></div>
     <button class="btn btn-s btn-sm" onclick="exportData()">exporter</button>
   </div>
   <div class="sep"></div>
   <div class="row-between">
-    <div><div class="row-between-label">importer</div><div class="row-between-sub">restaurer depuis JSON</div></div>
+    <div><div class="row-between-label">importer</div><div class="row-between-sub">restaurer depuis JSON — importez chaque fichier reçu à l'export</div></div>
     <button class="btn btn-s btn-sm" onclick="document.getElementById('file-import').click()">importer</button>
   </div>
   <div class="sep"></div>
@@ -3147,19 +3147,20 @@ async function exportData() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 
-  // Proposer l'export photos séparé (optionnel, lourd)
-  setTimeout(() => {
-    if (confirm(`Métadonnées exportées (${items.length} vêtements).\n\nVoulez-vous aussi exporter les photos ? (fichier lourd — peut prendre du temps)`)) {
-      exportPhotos(dateStr);
-    }
-  }, 500);
+  // Point critique — on enchaîne AUTOMATIQUEMENT sur l'export des photos, sans passer par
+  // une boîte de dialogue confirm() : sur mobile, ce type de popup est facilement manqué ou
+  // avalée juste après un téléchargement, et le résultat était un export "métadonnées seules"
+  // silencieux — donc des vêtements sans photo après réimport, sans qu'on s'en aperçoive avant
+  // d'avoir vidé le cache. Désormais les photos partent systématiquement, dans la foulée.
+  await new Promise(r => setTimeout(r, 700));
+  await exportPhotos(dateStr, items.length);
 }
 
-async function exportPhotos(dateStr) {
+async function exportPhotos(dateStr, nbVetementsMeta) {
   // Export des photos en plusieurs petits fichiers de ~50 items
   const CHUNK = 50;
   const total = items.length;
-  const nbChunks = Math.ceil(total / CHUNK);
+  const nbChunks = Math.ceil(total / CHUNK) || 1;
   for (let ci = 0; ci < nbChunks; ci++) {
     const chunk = items.slice(ci * CHUNK, (ci + 1) * CHUNK);
     const photoData = {};
@@ -3184,7 +3185,7 @@ async function exportPhotos(dateStr) {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     await new Promise(r => setTimeout(r, 1500)); // pause entre chaque fichier
   }
-  alert(`Export photos terminé (${nbChunks} fichier(s)).\nPour restaurer les photos, importez chaque fichier photos_X séparément.`);
+  alert(`Export terminé : 1 fichier de données (${nbVetementsMeta!=null?nbVetementsMeta:total} vêtement(s)) + ${nbChunks} fichier(s) de photos.\n\nImportant : pour tout restaurer, réimportez CHACUN de ces fichiers (le fichier "garderobe_..." et chaque "garderobe_photos_...") — aucun n'est optionnel.`);
 }
 
 // ════════════════════════════════════════════════

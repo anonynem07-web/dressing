@@ -16,6 +16,9 @@
   --neg:#1c1f1d;
   --r:12px; --rs:8px;
   --mono:'Courier New',Courier,monospace;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05), 0 2px 6px rgba(0,0,0,.05);
+  --shadow-md:0 3px 10px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 28px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.06);
 }
 
 /* THEMES */
@@ -166,7 +169,12 @@
   
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;overflow:hidden;background:var(--bg);}
-body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;font-size:16px;line-height:1.4;}
+body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;font-size:16px;line-height:1.4;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -5%, color-mix(in srgb, var(--surface) 55%, transparent), transparent),
+    radial-gradient(ellipse 700px 500px at 100% 15%, color-mix(in srgb, var(--accent) 8%, transparent), transparent),
+    var(--bg);
+}
 
 
 #affichage-central::-webkit-scrollbar, 
@@ -185,11 +193,14 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 #stats-global-btn{font-family:var(--mono);font-size:22px;background:none;border:none;cursor:pointer;color:var(--muted);padding:6px;transform:scale(1.2);}
 
 /* ── Tabs ── */
-#tabbar{flex-shrink:0;display:flex;align-items:center;padding:0 1rem;position:relative;margin-top:0;background: linear-gradient(90deg, var(--border) 0%, var(--border) calc(50% - 25px), transparent calc(50% - 25px), transparent calc(50% + 25px), var(--border) calc(50% + 25px), var(--border) 100%) bottom left / 100% 1px no-repeat;}
-.tab{font-family:Georgia,serif;font-weight:bold;font-size:18px;letter-spacing:.06em;color:var(--muted);padding:.65rem 0;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s;}
-.tab.active{color:var(--accent);border-bottom-color:transparent;}
-#tab-sep{flex:1;display:flex;justify-content:center;}
-#dice-btn{font-size:33px;background:var(--bg);border:1px solid var(--border);border-radius:50%;cursor:pointer;padding:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text);position:absolute;left:50%;transform:translate(-50%, -50%);top:50%;z-index:10;}
+#tabbar{flex-shrink:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;height:52px;padding:0 1rem;position:relative;margin-top:0;background: linear-gradient(90deg, var(--border) 0%, var(--border) calc(50% - 25px), transparent calc(50% - 25px), transparent calc(50% + 25px), var(--border) calc(50% + 25px), var(--border) 100%) bottom left / 100% 1px no-repeat;}
+.tab{font-family:Georgia,serif;font-weight:bold;font-size:18px;letter-spacing:.06em;color:var(--muted);padding:0;border:none;background:none;border-bottom:2px solid transparent;cursor:pointer;transition:color .15s, border-color .15s;display:flex;align-items:center;height:100%;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+#tab-inv{justify-self:start;}
+#tab-cal{justify-self:end;}
+#tab-sep{display:flex;justify-content:center;align-items:center;height:100%;}
+#dice-btn{background:var(--bg);border:1px solid var(--border);border-radius:50%;cursor:pointer;padding:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text);z-index:10;box-shadow:var(--shadow-sm);flex-shrink:0;}
+#dice-btn svg{display:block;width:22px;height:22px;}
 
 /* ── Screens ── */
 #screens{flex:1;overflow:hidden;position:relative;}
@@ -202,16 +213,17 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 #filter-bar{margin-bottom:.75rem;}
 .filter-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
 .filter-scroll::-webkit-scrollbar{display:none;}
-.f-pill{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;background:var(--surface);color:var(--text);border:none;cursor:pointer;white-space:nowrap;flex-shrink:0;}
-.f-pill.active{background:var(--accent);color:var(--bg);}
-.f-pill.neg-active{background:var(--neg);color:var(--bg);}
+.f-pill{font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:20px;background:var(--surface);color:var(--text);border:1px solid color-mix(in srgb, var(--border) 12%, transparent);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:box-shadow .12s ease;}
+.f-pill.active{background:var(--accent);color:var(--bg);border-color:transparent;box-shadow:var(--shadow-sm);}
+.f-pill.neg-active{background:var(--neg);color:var(--bg);border-color:transparent;}
 
 /* ── Grid ── */
-#wardrobe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
-.g-item{aspect-ratio:1;border-radius:var(--rs);overflow:hidden;cursor:pointer;background:var(--surface);position:relative;}
+#wardrobe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.g-item{aspect-ratio:1;border-radius:var(--rs);overflow:hidden;cursor:pointer;background:var(--surface);position:relative;box-shadow:var(--shadow-sm);border:1px solid color-mix(in srgb, var(--border) 12%, transparent);transition:transform .12s ease, box-shadow .12s ease;}
+.g-item:active{transform:scale(.96);box-shadow:var(--shadow-sm);}
 .g-item.selected-multi::after{content:'✓';position:absolute;inset:0;background:color-mix(in srgb, var(--accent) 60%, transparent);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;font-family:var(--mono);}
 .g-item-outfit{aspect-ratio:0.8;}
-.g-item img{width:100%;height:100%;object-fit:contain;display:block;padding:3px;}
+.g-item img{width:100%;height:100%;object-fit:contain;display:block;padding:5px;}
 .g-item-overlay{position:absolute;bottom:0;left:0;right:0;padding:3px 4px;background:linear-gradient(transparent,var(--bg));}
 .g-item-tag{font-family:var(--mono);font-size:9px;color:var(--text);}
 
@@ -231,14 +243,13 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .cal-day.today{background:var(--accent);color:var(--bg)!important;}
 .cal-day.has-outfit::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:12px;background:var(--accent);}
 .cal-day.today.has-outfit::after{background:var(--bg);}
-.outfit-entry{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;}
-.outfit-entry:last-child{border-bottom:none;}
+.outfit-entry{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer;}
 .outfit-date{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:38px;}
 .outfit-thumbs{display:flex;gap:3px;}
 .outfit-thumb{width:36px;height:36px;border-radius:5px;object-fit:contain;background:var(--surface);}
 
 /* ── Today view ── */
-.today-outfit-area{background:var(--surface);border-radius:var(--r);padding:1rem;margin-bottom:1rem;border:1px solid var(--border);}
+.today-outfit-area{background:var(--surface);border-radius:var(--r);padding:1rem;margin-bottom:1rem;border:1px solid color-mix(in srgb, var(--border) 15%, transparent);box-shadow:var(--shadow-md);}
 .today-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;}
 .today-nav-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:2px 8px;line-height:1;}
 .today-label{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:center;flex:1;}var(--bg)
@@ -247,22 +258,24 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .today-thumb{width:56px;height:56px;border-radius:8px;object-fit:contain;background:var(--surface);}
 
 /* ── FAB ── */
-#fab{position:fixed;bottom:1.5rem;right:1rem;width:48px;height:48px;border-radius:var(--r);background:var(--accent);color:var(--bg);border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px var(--bg);z-index:50;}
+#fab{position:fixed;bottom:1.5rem;right:1rem;width:52px;height:52px;border-radius:var(--r);background:var(--accent);color:var(--bg);border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);z-index:50;transition:transform .12s ease;}
+#fab:active{transform:scale(.93);}
 
 /* ── Overlays ── */
 .overlay{display:none;position:fixed;inset:0;background:var(--bg);z-index:100;align-items:flex-end;justify-content:center;}
 .overlay.open{display:flex;}
-.sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:1.25rem 1rem 2rem;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;}
+.sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:1.25rem 1rem 2rem;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;box-shadow:var(--shadow-lg);}
 .sheet.tall{max-height:96vh;}
 .sheet-handle{width:36px;height:3px;background:var(--border);border-radius:2px;margin:0 auto 1rem;}
 .sheet-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:18px;color:var(--muted);cursor:pointer;line-height:1;padding:4px;opacity:.6;}
 .sheet-close:hover{opacity:1;}
-.sheet h2{font-size:20px;font-weight:bold;font-style:normal;margin-bottom:.875rem;color:var(--text);}
+.sheet h2{font-family:Georgia,serif;font-size:21px;font-weight:bold;font-style:italic;letter-spacing:.01em;margin-bottom:.6rem;color:var(--text);position:relative;padding-bottom:.5rem;}
+.sheet h2::after{content:'';position:absolute;left:0;bottom:0;width:30px;height:2px;background:var(--accent);}
 
-/* Correctifs de fond pour les tenues, c'est un peu forcer la main */
-.outfit-entry { background: var(--surface); padding: 10px; border-radius: var(--rs); margin-bottom: 6px; border: none; }
-.cal-grid { background: var(--surface); padding: 6px; border-radius: var(--r); }
-.today-outfit-area { background: var(--bg); border: 1px solid var(--border); }
+/* Correctifs de fond pour les tenues */
+.outfit-entry { background: var(--surface); padding: 10px; border-radius: var(--rs); margin-bottom: 8px; border: 1px solid color-mix(in srgb, var(--border) 10%, transparent); box-shadow: var(--shadow-sm); }
+.cal-grid { background: var(--surface); padding: 8px; border-radius: var(--r); box-shadow: var(--shadow-sm); }
+.today-outfit-area { background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 15%, transparent); }
 
 /* ── Buttons ── */
 .btn{width:100%;padding:11px;border-radius:var(--rs);font-family:var(--mono);font-size:11px;letter-spacing:.05em;cursor:pointer;margin-bottom:6px;text-transform:uppercase;}
@@ -306,14 +319,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
     font-size: 12px; 
     font-weight: bold;
 }
-.tab { color: var(--text); }
 .tab.active { color: var(--accent); }
-#dice-btn { 
-    background: var(--bg) !important; 
-    color: var(--text) !important;
-    border: none !important; 
-    box-shadow: none !important; 
-}
 
 /* ── Detail ── */
 .detail-photo{width:100%;aspect-ratio:1;object-fit:contain;border-radius:var(--r);margin-bottom:.875rem;background:var(--bg);}
@@ -346,8 +352,8 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 .piece-opt.on-canvas{border-color:var(--accent);}
 
 /* ── Stats ── */
-.stats-section{margin-bottom:1.25rem;}
-.stats-section h3{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
+.stats-section{margin-bottom:1rem;background:var(--surface);border-radius:var(--r);padding:.9rem 1rem 1.1rem;box-shadow:var(--shadow-sm);border:1px solid color-mix(in srgb, var(--border) 10%, transparent);}
+.stats-section h3{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:.7rem;padding-bottom:.4rem;border-bottom:1px solid color-mix(in srgb, var(--border) 14%, transparent);}
 .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
 .bar-label{font-family:var(--mono);font-size:11px;color:var(--text);min-width:90px;flex-shrink:0;}
 .bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
@@ -365,6 +371,13 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 
 /* ── Misc ── */
 .empty{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;padding:3rem 1rem;}
+.empty-state{text-align:center;padding:3rem 1.5rem;}
+.empty-state.compact{padding:1.5rem 1rem;}
+.empty-state .es-icon{font-size:34px;margin-bottom:.9rem;opacity:.7;}
+.empty-state.compact .es-icon{font-size:26px;margin-bottom:.5rem;}
+.empty-state .es-title{font-family:Georgia,serif;font-weight:bold;font-style:italic;font-size:17px;letter-spacing:.01em;color:var(--text);margin-bottom:.3rem;}
+.empty-state.compact .es-title{font-size:14px;}
+.empty-state .es-sub{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6;}
 .section-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;}
 input[type=file]{display:none;}
 .sep{height:1px;background:var(--border);margin:.75rem 0;}
@@ -376,7 +389,6 @@ input[type=file]{display:none;}
 
 .g-item-tag,
 .f-pill,
-.tab,
 .cal-head,
 .cal-day,
 .section-lbl,
@@ -384,7 +396,10 @@ label,
 .input,
 .btn,
 .stat-lbl {font-size: 12px;}
-.sheet h2 {font-size: 20px;}
+/* Titres : on les fait volontairement échapper au tassement uniforme ci-dessus,
+   pour qu'ils gardent leur rôle de titre (et non de simple texte utilitaire) */
+.tab {font-size: 19px;}
+.sheet h2 {font-size: 21px;}
 
 /*MODE NUIT*/
 :root[data-mode="dark"]{
@@ -424,7 +439,7 @@ label,
 
 <div id="tabbar">
   <button class="tab active" id="tab-inv" onclick="switchTab('inv')">Garde-robe</button>
-  <div id="tab-sep"><button id="dice-btn" title="Générer une tenue" onclick="openDice()">⚄</button></div>
+  <div id="tab-sep"><button id="dice-btn" title="Générer une tenue" onclick="openDice()"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8" cy="16" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg></button></div>
   <button class="tab" id="tab-cal" onclick="switchTab('cal')">Tenues</button>
 </div>
 
@@ -1424,7 +1439,7 @@ function renderInventory(){
         ${hasneg?'<div class="g-item-neg"></div>':''}
       </div>`;
     }).join('')
-    :`<div class="empty" style="grid-column:1/-1">${items.length?'aucun résultat':'aucun vêtement — appuyez sur +'}</div>`;
+    :`<div style="grid-column:1/-1">${items.length?emptyState('🔍','Aucun résultat','essayez un autre filtre ou une autre recherche'):emptyState('🧺','Votre garde-robe est vide','appuyez sur + pour ajouter votre premier vêtement')}</div>`;
 }
 
 function handleGridTap(id){
@@ -1609,7 +1624,7 @@ function renderCalendar(){
 
     const cardsHtml = dayOutfits.length
       ? dayOutfits.map(cardHtml).join('')
-      : `<p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:.75rem;">aucune tenue enregistrée</p>`;
+      : emptyState('👗','Rien de prévu','composez une tenue pour ce jour',true);
 
     el.innerHTML=`<div class="today-outfit-area">
       <div class="today-nav">
@@ -1643,7 +1658,7 @@ function renderCalendar(){
       // afficher snapshot dans liste si dispo
       const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it._photoCache||''}" alt="">`:''}).join('');
       return `<div class="outfit-entry" onclick="goToTodayView('${o.date}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
-    }).join(''):'<p class="empty" style="padding:1rem 0">aucune tenue ce mois</p>';
+    }).join(''):emptyState('📅','Aucune tenue ce mois-ci',null,true);
     el.innerHTML=html;return;
   }
 
@@ -1693,7 +1708,7 @@ function renderCalendar(){
     });
 
 
-    if (!entries.length) { el.innerHTML='<p class="empty">aucune tenue trouvée</p>'; return; }
+    if (!entries.length) { el.innerHTML=emptyState('🔍','Aucune tenue trouvée','essayez une autre recherche',true); return; }
 
     if (calListGrid) {
       el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([key,o])=>{
@@ -2815,7 +2830,7 @@ function renderStats(mode){
   document.getElementById('btn-stat-usage').className = 'btn ' + (mode==='usage'?'btn-p':'btn-s');
   document.getElementById('btn-stat-inv').className = 'btn ' + (mode==='inv'?'btn-p':'btn-s');
   const el=document.getElementById('stats-content');
-  if(!items.length){el.innerHTML='<p class="empty">aucune donnée</p>';return;}
+  if(!items.length){el.innerHTML=emptyState('📊','Pas encore de statistiques','ajoutez des vêtements et des tenues pour voir vos habitudes se dessiner');return;}
 
   // Helpers
   const pieInv = (ids, labels, minPct=5, noOther=false, exclude=null) => {
@@ -2989,6 +3004,10 @@ function renderStats(mode){
   el.innerHTML=html;
 }
 
+// Petit état vide plus accueillant (icône + titre + sous-texte) plutôt qu'une simple ligne grise
+function emptyState(icon,title,sub,compact){
+  return `<div class="empty-state${compact?' compact':''}"><div class="es-icon">${icon}</div><div class="es-title">${title}</div>${sub?`<div class="es-sub">${sub}</div>`:''}</div>`;
+}
 function section(title,content){return `<div class="stats-section"><h3>${title}</h3>${content}</div>`;}
 function barSection(title,ids,labels){
   const counts = ids.map(function(id) { return items.filter(function(i) { return i.tags.includes(id); }).length; });

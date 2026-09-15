@@ -1323,17 +1323,20 @@ document.getElementById('file-import').addEventListener('change', function() {
         for (const srcItem of d.items) {
           if (existingIds.has(srcItem.id)) continue; // doublon ignoré
           const newItem = { ...srcItem };
-          // Ancien format : photo base64 inline → migrer vers store photos
-          if (newItem.photo && !newItem.photoId) {
-            const pid = newPhotoId();
+          // Restaurer la photo (inline dans le fichier, format actuel) dans le store IndexedDB.
+          // Important : on le fait même si photoId est déjà renseigné — après un vidage de cache,
+          // l'IndexedDB est vide, donc la référence photoId ne pointe plus vers rien : il faut
+          // réécrire la donnée elle-même, pas seulement faire confiance à la référence existante.
+          if (newItem.photo) {
+            const pid = newItem.photoId || newPhotoId();
             await photoSet(pid, newItem.photo);
             newItem.photoId = pid;
             newItem._photoCache = newItem.photo;
             delete newItem.photo;
             migrated++;
           }
-          if (newItem.thumb && !newItem.thumbId) {
-            const tid = (newItem.photoId || newPhotoId()) + '_thumb';
+          if (newItem.thumb) {
+            const tid = newItem.thumbId || ((newItem.photoId || newPhotoId()) + '_thumb');
             await photoSet(tid, newItem.thumb);
             newItem.thumbId = tid;
             newItem._thumbCache = newItem.thumb;

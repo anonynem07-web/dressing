@@ -692,12 +692,12 @@ label,
     <button class="btn btn-p btn-sm" onclick="optimizeDatabase()">optimiser</button>
   </div>
   <div class="row-between">
-    <div><div class="row-between-label">exporter</div><div class="row-between-sub">données + photos, plusieurs fichiers</div></div>
-    <button class="btn btn-s btn-sm" onclick="exportData()">exporter</button>
+    <div><div class="row-between-label">exporter</div><div class="row-between-sub">un seul fichier, photos incluses</div></div>
+    <button class="btn btn-s btn-sm" id="export-btn" onclick="exportData()">exporter</button>
   </div>
   <div class="sep"></div>
   <div class="row-between">
-    <div><div class="row-between-label">importer</div><div class="row-between-sub">restaurer depuis JSON — importez chaque fichier reçu à l'export</div></div>
+    <div><div class="row-between-label">importer</div><div class="row-between-sub">restaurer depuis JSON</div></div>
     <button class="btn btn-s btn-sm" onclick="document.getElementById('file-import').click()">importer</button>
   </div>
   <div class="sep"></div>
@@ -831,7 +831,7 @@ const TAXONOMY = [
     {id:'brun',label:'Brun',children:[{id:'taupe',label:'Taupe'}]},
     {id:'bleu',label:'Bleu',children:[{id:'bleu-marine',label:'Bleu marine'},{id:'bleu-ciel',label:'Bleu ciel'}]},
     {id:'vert',label:'Vert',children:[{id:'kaki',label:'Kaki'},{id:'turquoise',label:'Turquoise'}]},
-    {id:'jaune',label:'Jaune',children:[{id:'beige',label:'Beige'}]},{id:'orange',label:'Orange'},
+    {id:'jaune',label:'Jaune',children:[{id:'beige',label:'Beige'}]},{id:'orange',label:'Orange',children:[{id:'corail',label:'Corail'}]},
     {id:'rouge',label:'Rouge',children:[{id:'bordeaux',label:'Bordeaux'}]},
     {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
     {id:'metallique',label:'Métallique',children:[{id:'dore',label:'Doré'},{id:'argente',label:'Argenté'}]},
@@ -877,6 +877,41 @@ buildParents(TAXONOMY,null);
 function ancestorsOf(id){const r=[];let c=parentOf[id];while(c){r.push(c);c=parentOf[c];}return r;}
 function isNegTag(id){let c=id;while(c){if(c==='etat'||c==='taille')return true;c=parentOf[c];}return false;}
 function isRootOnly(id){const n=TAXONOMY.find(x=>x.id===id);return n&&n.rootOnly;}
+
+// Point 1 — certaines nuances comptent pour DEUX couleurs à la fois dans les statistiques
+// (ex. Corail = à la fois Orange, sa catégorie réelle dans l'arbre, et Rose implicitement ;
+// Turquoise = à la fois Vert, sa catégorie réelle, et Bleu implicitement), sans pour autant
+// apparaître à deux endroits différents dans l'arbre de taxonomie.
+const COLOR_SPLIT = { corail: ['orange','rose'], turquoise: ['vert','bleu'] };
+
+// Point 3 — pour une catégorie de statistique donnée (liste d'ids "sommet", ex. les couleurs
+// principales), calcule la part (entre 0 et 1) attribuée à chacun de ces ids pour un item :
+// si l'item a plusieurs tags distincts de cette catégorie (ex. deux couleurs différentes), leur
+// poids est réparti proportionnellement entre eux plutôt que compté intégralement pour chacun.
+function categoryShares(item, ids){
+  // Tags "feuilles" de l'item (pas les ancêtres propagés automatiquement) — chacun d'eux compte
+  // comme une sélection distincte, jamais une sous-catégorie ET sa catégorie mère ensemble.
+  const leaves = item.tags.filter(t => !item.tags.some(other => other !== t && ancestorsOf(other).includes(t)));
+  const byLeaf = {};
+  leaves.forEach(t=>{
+    if(COLOR_SPLIT[t]){
+      const impliedIds = COLOR_SPLIT[t].filter(cid=>ids.includes(cid));
+      if(impliedIds.length) byLeaf[t]=impliedIds;
+      return;
+    }
+    let cur = t;
+    while(cur && !ids.includes(cur)) cur = parentOf[cur];
+    if(cur) byLeaf[t]=[cur];
+  });
+  const leafKeys = Object.keys(byLeaf);
+  if(!leafKeys.length) return null;
+  const shares = {};
+  leafKeys.forEach(t=>{
+    const per = (1/leafKeys.length) / byLeaf[t].length;
+    byLeaf[t].forEach(id=>{ shares[id]=(shares[id]||0)+per; });
+  });
+  return shares;
+}
 
 /* COLONNES */
 
@@ -1439,7 +1474,7 @@ function renderInventory(){
         ${hasneg?'<div class="g-item-neg"></div>':''}
       </div>`;
     }).join('')
-    :`<div style="grid-column:1/-1">${items.length?emptyState('🍂','Aucun résultat','essayez un autre filtre ou une autre recherche'):emptyState('🪽','Votre garde-robe est vide.','appuyez sur + pour ajouter votre premier vêtement')}</div>`;
+    :`<div style="grid-column:1/-1">${items.length?emptyState('🍂','Aucun résultat','essayez un autre filtre ou une autre recherche'):emptyState('🍃','Votre garde-robe est vide','appuyez sur + pour ajouter votre premier vêtement')}</div>`;
 }
 
 function handleGridTap(id){
@@ -1480,8 +1515,10 @@ function openDetail(id){
     <div class="stat-cell"><div class="stat-num">${item.wears}</div><div class="stat-lbl">ports</div></div>
     <div class="stat-cell"><div class="stat-num">${freq?freq+'j':'—'}</div><div class="stat-lbl">fréquence</div></div>
     <div class="stat-cell"><div class="stat-num">${item.wearDates.length?new Date(Math.max(...item.wearDates.map(d=>new Date(d+'T12:00:00').getTime()))).toLocaleDateString('fr',{day:'numeric',month:'short'}):'—'}</div><div class="stat-lbl">dernier port</div></div>`;
-  // afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres)
-  const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t)));
+  // afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres),
+  // et Point 2 — sans la couleur ni le type de vêtement, déjà visibles ailleurs sur la fiche
+  const rootCategoryOf=t=>{const a=ancestorsOf(t);return a.length?a[a.length-1]:t;};
+  const leafTags=item.tags.filter(t=>!isRootOnly(t)&&!item.tags.some(o=>o!==t&&ancestorsOf(o).includes(t))&&!['couleur','type'].includes(rootCategoryOf(t)));
   document.getElementById('detail-tags-display').innerHTML=leafTags.map(t=>{
     const node = findNodeById(t, TAXONOMY);
     const label = node ? node.label : t;
@@ -1624,7 +1661,7 @@ function renderCalendar(){
 
     const cardsHtml = dayOutfits.length
       ? dayOutfits.map(cardHtml).join('')
-      : emptyState('🍃','Rien de prévu','composez une tenue pour ce jour',true);
+      : emptyState('🪽','Rien de prévu','composez une tenue pour ce jour',true);
 
     el.innerHTML=`<div class="today-outfit-area">
       <div class="today-nav">
@@ -2837,8 +2874,14 @@ function renderStats(mode){
     // Camembert basé sur la possession (tous items, pas de filtrage par wears)
     const excludeList = exclude ? (Array.isArray(exclude) ? exclude : [exclude]) : [];
     const pool = excludeList.length ? items.filter(i => !excludeList.some(ex => i.tags.includes(ex))) : items;
-    const counts = ids.map(id => pool.filter(i => i.tags.includes(id)).length);
-    const sansDataInv = noOther ? 0 : pool.filter(i => !ids.some(id => i.tags.includes(id))).length;
+    // Point 3 — répartition proportionnelle entre tags distincts d'une même catégorie
+    const counts = ids.map(()=>0);
+    let sansDataInv = 0;
+    pool.forEach(i=>{
+      const shares = categoryShares(i, ids);
+      if(!shares){ if(!noOther) sansDataInv += 1; return; }
+      ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]; });
+    });
     const total = counts.reduce((a,b)=>a+b,0) + sansDataInv;
     if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
     let segs=[], autres=sansDataInv;
@@ -2856,8 +2899,14 @@ function renderStats(mode){
     // Camembert basé sur le nombre de ports (wears des items portés)
     const excludeList = exclude ? (Array.isArray(exclude) ? exclude : [exclude]) : [];
     const pool = excludeList.length ? items.filter(i => !excludeList.some(ex => i.tags.includes(ex))) : items;
-    const counts = ids.map(id => pool.filter(i => i.tags.includes(id)).reduce((s,i)=>s+i.wears,0));
-    const sansDataUsage = noOther ? 0 : pool.filter(i => !ids.some(id => i.tags.includes(id))).reduce((s,i)=>s+i.wears,0);
+    // Point 3 — répartition proportionnelle entre tags distincts d'une même catégorie
+    const counts = ids.map(()=>0);
+    let sansDataUsage = 0;
+    pool.forEach(i=>{
+      const shares = categoryShares(i, ids);
+      if(!shares){ if(!noOther) sansDataUsage += i.wears; return; }
+      ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]*i.wears; });
+    });
     const total = counts.reduce((a,b)=>a+b,0) + sansDataUsage;
     if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
     let segs=[], autres=sansDataUsage;
@@ -2887,10 +2936,15 @@ function renderStats(mode){
       const COEFF={'chaussures':0.3,'exterieur':0.3,'accessoires':0.3};
       const ids=['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'];
       const labels=['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu'];
-      const counts=ids.map(id=>items.filter(i=>i.tags.includes(id)).reduce((s,it)=>{
-        const coeff=Object.entries(COEFF).find(([cat])=>it.tags.includes(cat));
-        return s+(it.wears*(coeff?coeff[1]:1));
-      },0));
+      // Point 3 — répartition proportionnelle entre couleurs distinctes d'un même vêtement
+      const counts=ids.map(()=>0);
+      items.forEach(it=>{
+        const shares=categoryShares(it, ids);
+        if(!shares) return;
+        const coeffEntry=Object.entries(COEFF).find(([cat])=>it.tags.includes(cat));
+        const coeff=coeffEntry?coeffEntry[1]:1;
+        ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]*it.wears*coeff; });
+      });
       const total=counts.reduce((a,b)=>a+b,0);
       if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
       const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9'};
@@ -3118,74 +3172,50 @@ function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');
 // ════════════════════════════════════════════════
 // EXPORT / IMPORT / CLEAR
 // ════════════════════════════════════════════════
+// Point critique — l'export était auparavant scindé en plusieurs fichiers téléchargés
+// automatiquement à la suite (métadonnées, puis photos par lots de 50). Sur mobile
+// (Chrome, Samsung Internet...), un site ne peut déclencher qu'UN SEUL téléchargement
+// automatique par interaction utilisateur : les téléchargements suivants, non liés à un
+// nouveau geste de l'utilisateur, sont silencieusement bloqués par le navigateur — sans
+// message clair. C'est ce qui provoquait la perte des photos, même une fois le popup de
+// confirmation supprimé. L'export tient donc désormais dans UN SEUL fichier, en un seul
+// téléchargement, photos incluses.
 async function exportData() {
   const dateStr = new Date().toISOString().split('T')[0];
-
-  // Export léger : métadonnées uniquement (pas de base64) — un seul fichier, quelques Ko
-  const itemsSafe = items.map(it => {
-    const c = { ...it };
-    // Supprimer tout ce qui est photo inline ou cache
-    delete c.photo; delete c.thumb; delete c._photoCache; delete c._thumbCache;
-    return c;
-  });
-  // Les outfits snapshots (canvas) peuvent être lourds — on les allège aussi
-  const outfitsSafe = {};
-  Object.entries(outfits).forEach(([k, o]) => {
-    const os = { ...o };
-    delete os.snapshot; // le snapshot canvas sera recalculé si besoin
-    outfitsSafe[k] = os;
-  });
-
-  const payload = JSON.stringify({ items: itemsSafe, outfits: outfitsSafe }, null, 2);
-  const blob = new Blob([payload], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `garderobe_${dateStr}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-
-  // Point critique — on enchaîne AUTOMATIQUEMENT sur l'export des photos, sans passer par
-  // une boîte de dialogue confirm() : sur mobile, ce type de popup est facilement manqué ou
-  // avalée juste après un téléchargement, et le résultat était un export "métadonnées seules"
-  // silencieux — donc des vêtements sans photo après réimport, sans qu'on s'en aperçoive avant
-  // d'avoir vidé le cache. Désormais les photos partent systématiquement, dans la foulée.
-  await new Promise(r => setTimeout(r, 700));
-  await exportPhotos(dateStr, items.length);
-}
-
-async function exportPhotos(dateStr, nbVetementsMeta) {
-  // Export des photos en plusieurs petits fichiers de ~50 items
-  const CHUNK = 50;
-  const total = items.length;
-  const nbChunks = Math.ceil(total / CHUNK) || 1;
-  for (let ci = 0; ci < nbChunks; ci++) {
-    const chunk = items.slice(ci * CHUNK, (ci + 1) * CHUNK);
-    const photoData = {};
-    for (const item of chunk) {
-      if (item.photoId) {
-        const d = await photoGet(item.photoId);
-        if (d) photoData[item.photoId] = d;
-      }
-      if (item.thumbId) {
-        const d = await photoGet(item.thumbId);
-        if (d) photoData[item.thumbId] = d;
-      }
+  const btn = document.getElementById('export-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
+  try {
+    // Réinclure les photos directement dans le JSON (récupérées depuis le store IndexedDB)
+    const itemsWithPhotos = [];
+    for (const it of items) {
+      const c = { ...it };
+      delete c._photoCache; delete c._thumbCache;
+      if (c.photoId) { const d = await photoGet(c.photoId); if (d) c.photo = d; }
+      if (c.thumbId) { const d = await photoGet(c.thumbId); if (d) c.thumb = d; }
+      itemsWithPhotos.push(c);
     }
-    const blob = new Blob([JSON.stringify({ photos: photoData })], { type: 'application/json' });
+    // Les outfits snapshots (canvas) restent allégés — ils sont recalculables depuis les pièces
+    const outfitsSafe = {};
+    Object.entries(outfits).forEach(([k, o]) => {
+      const os = { ...o };
+      delete os.snapshot;
+      outfitsSafe[k] = os;
+    });
+
+    const payload = JSON.stringify({ items: itemsWithPhotos, outfits: outfitsSafe, weather, locationHistory });
+    const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `garderobe_photos_${ci + 1}de${nbChunks}_${dateStr}.json`;
+    a.download = `garderobe_${dateStr}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    await new Promise(r => setTimeout(r, 1500)); // pause entre chaque fichier
+    alert(`Export terminé : 1 seul fichier, ${itemsWithPhotos.length} vêtement(s), photos incluses.`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'exporter'; }
   }
-  alert(`Export terminé : 1 fichier de données (${nbVetementsMeta!=null?nbVetementsMeta:total} vêtement(s)) + ${nbChunks} fichier(s) de photos.\n\nImportant : pour tout restaurer, réimportez CHACUN de ces fichiers (le fichier "garderobe_..." et chaque "garderobe_photos_...") — aucun n'est optionnel.`);
 }
 
 // ════════════════════════════════════════════════

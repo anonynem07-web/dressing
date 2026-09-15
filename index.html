@@ -882,7 +882,7 @@ function isRootOnly(id){const n=TAXONOMY.find(x=>x.id===id);return n&&n.rootOnly
 // (ex. Corail = à la fois Orange, sa catégorie réelle dans l'arbre, et Rose implicitement ;
 // Turquoise = à la fois Vert, sa catégorie réelle, et Bleu implicitement), sans pour autant
 // apparaître à deux endroits différents dans l'arbre de taxonomie.
-const COLOR_SPLIT = { corail: ['orange','rose'], turquoise: ['vert','bleu'] };
+const COLOR_SPLIT = { corail: ['orange','rouge'], turquoise: ['vert','bleu'] };
 
 // Point 3 — pour une catégorie de statistique donnée (liste d'ids "sommet", ex. les couleurs
 // principales), calcule la part (entre 0 et 1) attribuée à chacun de ces ids pour un item :
@@ -2934,8 +2934,8 @@ function renderStats(mode){
     // Couleur portée : pondérer moins les chaussures, extérieur et accessoires (coeff 0.3)
     html+=section('couleur (ports)', (()=>{
       const COEFF={'chaussures':0.3,'exterieur':0.3,'accessoires':0.3};
-      const ids=['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'];
-      const labels=['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu'];
+      const ids=['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu'];
+      const labels=['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu'];
       // Point 3 — répartition proportionnelle entre couleurs distinctes d'un même vêtement
       const counts=ids.map(()=>0);
       items.forEach(it=>{
@@ -2947,7 +2947,7 @@ function renderStats(mode){
       });
       const total=counts.reduce((a,b)=>a+b,0);
       if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
-      const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9'};
+      const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9'};
       let segs=[],autres=0;
       ids.forEach((id,j)=>{if(!counts[j])return;const pct=counts[j]/total*100;if(pct<3)autres+=counts[j];else segs.push({label:labels[j],count:counts[j]});});
       if(autres)segs.push({label:'Autres',count:autres});
@@ -3047,7 +3047,7 @@ function renderStats(mode){
       `<div class="bar-row"><span class="bar-label">Jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length}</span></div>`,
     ].join(''));
     html+=section('origine (inventaire)', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
-    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','brun','vert','jaune','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Rouge','Rose','Violet','Bleu']));
+    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu']));
     html+=section('type de vêtement (inventaire)', pieInv(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
     html+=section('saison (inventaire)', pieInv(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
     html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],3,false,['accessoires','chaussures']));

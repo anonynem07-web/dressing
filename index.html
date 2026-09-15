@@ -1439,7 +1439,7 @@ function renderInventory(){
         ${hasneg?'<div class="g-item-neg"></div>':''}
       </div>`;
     }).join('')
-    :`<div style="grid-column:1/-1">${items.length?emptyState('🔍','Aucun résultat','essayez un autre filtre ou une autre recherche'):emptyState('🧺','Votre garde-robe est vide','appuyez sur + pour ajouter votre premier vêtement')}</div>`;
+    :`<div style="grid-column:1/-1">${items.length?emptyState('🍂','Aucun résultat','essayez un autre filtre ou une autre recherche'):emptyState('🪽','Votre garde-robe est vide.','appuyez sur + pour ajouter votre premier vêtement')}</div>`;
 }
 
 function handleGridTap(id){
@@ -2830,7 +2830,7 @@ function renderStats(mode){
   document.getElementById('btn-stat-usage').className = 'btn ' + (mode==='usage'?'btn-p':'btn-s');
   document.getElementById('btn-stat-inv').className = 'btn ' + (mode==='inv'?'btn-p':'btn-s');
   const el=document.getElementById('stats-content');
-  if(!items.length){el.innerHTML=emptyState('📊','Pas encore de statistiques','ajoutez des vêtements et des tenues pour voir vos habitudes se dessiner');return;}
+  if(!items.length){el.innerHTML=emptyState('🕰','Pas encore de statistiques','ajoutez des vêtements et des tenues pour voir vos habitudes se dessiner');return;}
 
   // Helpers
   const pieInv = (ids, labels, minPct=5, noOther=false, exclude=null) => {

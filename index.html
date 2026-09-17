@@ -878,11 +878,14 @@ function ancestorsOf(id){const r=[];let c=parentOf[id];while(c){r.push(c);c=pare
 function isNegTag(id){let c=id;while(c){if(c==='etat'||c==='taille')return true;c=parentOf[c];}return false;}
 function isRootOnly(id){const n=TAXONOMY.find(x=>x.id===id);return n&&n.rootOnly;}
 
-// Point 1 — certaines nuances comptent pour DEUX couleurs à la fois dans les statistiques
-// (ex. Corail = à la fois Orange, sa catégorie réelle dans l'arbre, et Rose implicitement ;
-// Turquoise = à la fois Vert, sa catégorie réelle, et Bleu implicitement), sans pour autant
-// apparaître à deux endroits différents dans l'arbre de taxonomie.
-const COLOR_SPLIT = { corail: ['orange','rouge'], turquoise: ['vert','bleu'] };
+// Point 1 — certaines nuances comptent pour PLUSIEURS couleurs à la fois dans les statistiques,
+// réparties à parts égales entre elles (ex. Corail = à la fois Orange, sa catégorie réelle dans
+// l'arbre, et Rouge et Rose implicitement ; Turquoise = à la fois Vert, sa catégorie réelle, et
+// Bleu implicitement ; Beige = à la fois Jaune, sa catégorie réelle, et Brun implicitement ;
+// Doré et Argenté = à la fois Jaune/Gris, leur catégorie réelle, et Métallique implicitement —
+// pour garder un représentant du Métallique dans la catégorie statistique "Brillant"), sans pour
+// autant apparaître à deux endroits différents dans l'arbre de taxonomie.
+const COLOR_SPLIT = { corail: ['rouge','orange','rose'], turquoise: ['vert','bleu'], beige: ['jaune','brun'], dore: ['jaune','metallique'], argente: ['gris','metallique'] };
 
 // Point 3 — pour une catégorie de statistique donnée (liste d'ids "sommet", ex. les couleurs
 // principales), calcule la part (entre 0 et 1) attribuée à chacun de ces ids pour un item :
@@ -1580,6 +1583,9 @@ function wearToday(){closeAll();switchTab('cal');calView='today';todayOffset=0;c
 // CALENDAR
 // ════════════════════════════════════════════════
 const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+// Mois abrégés — utilisés uniquement dans la vue "Liste des Tenues" (calView 'list'), pas dans
+// "Tenue du jour" ni dans la "Vue mensuelle", pour garder ces vues-là bien lisibles avec le mois en entier.
+const MONTHS_ABBR=['janv.','fév.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const DAYS_SHORT=['L','M','M','J','V','S','D'];
 function fmtDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function dateFromOffset(offset){const d=new Date(today);d.setDate(d.getDate()+offset);return d;}
@@ -1753,7 +1759,7 @@ function renderCalendar(){
     if (calListGrid) {
       el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([key,o])=>{
       const thumb=o.snapshot?o.snapshot:(o.pieces[0]?items.find(i=>i.id===o.pieces[0])?._photoCache:'');
-      const dateLabel = !o.date ? '' : (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})();
+      const dateLabel = !o.date ? '' : (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS_ABBR[dt.getMonth()]+' '+dt.getFullYear();})();
       const clickAction = o.date ? `goToTodayView('${o.date}')` : `editOutfit('${key}')`;
       return `<div class="g-item g-item-outfit" onclick="${clickAction}"><img src="${thumb}" style="object-fit:cover;width:100%;height:100%;" alt="">${dateLabel?`<div class="g-item-overlay"><span class="g-item-tag">${dateLabel}</span></div>`:''}</div>`;
 
@@ -1761,7 +1767,7 @@ function renderCalendar(){
   }else {
       el.innerHTML=entries.map(([key,o])=>{
         const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it._thumbCache||it._photoCache||''}" alt="">`:''}).join('');
-        const dtLbl = o.date ? (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS[dt.getMonth()]+' '+dt.getFullYear();})() : 'sans date';
+        const dtLbl = o.date ? (()=>{const dt=new Date(o.date+'T12:00:00');return dt.getDate()+' '+MONTHS_ABBR[dt.getMonth()]+' '+dt.getFullYear();})() : 'sans date';
         const clickLst = o.date ? `goToTodayView('${o.date}')` : `editOutfit('${key}')`;
         return `<div class="outfit-entry" onclick="${clickLst}"><span class="outfit-date">${dtLbl}</span><div class="outfit-thumbs">${thumb}</div></div>`;
       }).join('');
@@ -2746,7 +2752,11 @@ function lineChart(series, opts){
   if(percent){
     const weekTotals = weeks.map((_,wi) => rawData.reduce((sum,vals) => sum + vals[wi], 0));
     renderData = rawData.map(vals => vals.map((v,wi) => weekTotals[wi] ? v / weekTotals[wi] * 100 : 0));
-    maxV = 100;
+    // Point 4 — la graduation la plus haute suit le taux le plus haut réellement atteint
+    // (arrondi au multiple de 5 supérieur), pour une courbe plus "zoomée" et donc plus lisible,
+    // plutôt qu'une échelle fixe de 0 à 100% presque toujours vide en haut.
+    const actualMax = Math.max(...renderData.flat(), 0);
+    maxV = Math.min(100, Math.max(5, Math.ceil(actualMax / 5) * 5));
   } else {
     renderData = rawData;
     maxV = Math.max(...rawData.flat(), 1);
@@ -2888,13 +2898,17 @@ function renderStats(mode){
     const total = counts.reduce((a,b)=>a+b,0) + sansDataInv;
     if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
     let segs=[], autres=sansDataInv;
-    ids.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<minPct) autres+=counts[j]; else segs.push({label:labels[j],count:counts[j]}); });
+    // Point 2 — regrouper les ids qui partagent le même libellé (ex. Métallique + Brillant)
+    // en une seule catégorie de statistique avant d'appliquer le seuil "Autres"
+    const mergedByLabel = {};
+    ids.forEach((id,j)=>{ mergedByLabel[labels[j]] = (mergedByLabel[labels[j]]||0) + counts[j]; });
+    Object.entries(mergedByLabel).forEach(([label,count])=>{ if(!count) return; const pct=count/total*100; if(pct<minPct) autres+=count; else segs.push({label,count}); });
     if(autres) segs.push({label:'Autres',count:autres});
-    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Métallique & Brillant':'url(#hatch)','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
+    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Brillant':'#C2AF87','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
     const fb=chartColors(segs.length); const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
     const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
     segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
-    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
+    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${Math.round(s.count)}</span></div>`).join('');
     return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
   };
 
@@ -2913,13 +2927,17 @@ function renderStats(mode){
     const total = counts.reduce((a,b)=>a+b,0) + sansDataUsage;
     if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
     let segs=[], autres=sansDataUsage;
-    ids.forEach((id,j)=>{ if(!counts[j]) return; const pct=counts[j]/total*100; if(pct<minPct) autres+=counts[j]; else segs.push({label:labels[j],count:counts[j]}); });
+    // Point 2 — regrouper les ids qui partagent le même libellé (ex. Métallique + Brillant)
+    // en une seule catégorie de statistique avant d'appliquer le seuil "Autres"
+    const mergedByLabel = {};
+    ids.forEach((id,j)=>{ mergedByLabel[labels[j]] = (mergedByLabel[labels[j]]||0) + counts[j]; });
+    Object.entries(mergedByLabel).forEach(([label,count])=>{ if(!count) return; const pct=count/total*100; if(pct<minPct) autres+=count; else segs.push({label,count}); });
     if(autres) segs.push({label:'Autres',count:autres});
-    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Métallique & Brillant':'url(#hatch)','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
+    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Brillant':'#C2AF87','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
     const fb=chartColors(segs.length); const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
     const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
     segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
-    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count}</span></div>`).join('');
+    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${Math.round(s.count)}</span></div>`).join('');
     return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
   };
 
@@ -2937,8 +2955,8 @@ function renderStats(mode){
     // Couleur portée : pondérer moins les chaussures, extérieur et accessoires (coeff 0.3)
     html+=section('couleur (ports)', (()=>{
       const COEFF={'chaussures':0.3,'exterieur':0.3,'accessoires':0.3};
-      const ids=['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu'];
-      const labels=['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu'];
+      const ids=['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu','metallique','brillant'];
+      const labels=['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu','Brillant','Brillant'];
       // Point 3 — répartition proportionnelle entre couleurs distinctes d'un même vêtement
       const counts=ids.map(()=>0);
       items.forEach(it=>{
@@ -2950,9 +2968,13 @@ function renderStats(mode){
       });
       const total=counts.reduce((a,b)=>a+b,0);
       if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
-      const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9'};
+      // Point 2 — Métallique et Brillant regroupés en une seule catégorie de statistique
+      const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Brillant':'#C2AF87'};
       let segs=[],autres=0;
-      ids.forEach((id,j)=>{if(!counts[j])return;const pct=counts[j]/total*100;if(pct<3)autres+=counts[j];else segs.push({label:labels[j],count:counts[j]});});
+      // Regrouper les ids qui partagent le même libellé avant d'appliquer le seuil "Autres"
+      const mergedByLabel={};
+      ids.forEach((id,j)=>{ mergedByLabel[labels[j]]=(mergedByLabel[labels[j]]||0)+counts[j]; });
+      Object.entries(mergedByLabel).forEach(([label,count])=>{if(!count)return;const pct=count/total*100;if(pct<3)autres+=count;else segs.push({label,count});});
       if(autres)segs.push({label:'Autres',count:autres});
       const fb=chartColors(segs.length);const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
       const R=70,CX=75,CY=75;let angle=-Math.PI/2,paths='';
@@ -2960,9 +2982,9 @@ function renderStats(mode){
       const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count.toFixed(0)}</span></div>`).join('');
       return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
     })());
-    html+=section('type de vêtement (ports)', pieUsage(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
+    html+=section('type de vêtement (ports)', pieUsage(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires','autres'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires','Activités'],3,false,['sous-vetements']));
     html+=section('saison (ports)', pieUsage(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
-    html+=section('matière (ports)', pieUsage(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],3,false,['accessoires','chaussures']));
+    html+=section('matière (ports)', pieUsage(['soie','laine','synthetique','cuir','coton','lin','fourrure'],['Soie','Laine','Synthétique','Cuir','Coton','Lin','Fourrure'],3,false,['accessoires','chaussures']));
     // Graphes d'évolution
     const couleurSeries=[{label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},{label:'Brun',id:'brun'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},{label:'Jaune',id:'jaune'},{label:'Orange',id:'orange'},{label:'Rouge',id:'rouge'},{label:'Rose',id:'rose'},{label:'Violet',id:'violet'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
     if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution des couleurs portées',lineChart(couleurSeries,{percent:true,stacked:false}));
@@ -3050,10 +3072,10 @@ function renderStats(mode){
       `<div class="bar-row"><span class="bar-label">Jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length}</span></div>`,
     ].join(''));
     html+=section('origine (inventaire)', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
-    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu']));
-    html+=section('type de vêtement (inventaire)', pieInv(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires']));
+    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu','metallique','brillant'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu','Brillant','Brillant']));
+    html+=section('type de vêtement (inventaire)', pieInv(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires','autres'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires','Activités'],5,false,['sous-vetements']));
     html+=section('saison (inventaire)', pieInv(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
-    html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin'],['Soie','Laine','Synthétique','Cuir','Coton','Lin'],3,false,['accessoires','chaussures']));
+    html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin','fourrure'],['Soie','Laine','Synthétique','Cuir','Coton','Lin','Fourrure'],3,false,['accessoires','chaussures']));
     const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
     if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
   }

@@ -1698,7 +1698,7 @@ function renderCalendar(){
       // afficher snapshot dans liste si dispo
       const thumb=o.snapshot?`<img style="width:36px;height:36px;border-radius:5px;object-fit:contain;" src="${o.snapshot}" alt="">`:o.pieces.slice(0,3).map(id=>{const it=items.find(i=>i.id===id);return it?`<img class="outfit-thumb" src="${it._photoCache||''}" alt="">`:''}).join('');
       return `<div class="outfit-entry" onclick="goToTodayView('${o.date}')"><span class="outfit-date">${parseInt(day)}/${parseInt(m)}</span><div class="outfit-thumbs">${thumb}</div></div>`;
-    }).join(''):emptyState('📅','Aucune tenue ce mois-ci',null,true);
+    }).join(''):emptyState('🪽','Aucune tenue ce mois-ci',null,true);
     el.innerHTML=html;return;
   }
 
@@ -2429,7 +2429,7 @@ function renderDice() {
           ? `<img class="dice-item selected" src="${item._photoCache||''}" alt="" onclick="swapDiceCol('${col.id}')">`
           : `<div class="dice-item-empty" onclick="swapDiceCol('${col.id}')">+</div>`}
         ${item
-          ? `<button class="dice-pin-btn${pinned ? ' pinned' : ''}" onclick="toggleDicePin('${col.id}')" title="${pinned ? 'Désépingler' : 'Épingler'}">${pinned ? '🖈' : '○'}</button>`
+          ? `<button class="dice-pin-btn${pinned ? ' pinned' : ''}" onclick="toggleDicePin('${col.id}')" title="${pinned ? 'Désépingler' : 'Épingler'}">${pinned ? '🧷' : '○'}</button>`
           : ''}
       </div>
     </div>`;

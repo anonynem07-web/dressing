@@ -1748,7 +1748,7 @@ function renderCalendar(){
     });
 
 
-    if (!entries.length) { el.innerHTML=emptyState('🔍','Aucune tenue trouvée','essayez une autre recherche',true); return; }
+    if (!entries.length) { el.innerHTML=emptyState('🪶','Aucune tenue trouvée','essayez une autre recherche',true); return; }
 
     if (calListGrid) {
       el.innerHTML=`<div id="wardrobe-grid" style="grid-template-columns:repeat(${calListGridCols},1fr)">` + entries.map(([key,o])=>{

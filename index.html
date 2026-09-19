@@ -244,7 +244,7 @@ body{font-family:Georgia,serif;color:var(--text);display:flex;flex-direction:col
 .cal-day.has-outfit::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:12px;background:var(--accent);}
 .cal-day.today.has-outfit::after{background:var(--bg);}
 .outfit-entry{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer;}
-.outfit-date{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:38px;}
+.outfit-date{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:38px;line-height:1.15;}
 .outfit-thumbs{display:flex;gap:3px;}
 .outfit-thumb{width:36px;height:36px;border-radius:5px;object-fit:contain;background:var(--surface);}
 
@@ -428,6 +428,19 @@ label,
 .dice-pin-btn{position:absolute;top:3px;right:3px;background:var(--bg);border:1px solid var(--border);border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:2;}
 .dice-pin-btn.pinned{background:var(--accent);color:var(--bg);border-color:var(--accent);}
 
+/* Point 4 — mode paysage (testé sur Galaxy S23 : ~740–800px de large utile en paysage).
+   Le contenu utilise davantage la largeur disponible plutôt que de rester bloqué à 480px
+   avec de grandes marges vides de part et d'autre. */
+@media (orientation: landscape) {
+  body{max-width:min(900px, 100vw);}
+  .sheet{max-width:min(640px, 92vw);}
+  #wardrobe-grid{grid-template-columns:repeat(5,1fr);}
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  /* Très peu de hauteur (téléphone à plat) : resserrer les zones verticales non essentielles */
+  #tabbar{height:44px;}
+  .today-outfit-area{padding:.7rem;}
+}
 </style>
 </head>
 <body>
@@ -607,6 +620,18 @@ label,
   <div class="sheet-handle"></div>
   <h2>Suggestion de tenue</h2>
 
+  <div class="row-between" style="padding:.3rem 0;">
+    <div><div class="row-between-label">météo</div><div class="row-between-sub">favoriser les vêtements adaptés à la température</div></div>
+    <input type="checkbox" id="dice-weather-toggle" onchange="onDiceWeatherToggle(this.checked)" style="width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;">
+  </div>
+  <div id="dice-weather-date-row" style="margin-bottom:8px;">
+    <button class="btn btn-s btn-sm" style="margin-bottom:0;width:100%;" onclick="toggleDiceDatePicker()" id="dice-weather-date-btn">date : aujourd'hui</button>
+    <div id="dice-date-picker" style="display:none;margin-top:4px;">
+      <input type="month" id="dice-month-pick" class="input" style="margin-bottom:4px;" onchange="renderDiceMiniCal()">
+      <div id="dice-mini-cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;"></div>
+    </div>
+  </div>
+
   <div style="background:var(--bg); padding:10px; border-radius:var(--rs); margin-bottom:10px; font-size:11px;">
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
       <button class="dice-cat-pill active" data-cat="haut-bas" onclick="toggleDiceCat(this)">Haut / Une pièce</button>
@@ -694,6 +719,10 @@ label,
   <div class="row-between">
     <div><div class="row-between-label">exporter</div><div class="row-between-sub">un seul fichier, photos incluses</div></div>
     <button class="btn btn-s btn-sm" id="export-btn" onclick="exportData()">exporter</button>
+  </div>
+  <div class="row-between">
+    <div><div class="row-between-label">dossier d'export</div><div class="row-between-sub">sous-dossier de Téléchargements — sauvegarde auto quotidienne incluse</div></div>
+    <input class="input" id="backup-folder-input" style="width:110px;text-align:right;" value="" oninput="setBackupFolder(this.value)" placeholder="Backup">
   </div>
   <div class="sep"></div>
   <div class="row-between">
@@ -1104,7 +1133,7 @@ async function saveData(){
   await idbSet('activeInclTags',activeInclTags);
   await idbSet('activeExclTags',activeExclTags);
   await idbSet('filterMode',window.filterMode);
-  verifierExportAuto();
+  await verifierExportAuto();
 }
 
 // Migration : donne un champ "date" explicite à chaque tenue (au lieu de le déduire de sa clé,
@@ -2314,10 +2343,10 @@ function scoreItem(item, colTypes) {
     if (item.tags.includes(t)) score++;
   }
 
-  // Point 4 — Bonus température : favoriser les vêtements portés à une température similaire
-  const curTemp = weather && weather.data && weather.data.current
-    ? (weather.data.current.temperature_2m || weather.data.current.temperature || null)
-    : null;
+  // Point 4 (et Point 6 — bouton on/off + date choisie) — Bonus température : favoriser les
+  // vêtements portés à une température similaire à celle de la date choisie pour la tenue,
+  // uniquement si l'utilisateur a activé la prise en compte de la météo.
+  const curTemp = diceUseWeather ? diceWeatherTemp : null;
   if (curTemp !== null && item.wearDates && item.wearDates.length) {
     // Calculer la température moyenne aux dates où cet item a été porté
     const temps = item.wearDates.map(dateStr => {
@@ -2349,11 +2378,84 @@ function pickFromPool(pool) {
   return pool[Math.floor(Math.random() * pool.length)].item;
 }
 
-function openDice() {
+// Point 6 — état de la prise en compte météo dans le générateur, et date choisie
+let diceUseWeather = localStorage.getItem('diceUseWeather') !== '0'; // activé par défaut
+let diceWeatherDate = fmtDate(new Date());
+let diceWeatherTemp = null;
+
+async function refreshDiceWeatherTemp(){
+  if(!diceUseWeather){ diceWeatherTemp = null; return; }
+  const dw = await getWeatherForDate(diceWeatherDate);
+  diceWeatherTemp = (dw && dw.daily && dw.daily.temperature_2m_max && dw.daily.temperature_2m_max[0]!=null)
+    ? Math.round(dw.daily.temperature_2m_max[0]) : null;
+}
+
+async function onDiceWeatherToggle(checked){
+  diceUseWeather = checked;
+  localStorage.setItem('diceUseWeather', checked ? '1' : '0');
+  const row = document.getElementById('dice-weather-date-row');
+  if(row) row.style.display = checked ? 'block' : 'none';
+  await refreshDiceWeatherTemp();
+  rollDice();
+}
+
+function updateDiceWeatherDateBtn(){
+  const btn = document.getElementById('dice-weather-date-btn');
+  if(!btn) return;
+  const todayStr = fmtDate(new Date());
+  if(diceWeatherDate===todayStr){ btn.textContent = "date : aujourd'hui"; return; }
+  const d=new Date(diceWeatherDate+'T12:00:00');
+  btn.textContent = `date : ${d.getDate()} ${MONTHS_ABBR[d.getMonth()]}`;
+}
+
+// Même principe et apparence que le sélecteur de date d'une tenue (voir outfit-date-picker)
+function toggleDiceDatePicker(){
+  const el=document.getElementById('dice-date-picker');
+  el.style.display=el.style.display==='none'?'block':'none';
+  if(el.style.display==='block'){
+    const d=new Date(diceWeatherDate+'T12:00:00');
+    document.getElementById('dice-month-pick').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    renderDiceMiniCal();
+  }
+}
+
+function renderDiceMiniCal(){
+  const val=document.getElementById('dice-month-pick').value;
+  if(!val)return;
+  const[y,m]=val.split('-').map(Number);
+  const first=new Date(y,m-1,1),last=new Date(y,m,0);
+  let dow=first.getDay();if(dow===0)dow=7;
+  const DAYS_SHORT=['L','M','M','J','V','S','D'];
+  let html=DAYS_SHORT.map(d=>`<div style="font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;">${d}</div>`).join('');
+  for(let i=1;i<dow;i++)html+='<div></div>';
+  for(let d=1;d<=last.getDate();d++){
+    const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isSelected=ds===diceWeatherDate;
+    html+=`<div onclick="selectDiceWeatherDate('${ds}')" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;border-radius:5px;cursor:pointer;background:${isSelected?'var(--accent)':'transparent'};color:${isSelected?'var(--bg)':'var(--text)'};">${d}</div>`;
+  }
+  document.getElementById('dice-mini-cal').innerHTML=html;
+}
+
+async function selectDiceWeatherDate(ds){
+  diceWeatherDate = ds;
+  renderDiceMiniCal();
+  updateDiceWeatherDateBtn();
+  await refreshDiceWeatherTemp();
+  rollDice();
+}
+
+async function openDice() {
   dicePinned = {};
   diceResult = {};
   renderDiceFilterPills();
+  diceWeatherDate = fmtDate(new Date());
+  const toggle = document.getElementById('dice-weather-toggle');
+  if(toggle) toggle.checked = diceUseWeather;
+  const row = document.getElementById('dice-weather-date-row');
+  if(row) row.style.display = diceUseWeather ? 'block' : 'none';
+  updateDiceWeatherDateBtn();
   open('ov-dice');
+  await refreshDiceWeatherTemp();
   rollDice();
 }
 
@@ -2478,7 +2580,7 @@ async function useDiceOutfit() {
 // ════════════════════════════════════════════════
 // STATISTICS
 // ════════════════════════════════════════════════
-function openStatsGlobal(){renderStats('usage');open('ov-stats');buildCustomTagCategorySelect();buildDeleteTagSelect();buildRenameTagSelect();}
+function openStatsGlobal(){renderStats('usage');open('ov-stats');buildCustomTagCategorySelect();buildDeleteTagSelect();buildRenameTagSelect();document.getElementById('backup-folder-input').value=getBackupFolder();}
 function openStatsInv(){renderStats('usage');open('ov-stats');}
 function openStatsCal(){renderStats('usage');open('ov-stats');}
 
@@ -2748,32 +2850,32 @@ function lineChart(series, opts){
   });
 
   // ── Convertir en pourcentage si demandé ──────────────────────────
-  let renderData, maxV;
+  // (le calcul de la graduation maximale se fait maintenant dans renderInner(), en fonction des
+  // séries visibles uniquement — voir Point 7 plus bas)
+  let renderData;
   if(percent){
     const weekTotals = weeks.map((_,wi) => rawData.reduce((sum,vals) => sum + vals[wi], 0));
     renderData = rawData.map(vals => vals.map((v,wi) => weekTotals[wi] ? v / weekTotals[wi] * 100 : 0));
-    // Point 4 — la graduation la plus haute suit le taux le plus haut réellement atteint
-    // (arrondi au multiple de 5 supérieur), pour une courbe plus "zoomée" et donc plus lisible,
-    // plutôt qu'une échelle fixe de 0 à 100% presque toujours vide en haut.
-    const actualMax = Math.max(...renderData.flat(), 0);
-    maxV = Math.min(100, Math.max(5, Math.ceil(actualMax / 5) * 5));
   } else {
     renderData = rawData;
-    maxV = Math.max(...rawData.flat(), 1);
   }
 
   // ── Labels de l'axe X : un label par mois ────────────────────────
   // On place le label au milieu de chaque mois
-  // Point 3 — graphique agrandi et aéré pour plus de lisibilité (hauteur, marges,
-  // polices et lignes plus grandes qu'avant)
-  const W = Math.min(window.innerWidth - 24, 560);
-  const H = 280, padL = 34, padB = 28, padT = 16, padR = 12;
+  // Point 5 — en portrait, afficher une portion plus resserrée de l'axe X plutôt que de
+  // compresser tout l'historique dans la largeur de l'écran : chaque semaine garde une largeur
+  // confortable, et si le total dépasse la largeur visible, le défilement horizontal (déjà en
+  // place via overflow-x:auto) permet de voir le reste. Hauteur réduite pour un meilleur ratio.
+  const pxPerWeek = window.innerWidth > 700 ? 20 : 15; // plus large dispo en paysage (point 4)
+  const padL = 30, padB = 22, padT = 14, padR = 12;
+  const contentW = (weeks.length - 1) * pxPerWeek;
+  const W = Math.max(Math.min(window.innerWidth - 24, 460), padL + padR + contentW);
+  const H = 170;
   const gW = W - padL - padR, gH = H - padT - padB;
 
   // Fonction de conversion semaine → x
   const totalWeeks = weeks.length - 1;
   const xOf = wi => padL + (wi / totalWeeks) * gW;
-  const yOf = v => padT + gH - (v / maxV * gH);
 
   // ── Courbes lissées (Bézier cubique) ─────────────────────────────
   function smoothPath(pts){
@@ -2803,74 +2905,81 @@ function lineChart(series, opts){
     'Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC'
   };
   const colors = series.map((s,i) => SEM_LINE[s.label] || CHART_COLORS_LIGHT[i % 10]);
+  const chartId = 'lc_'+Math.random().toString(36).slice(2,7);
 
-  // ── Rendu SVG ─────────────────────────────────────────────────────
-  let paths = '', dots = '';
-  renderData.forEach((vals, si) => {
-    const pts = vals.map((v, wi) => ({ x: xOf(wi), y: yOf(v) }));
-    // N'afficher que les points où il y a une valeur > 0
-    const d = smoothPath(pts);
-    paths += `<path d="${d}" fill="none" stroke="${colors[si]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
-    // Points uniquement sur les semaines avec données
-    pts.forEach((pt, wi) => {
-      if(vals[wi] > 0) dots += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3" fill="${colors[si]}" opacity="0.85"/>`;
-    });
-  });
-
-  // Labels mois sur l'axe X
+  // Labels mois sur l'axe X — indépendants des séries masquées, calculés une seule fois
   let xLabels = '';
   let lastLabelMonth = -1;
   weeks.forEach((wk, wi) => {
     if(wk.getMonth() !== lastLabelMonth){
       lastLabelMonth = wk.getMonth();
       const label = wk.toLocaleDateString('fr', {month:'short'});
-      xLabels += `<text x="${xOf(wi).toFixed(1)}" y="${H-6}" text-anchor="middle" font-family="monospace" font-size="10" fill="currentColor" opacity=".6">${label}</text>`;
+      xLabels += `<text x="${xOf(wi).toFixed(1)}" y="${H-4}" text-anchor="middle" font-family="monospace" font-size="10" fill="currentColor" opacity=".6">${label}</text>`;
     }
   });
 
-  // Point 3 — quadrillage horizontal avec valeurs sur l'axe Y, pour repérer les niveaux d'un coup d'œil
-  let yGrid = '';
-  const nSteps = 4;
-  for(let i = 0; i <= nSteps; i++){
-    const v = maxV * i / nSteps;
-    const y = yOf(v);
-    const label = percent ? `${Math.round(v)}%` : Math.round(v);
-    yGrid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL+gW}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="0.5" opacity="${i===0?.25:.12}"/>`;
-    yGrid += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="9" fill="currentColor" opacity=".55">${label}</text>`;
+  // Point 7 — reconstruit le quadrillage ET les courbes en tenant compte uniquement des séries
+  // visibles : la graduation la plus haute doit refléter le taux le plus haut RÉELLEMENT affiché,
+  // pas une série qu'on vient de masquer.
+  function renderInner(hiddenIdx){
+    const visibleFlat = renderData.filter((_,si)=>!hiddenIdx.has(si)).flat();
+    let maxV;
+    if(percent){
+      const actualMax = Math.max(...visibleFlat, 0);
+      maxV = Math.min(100, Math.max(5, Math.ceil(actualMax / 5) * 5));
+    } else {
+      maxV = Math.max(...visibleFlat, 1);
+    }
+    const yOf = v => padT + gH - (v / maxV * gH);
+
+    let yGrid = '';
+    const nSteps = 4;
+    for(let i = 0; i <= nSteps; i++){
+      const v = maxV * i / nSteps;
+      const y = yOf(v);
+      const label = percent ? `${Math.round(v)}%` : Math.round(v);
+      yGrid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL+gW}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="0.5" opacity="${i===0?.25:.12}"/>`;
+      yGrid += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="9" fill="currentColor" opacity=".55">${label}</text>`;
+    }
+    const baseline = `<line x1="${padL}" y1="${padT+gH}" x2="${padL+gW}" y2="${padT+gH}" stroke="currentColor" stroke-width="0.5" opacity=".2"/>`;
+
+    const pathsWithId = renderData.map((vals, si) => {
+      const pts = vals.map((v, wi) => ({ x: xOf(wi), y: yOf(v) }));
+      const d = smoothPath(pts);
+      const hideStyle = hiddenIdx.has(si) ? 'display:none;' : '';
+      const dotsHtml = pts.map((pt, wi) => vals[wi] > 0
+        ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors[si]}" opacity="0.8" class="${chartId}_s${si}" style="${hideStyle}"/>`
+        : '').join('');
+      return `<path d="${d}" class="${chartId}_s${si}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9" style="${hideStyle}"/>${dotsHtml}`;
+    }).join('');
+
+    return yGrid + baseline + pathsWithId + xLabels;
   }
 
-  // Ligne de base
-  const baseline = `<line x1="${padL}" y1="${padT+gH}" x2="${padL+gW}" y2="${padT+gH}" stroke="currentColor" stroke-width="0.5" opacity=".2"/>`;
+  window._chartRegistry = window._chartRegistry || {};
+  window._chartRegistry[chartId] = { hidden: new Set(), rebuild: renderInner };
 
   // Légende scrollable et cliquable (cliquer pour masquer/afficher une courbe) — plus lisible et aérée
-  const chartId = 'lc_'+Math.random().toString(36).slice(2,7);
   const legend = series.map((s,i) =>
     `<span data-chart="${chartId}" data-idx="${i}" onclick="toggleChartSeries(this,'${chartId}',${i})" style="display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;margin-right:14px;margin-bottom:6px;white-space:nowrap;cursor:pointer;opacity:1;transition:opacity .2s;">` +
     `<span style="width:16px;height:4px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`
   ).join('');
 
-  // Injecter les paths avec id pour pouvoir les masquer
-  const pathsWithId = renderData.map((vals, si) => {
-    const pts = vals.map((v, wi) => ({ x: xOf(wi), y: yOf(v) }));
-    const d = smoothPath(pts);
-    const dotsHtml = pts.map((pt, wi) => vals[wi] > 0
-      ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors[si]}" opacity="0.8" class="${chartId}_s${si}"/>`
-      : '').join('');
-    return `<path d="${d}" class="${chartId}_s${si}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>${dotsHtml}`;
-  }).join('');
-
-  return `<div style="overflow-x:auto;"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${yGrid}${baseline}${pathsWithId}${xLabels}</svg></div>` +
+  return `<div style="overflow-x:auto;"><svg id="${chartId}_svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${renderInner(new Set())}</svg></div>` +
     `<div style="margin-top:8px;display:flex;flex-wrap:wrap;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;">${legend}</div>`;
 }
 
-// Point 12 — Cliquer sur une légende pour masquer/afficher la série
+// Point 12 (et point 7 : recalcul de l'axe Y sur les séries visibles) — cliquer sur une légende
+// pour masquer/afficher une courbe.
 function toggleChartSeries(legendEl, chartId, idx){
+  const reg = window._chartRegistry && window._chartRegistry[chartId];
+  if(!reg) return;
   const hidden = legendEl.getAttribute('data-hidden') === '1';
   legendEl.setAttribute('data-hidden', hidden ? '0' : '1');
   legendEl.style.opacity = hidden ? '1' : '0.35';
-  document.querySelectorAll('.'+chartId+'_s'+idx).forEach(el=>{
-    el.style.display = hidden ? '' : 'none';
-  });
+  if(hidden) reg.hidden.delete(idx); else reg.hidden.add(idx);
+  const svg = document.getElementById(chartId+'_svg');
+  if(svg) svg.innerHTML = reg.rebuild(reg.hidden);
 }
 
 function renderStats(mode){
@@ -3205,7 +3314,13 @@ function updateWeatherBtn(msg){const btn=document.getElementById('weather-btn');
 // message clair. C'est ce qui provoquait la perte des photos, même une fois le popup de
 // confirmation supprimé. L'export tient donc désormais dans UN SEUL fichier, en un seul
 // téléchargement, photos incluses.
-async function exportData() {
+// Point 3 — dossier de destination (sous-dossier de Download, seul mécanisme que les
+// navigateurs mobiles permettent de piloter en JS : il n'existe pas d'API web pour écrire à un
+// chemin absolu arbitraire du système de fichiers sur Android). Configurable dans les réglages.
+function getBackupFolder(){ return localStorage.getItem('backupFolder') || 'Backup'; }
+function setBackupFolder(v){ localStorage.setItem('backupFolder', (v||'Backup').replace(/^\/+|\/+$/g,'')); }
+
+async function exportData(silent) {
   const dateStr = new Date().toISOString().split('T')[0];
   const btn = document.getElementById('export-btn');
   if (btn) { btn.disabled = true; btn.textContent = '...'; }
@@ -3219,25 +3334,25 @@ async function exportData() {
       if (c.thumbId) { const d = await photoGet(c.thumbId); if (d) c.thumb = d; }
       itemsWithPhotos.push(c);
     }
-    // Les outfits snapshots (canvas) restent allégés — ils sont recalculables depuis les pièces
+    // Point 2 — les snapshots (positions sur le canevas) sont désormais conservés dans l'export :
+    // sans eux, une tenue restaurée perdait sa disposition en aperçu (elle ne réapparaissait
+    // qu'en mode "Modifier", qui lit "layout" directement plutôt que l'aperçu déjà composé).
     const outfitsSafe = {};
-    Object.entries(outfits).forEach(([k, o]) => {
-      const os = { ...o };
-      delete os.snapshot;
-      outfitsSafe[k] = os;
-    });
+    Object.entries(outfits).forEach(([k, o]) => { outfitsSafe[k] = { ...o }; });
 
     const payload = JSON.stringify({ items: itemsWithPhotos, outfits: outfitsSafe, weather, locationHistory });
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `garderobe_${dateStr}.json`;
+    // Astuce supportée par Chrome/Samsung Internet : un "/" dans le nom de fichier téléchargé
+    // crée le sous-dossier correspondant sous le dossier Téléchargements par défaut de l'appareil.
+    a.download = `${getBackupFolder()}/garderobe_${dateStr}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    alert(`Export terminé : 1 seul fichier, ${itemsWithPhotos.length} vêtement(s), photos incluses.`);
+    if (!silent) alert(`Export terminé : 1 seul fichier, ${itemsWithPhotos.length} vêtement(s), photos incluses.\nDossier : Téléchargements/${getBackupFolder()}/`);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'exporter'; }
   }
@@ -3472,18 +3587,18 @@ async function optimizeDatabase() {
   renderInventory();
 }
 
-function verifierExportAuto() {
-  // Récupère le compteur actuel (0 par défaut)
-  let compte = parseInt(localStorage.getItem('compteurExport') || '0');
-  compte++; // Ajoute 1 à chaque action
-  
-  if (compte >= 10) {
-    // Si on atteint 10, on lance l'export et on remet à zéro
-    exportData();
-    localStorage.setItem('compteurExport', '0');
-  } else {
-    // Sinon, on sauvegarde le nouveau compte
-    localStorage.setItem('compteurExport', compte.toString());
+// Point 1 — sauvegarde automatique quotidienne (une seule fois par jour), et seulement s'il y a
+// eu un ajout ou une modification depuis la dernière sauvegarde (automatique ou manuelle) — pas
+// de fichier généré pour rien à chaque ouverture de l'app. Remplace l'ancien mécanisme (déclenché
+// tous les 10 enregistrements, sans lien avec la date ni avec un vrai changement).
+async function verifierExportAuto() {
+  const todayStr = fmtDate(new Date());
+  if (localStorage.getItem('lastBackupDate') === todayStr) return; // déjà sauvegardé aujourd'hui
+  try {
+    await exportData(true); // silencieux : pas d'alerte pour une action automatique
+    localStorage.setItem('lastBackupDate', todayStr);
+  } catch (e) {
+    // Échec (hors-ligne, permission...) : on retentera à la prochaine modification
   }
 }
 

@@ -343,6 +343,7 @@ label{font-family:var(--mono);font-size:11px;color:var(--muted);display:block;ma
 #canvas-wrap{position:relative;width:100%;aspect-ratio:0.8;max-width:100%;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;}
 #canvas-wrap{position:relative;width:100%;aspect-ratio:0.8;max-width:100%;background:var(--bg);border-radius:var(--r);overflow:hidden;margin-bottom:.875rem;touch-action:none;display:block;margin-left:auto;margin-right:auto;}
 #montage-canvas{position:absolute;inset:0;width:100%;height:100%;}
+#canvas-wrap{flex-shrink:0;}
 .canvas-toolbar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;}
 .canvas-toolbar button{font-family:var(--mono);font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;}
 .piece-selector{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:.875rem;height:80px;min-height:80px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:4px;align-items:center;}
@@ -431,16 +432,12 @@ label,
 /* Point 4 — mode paysage (testé sur Galaxy S23 : ~740–800px de large utile en paysage).
    Le contenu utilise davantage la largeur disponible plutôt que de rester bloqué à 480px
    avec de grandes marges vides de part et d'autre. */
-@media (orientation: landscape) {
-  body{max-width:min(900px, 100vw);}
-  .sheet{max-width:min(640px, 92vw);}
-  #wardrobe-grid{grid-template-columns:repeat(5,1fr);}
-}
-@media (orientation: landscape) and (max-height: 420px) {
-  /* Très peu de hauteur (téléphone à plat) : resserrer les zones verticales non essentielles */
-  #tabbar{height:44px;}
-  .today-outfit-area{padding:.7rem;}
-}
+html.is-landscape body{max-width:min(900px, 100vw);}
+html.is-landscape .sheet{max-width:min(640px, 92vw);}
+html.is-landscape #wardrobe-grid{grid-template-columns:repeat(5,1fr);}
+/* Très peu de hauteur (téléphone à plat) : resserrer les zones verticales non essentielles */
+html.is-landscape.is-short #tabbar{height:44px;}
+html.is-landscape.is-short .today-outfit-area{padding:.7rem;}
 </style>
 </head>
 <body>
@@ -518,6 +515,8 @@ label,
   <button class="sheet-close" onclick="closeAll()">✕</button>
   <img id="detail-photo" class="detail-photo" alt="">
   <div class="stat-grid" id="detail-stats"></div>
+  <p class="section-lbl">météo de port</p>
+  <div id="detail-weather" style="font-family:var(--mono);font-size:11px;color:var(--text);margin-bottom:.875rem;line-height:1.7;"></div>
   <p class="section-lbl">tags</p>
   <div class="detail-tags" id="detail-tags-display"></div>
   <div style="display:flex;gap:6px;margin-bottom:.875rem;">
@@ -563,6 +562,8 @@ label,
 <div class="sheet tall">
   <div class="sheet-handle"></div>
   <h2>Filtrer la garde-robe</h2>
+  <p class="section-lbl">météo de port</p>
+  <div id="filter-weather-wrap" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.75rem;"></div>
   <div id="filter-tax-wrap"></div>
   <div style="display:flex;gap:4px;">
     <button class="btn btn-p" style="flex:1;" onclick="applyFilters('any')" title="Affiche tout ce qui contient au moins un des critères cochés">filtre positif (au moins un)</button>
@@ -642,10 +643,17 @@ label,
       <button class="dice-cat-pill" data-cat="accessoires" onclick="toggleDiceCat(this)">Accessoires</button>
     </div>
 
-    <p class="section-lbl" style="margin-bottom:4px;">À inclure :</p>
-    <div id="dice-incl-pills"></div>
-    <p class="section-lbl" style="margin-bottom:4px;margin-top:6px;">À exclure :</p>
-    <div id="dice-excl-pills"></div>
+    <button class="btn btn-s btn-sm" id="dice-filter-toggle" onclick="toggleDiceFilters()" style="width:100%;margin-bottom:6px;">☴ filtrer</button>
+    <div id="dice-filter-summary" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;"></div>
+    <div id="dice-filter-panel" style="display:none;">
+      <div style="display:flex;gap:4px;margin-bottom:6px;">
+        <button class="btn btn-p btn-sm" id="dice-mode-incl" onclick="setDiceFilterMode('incl')" style="flex:1;margin-bottom:0;">à inclure</button>
+        <button class="btn btn-s btn-sm" id="dice-mode-excl" onclick="setDiceFilterMode('excl')" style="flex:1;margin-bottom:0;">à exclure</button>
+      </div>
+      <div id="dice-tax-incl" style="max-height:34vh;overflow-y:auto;"></div>
+      <div id="dice-tax-excl" style="max-height:34vh;overflow-y:auto;display:none;"></div>
+      <button class="btn btn-p btn-sm" onclick="applyDiceFilters()" style="width:100%;margin-top:6px;margin-bottom:0;">appliquer</button>
+    </div>
   </div>
 
   <div id="dice-cols" style="overflow-y:auto;"></div>
@@ -803,7 +811,7 @@ const TAXONOMY = [
   {id:'formel',label:'Formel'},
   {id:'type',label:'Type de vêtement',rootOnly:true,children:[
     {id:'haut',label:'Haut',children:[
-      {id:'chemise',label:'Chemise',children:[{id:'blouse',label:'Blouse'},{id:'chemise-mc',label:'Chemise manches courtes'}]},
+      {id:'chemise',label:'Chemise',children:[{id:'blouse',label:'Chemisier'},{id:'chemise-mc',label:'Chemise manches courtes'}]},
       {id:'tshirt',label:'T-shirt',children:[{id:'polo', label:'Polo'},{id:'debardeur',label:'Débardeur'},{id:'crop-top',label:'Crop-top'},{id:'tshirt-ml',label:'T-shirt manches longues'}]},
       {id:'sous-pull',label:'Sous-pull',children:[{id:'col-roule',label:'Col roulé'}]},
       {id:'autre-haut',label:'Autre haut',children:[{id:'body',label:'Body'},{id:'haut-elabore',label:'Haut élaboré'}]}
@@ -996,6 +1004,7 @@ function toggleCalGridColumns() {
 // ════════════════════════════════════════════════
 let items=[],outfits={},weather={city:'',data:null,fetched:0},locationHistory=[];
 let activeInclTags=[],activeExclTags=[],currentId=null,outfitDay=null;
+window._fwTemps=[];window._fwConds=[];
 window.filterMode='all';
 let calView='today',calYear,calMonth,diceResult=[];
 let multiSelectMode=false,multiSelected=new Set();
@@ -1115,6 +1124,8 @@ async function loadData(){
   locationHistory=(await idbGet('locHistory'))||[];
   activeInclTags=(await idbGet('activeInclTags'))||[];
   activeExclTags=(await idbGet('activeExclTags'))||[];
+  activeWeatherTemps=(await idbGet('activeWeatherTemps'))||[];
+  activeWeatherConds=(await idbGet('activeWeatherConds'))||[];
   window.filterMode=(await idbGet('filterMode'))||'all';
   if(migrateOutfits()) await idbSet('outfits',outfits);
   // Migration photos base64 → store séparé (une seule fois)
@@ -1132,6 +1143,8 @@ async function saveData(){
   await idbSet('locHistory',locationHistory);
   await idbSet('activeInclTags',activeInclTags);
   await idbSet('activeExclTags',activeExclTags);
+  await idbSet('activeWeatherTemps',activeWeatherTemps);
+  await idbSet('activeWeatherConds',activeWeatherConds);
   await idbSet('filterMode',window.filterMode);
   await verifierExportAuto();
 }
@@ -1484,7 +1497,114 @@ async function saveMultiTags(){
 // ════════════════════════════════════════════════
 // INVENTORY
 // ════════════════════════════════════════════════
-function filteredItems(){return items.filter(item=>{if(activeInclTags.length){if(window.filterMode==='any'){if(!activeInclTags.some(t=>item.tags.includes(t)))return false;}else{if(!activeInclTags.every(t=>item.tags.includes(t)))return false;}}if(activeExclTags.some(t=>item.tags.includes(t)))return false;return true;});}
+// ════════════════════════════════════════════════
+// MÉTÉO DE PORT : filtres + affichage
+// ════════════════════════════════════════════════
+const WEATHER_TEMP_BANDS=[
+  {id:'t0',label:'< 5°',min:-99,max:5},{id:'t1',label:'5–10°',min:5,max:10},{id:'t2',label:'10–15°',min:10,max:15},
+  {id:'t3',label:'15–20°',min:15,max:20},{id:'t4',label:'20–25°',min:20,max:25},{id:'t5',label:'≥ 25°',min:25,max:99}
+];
+const WEATHER_CONDS=[
+  {id:'soleil',label:'☀️ soleil',icon:'☀️',codes:[0,1]},
+  {id:'nuageux',label:'☁️ nuageux',icon:'☁️',codes:[2,3,45,48]},
+  {id:'pluie',label:'🌧︎ pluie',icon:'🌧︎',codes:[51,53,55,56,57,61,63,65,66,67,80,81,82]},
+  {id:'neige',label:'❄️ neige',icon:'❄️',codes:[71,73,75,77,85,86]},
+  {id:'orage',label:'⚡️ orage',icon:'⚡️',codes:[95,96,99]}
+];
+let activeWeatherTemps=[],activeWeatherConds=[];
+
+function weatherCondOfCode(code){
+  if(code===null||code===undefined||isNaN(code)) return null;
+  const c=WEATHER_CONDS.find(w=>w.codes.includes(Number(code)));
+  return c?c.id:null;
+}
+// Résume la météo enregistrée avec une tenue : {tmax, tmin, code} ou null.
+// Ne prend la météo "daily" que si elle correspond bien à la date de la tenue (une ancienne
+// version enregistrait parfois les prévisions du jour d'enregistrement).
+function outfitWeatherInfo(o){
+  if(!o) return null;
+  const w=o.weather; let tmax=null,tmin=null,code=null;
+  if(w&&typeof w==='object'){
+    const d=w.daily;
+    if(d&&d.temperature_2m_max&&d.temperature_2m_max.length){
+      let idx=0;
+      if(d.time&&d.time.length&&o.date){ idx=d.time.indexOf(o.date); }
+      if(idx>=0){
+        if(d.temperature_2m_max[idx]!=null) tmax=Math.round(d.temperature_2m_max[idx]);
+        if(d.temperature_2m_min&&d.temperature_2m_min[idx]!=null) tmin=Math.round(d.temperature_2m_min[idx]);
+        if(d.weather_code&&d.weather_code[idx]!=null) code=d.weather_code[idx];
+      }
+    }
+  }
+  if(tmax===null&&typeof o.weatherTemp==='number') tmax=o.weatherTemp;
+  if(tmax===null&&code===null) return null;
+  return {tmax,tmin,code};
+}
+function weatherInfoMatches(info){
+  if(!info) return false;
+  if(activeWeatherTemps.length){
+    if(info.tmax===null) return false;
+    const ok=activeWeatherTemps.some(id=>{const b=WEATHER_TEMP_BANDS.find(x=>x.id===id);return b&&info.tmax>=b.min&&info.tmax<b.max;});
+    if(!ok) return false;
+  }
+  if(activeWeatherConds.length){
+    const c=weatherCondOfCode(info.code);
+    if(!c||!activeWeatherConds.includes(c)) return false;
+  }
+  return true;
+}
+function hasWeatherFilter(){return activeWeatherTemps.length>0||activeWeatherConds.length>0;}
+// Index id vêtement → liste des météos (une par date de port, tenues datées uniquement)
+function buildWearWeatherIndex(){
+  const idx={};
+  Object.values(outfits).forEach(o=>{
+    if(!o||!o.date||!o.pieces) return;
+    const info=outfitWeatherInfo(o);
+    if(!info) return;
+    o.pieces.forEach(pid=>{
+      const arr=idx[pid]||(idx[pid]=[]);
+      if(!arr.some(x=>x.date===o.date)) arr.push({date:o.date,...info});
+    });
+  });
+  return idx;
+}
+function outfitPassesWeatherFilter(o){
+  if(!hasWeatherFilter()) return true;
+  return weatherInfoMatches(outfitWeatherInfo(o));
+}
+function renderDetailWeather(item){
+  const el=document.getElementById('detail-weather'); if(!el) return;
+  const list=(buildWearWeatherIndex()[item.id]||[]);
+  if(!list.length){el.innerHTML='<span style="color:var(--muted)">aucune donnée météo pour les ports de cette pièce</span>';return;}
+  const temps=list.map(x=>x.tmax).filter(t=>t!==null);
+  let line='';
+  if(temps.length){
+    const mn=Math.min(...temps),mx=Math.max(...temps),avg=Math.round(temps.reduce((a,b)=>a+b,0)/temps.length);
+    line=`🌡︎ ${mn===mx?mn+'°':'de '+mn+'° à '+mx+'°'} · moyenne ${avg}°`;
+  }
+  const counts={};
+  list.forEach(x=>{const c=weatherCondOfCode(x.code);if(c)counts[c]=(counts[c]||0)+1;});
+  const conds=WEATHER_CONDS.filter(c=>counts[c.id]).map(c=>`${c.icon} ${counts[c.id]}`).join(' · ');
+  el.innerHTML=`${line}${conds?`<br>${conds}`:''}<br><span style="color:var(--muted)">sur ${list.length} port${list.length>1?'s':''} avec météo</span>`;
+}
+function renderFilterWeatherChips(){
+  const wrap=document.getElementById('filter-weather-wrap'); if(!wrap) return;
+  const chip=(kind,id,label,on)=>`<button class="f-pill${on?' active':''}" onclick="toggleWeatherChip('${kind}','${id}',this)">${label}</button>`;
+  wrap.innerHTML=WEATHER_TEMP_BANDS.map(b=>chip('t',b.id,'🌡︎ '+b.label,window._fwTemps.includes(b.id))).join('')
+    +WEATHER_CONDS.map(c=>chip('c',c.id,c.label,window._fwConds.includes(c.id))).join('');
+}
+function toggleWeatherChip(kind,id,btn){
+  const arr=kind==='t'?window._fwTemps:window._fwConds;
+  const i=arr.indexOf(id);
+  if(i>=0){arr.splice(i,1);btn.classList.remove('active');}else{arr.push(id);btn.classList.add('active');}
+}
+function removeWeatherFilter(kind,id){
+  if(kind==='t') activeWeatherTemps=activeWeatherTemps.filter(x=>x!==id);
+  else activeWeatherConds=activeWeatherConds.filter(x=>x!==id);
+  saveData();renderInventory();if(typeof renderCalendar==='function')renderCalendar();
+}
+
+function filteredItems(){const wwIdx=hasWeatherFilter()?buildWearWeatherIndex():{};return items.filter(item=>{if(activeInclTags.length){if(window.filterMode==='any'){if(!activeInclTags.some(t=>item.tags.includes(t)))return false;}else{if(!activeInclTags.every(t=>item.tags.includes(t)))return false;}}if(activeExclTags.some(t=>item.tags.includes(t)))return false;if(hasWeatherFilter()){const l=wwIdx[item.id]||[];if(!l.some(weatherInfoMatches))return false;}return true;});}
 
 function renderInventory(){
   renderActiveFiltersRow();
@@ -1524,6 +1644,12 @@ function renderActiveFiltersRow(){
   }),...activeExclTags.map(t=>{
       const n=findNodeById(t,TAXONOMY); 
       return `<button class="f-pill neg-active" onclick="removeExclFilter('${t}')">${n?n.label:t} ×</button>`;
+  }),...activeWeatherTemps.map(id=>{
+      const b=WEATHER_TEMP_BANDS.find(x=>x.id===id);
+      return `<button class="f-pill active" onclick="removeWeatherFilter('t','${id}')">🌡︎ ${b?b.label:id} ×</button>`;
+  }),...activeWeatherConds.map(id=>{
+      const c=WEATHER_CONDS.find(x=>x.id===id);
+      return `<button class="f-pill active" onclick="removeWeatherFilter('c','${id}')">${c?c.label:id} ×</button>`;
   })].join('');
   document.getElementById('active-filters-row').innerHTML=html;
   const calRow=document.getElementById('cal-active-filters-row');
@@ -1532,9 +1658,9 @@ function renderActiveFiltersRow(){
 function removeInclFilter(t){activeInclTags=activeInclTags.filter(x=>x!==t);saveData();renderInventory();}
 function removeExclFilter(t){activeExclTags=activeExclTags.filter(x=>x!==t);saveData();renderInventory();}
 
-function openFilterSheet(){buildTaxUI(document.getElementById('filter-tax-wrap'),[...activeInclTags,...activeExclTags],'filter');open('ov-filter');}
-async function applyFilters(mode){const all=getCheckedTags(document.getElementById('filter-tax-wrap'));activeInclTags=all.filter(t=>!isNegTag(t));activeExclTags=all.filter(t=>isNegTag(t));window.filterMode=mode||'all';await saveData();closeAll();renderInventory();}
-async function clearFilters(){activeInclTags=[];activeExclTags=[];await saveData();closeAll();renderInventory();}
+function openFilterSheet(){window._fwTemps=[...activeWeatherTemps];window._fwConds=[...activeWeatherConds];renderFilterWeatherChips();buildTaxUI(document.getElementById('filter-tax-wrap'),[...activeInclTags,...activeExclTags],'filter');open('ov-filter');}
+async function applyFilters(mode){const all=getCheckedTags(document.getElementById('filter-tax-wrap'));activeInclTags=all.filter(t=>!isNegTag(t));activeExclTags=all.filter(t=>isNegTag(t));activeWeatherTemps=[...(window._fwTemps||[])];activeWeatherConds=[...(window._fwConds||[])];window.filterMode=mode||'all';await saveData();closeAll();renderInventory();if(typeof renderCalendar==='function')renderCalendar();}
+async function clearFilters(){activeInclTags=[];activeExclTags=[];activeWeatherTemps=[];activeWeatherConds=[];await saveData();closeAll();renderInventory();if(typeof renderCalendar==='function')renderCalendar();}
 
 // ════════════════════════════════════════════════
 // ITEM DETAIL
@@ -1543,13 +1669,14 @@ function openDetail(id){
   currentId=id;
   const item=items.find(i=>i.id===id);
   document.getElementById('detail-photo').src=item._photoCache||'';
-  const firstWear=item.wearDates.length?new Date(Math.min(...item.wearDates)):null;
+  const firstWear=item.wearDates.length?new Date(Math.min(...item.wearDates.map(d=>new Date(d+'T12:00:00').getTime()))):null;
   const daysSince=firstWear?Math.round((Date.now()-firstWear)/86400000):null;
-  const freq=(daysSince&&item.wears>1)?Math.round(daysSince/item.wears):null;
+  const freq=(daysSince&&item.wears>1)?Math.max(1,Math.round(daysSince/item.wears)):null;
   document.getElementById('detail-stats').innerHTML=`
     <div class="stat-cell"><div class="stat-num">${item.wears}</div><div class="stat-lbl">ports</div></div>
     <div class="stat-cell"><div class="stat-num">${freq?freq+'j':'—'}</div><div class="stat-lbl">fréquence</div></div>
     <div class="stat-cell"><div class="stat-num">${item.wearDates.length?new Date(Math.max(...item.wearDates.map(d=>new Date(d+'T12:00:00').getTime()))).toLocaleDateString('fr',{day:'numeric',month:'short'}):'—'}</div><div class="stat-lbl">dernier port</div></div>`;
+  renderDetailWeather(item);
   // afficher tags feuilles uniquement (pas les rootOnly ni les ancêtres),
   // et Point 2 — sans la couleur ni le type de vêtement, déjà visibles ailleurs sur la fiche
   const rootCategoryOf=t=>{const a=ancestorsOf(t);return a.length?a[a.length-1]:t;};
@@ -1652,7 +1779,7 @@ function renderCalendar(){
   document.getElementById('cal-sort-btn').style.display = isListView ? 'block' : 'none';
   document.getElementById('cal-sort-dir-btn').style.display = isListView ? 'block' : 'none';
   document.getElementById('cal-filter-btn').style.display = isListView ? 'block' : 'none';
-  document.getElementById('cal-filter-bar').style.display = (isListView && (activeInclTags.length || activeExclTags.length)) ? 'block' : 'none';
+  document.getElementById('cal-filter-bar').style.display = (isListView && (activeInclTags.length || activeExclTags.length || hasWeatherFilter())) ? 'block' : 'none';
   if (calView === 'month') {
     document.getElementById('cal-grid-view-btn').style.display = 'none';
     document.getElementById('cal-sort-btn').style.display = 'none';
@@ -1744,6 +1871,7 @@ function renderCalendar(){
       const oTags=o.pieces.flatMap(id=>{const it=items.find(i=>i.id===id);return it?it.tags:[]});
       if(activeInclTags.length&&!activeInclTags.some(t=>oTags.includes(t)))return false;
       if(activeExclTags.some(t=>oTags.includes(t)))return false;
+      if(!outfitPassesWeatherFilter(o))return false;
       return true;
     });
 
@@ -1883,21 +2011,25 @@ let canvas,ctx,canvasPieces=[],selectedPiece=null,dragState=null;
     `<div class="piece-opt${selIds.includes(item.id)?' on-canvas':''}" id="popt-${item.id}" data-id="${item.id}" onclick="togglePiece('${item.id}')"><img src="${item._photoCache||''}" alt=""></div>`).join('');
     document.getElementById('tag-suggestions').innerHTML = [...new Set(items.flatMap(i => i.tags))].map(t => { const node = findNodeById(t, TAXONOMY); return `<option value="${node ? node.label : t}">`; }).join('');
   
+  // La feuille doit être ouverte AVANT de mesurer la zone : sinon offsetWidth vaut 0 et le canevas
+  // retombait sur 320 px, ce qui le décalait du cadre 4:5 réellement affiché.
+  open('ov-outfit');
   canvas=document.getElementById('montage-canvas');
   const wrap=document.getElementById('canvas-wrap');
   
-  // Amélioration de la qualité Retina (Haute résolution)
+  // Zone de canevas = format final de l'image de la tenue (4:5), en haute résolution
   const dpr = window.devicePixelRatio || 1;
   const cssWidth = wrap.offsetWidth || 320;
-  const cssHeight = cssWidth / 0.8;
+  const cssHeight = cssWidth * 1.25;
   
-  canvas.width = cssWidth * dpr;
-  canvas.height = cssHeight * dpr;
-  canvas.style.width = cssWidth + 'px';
-  canvas.style.height = cssHeight + 'px';
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  window._canvasCssW = cssWidth;
   
   ctx=canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   
   canvasPieces=[];
   const loadPieces=selIds.map((id,idx)=>new Promise(res=>{
@@ -2217,153 +2349,122 @@ function toggleDiceCat(btn) {
   rollDice();
 }
 
-// Groupes de filtres incl avec leur sémantique
-const DICE_INCL_GROUPS = [
-  { label: 'Style', tags: [
-    {id:'poches',label:'Poches'},
-    {id:'capuche',label:'Capuche'},{id:'ensemble',label:'Ensemble'},{id:'formel',label:'Formel'},{id:'bijou',label:'Bijou'},{id:'ceinture',label:'Ceinture'},
-  ], rule: 'at-least-one' },
-  { label: 'Couleur', tags: [
-    {id:'metallique',label:'Métallique'},{id:'brillant',label:'Brillant'},
-    {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'gris',label:'Gris'},
-    {id:'brun',label:'Brun'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
-    {id:'jaune',label:'Jaune'},{id:'orange',label:'Orange'},{id:'rouge',label:'Rouge'},
-    {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
-  ], rule: 'all' },
-  { label: 'Saison', tags: [
-    {id:'printemps',label:'Printemps'},{id:'ete',label:'Été'},{id:'automne',label:'Automne'},{id:'hiver',label:'Hiver'},
-  ], rule: 'saison' },
-  { label: 'Matière', tags: [
-    {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'cuir',label:'Cuir'},{id:'coton',label:'Coton'},{id:'lin',label:'Lin'},
-  ], rule: 'at-least-one' },
-  { label: 'Texture', tags: [
-    {id:'velours',label:'Velours'},{id:'dentelle',label:'Dentelle'},{id:'transp-tex',label:'Transparent'},{id:'ajoure',label:'Ajouré'},
-  ], rule: 'at-least-one' },
-  { label: 'Motif', tags: [
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},
-  ], rule: 'at-least-one' },
-];
+// ── Filtres du générateur : même menu (arbre de tags) que le filtre de la garde-robe ──
+const ONE_PIECE_FAMILY = new Set(['une-piece','robe','robe-courte','robe-genoux','robe-longue','combinaison','tunique']);
+const AUTO_NEG_TAGS = ['trop-petit','trop-grand','trop-long','trop-court','mal-coupe','tache','troue','recoudre','use','casse','peluches','reprise','decolore'];
 
-const DICE_EXCL_GROUPS = [
-  { label: 'Style', tags: [
-    {id:'capuche',label:'Capuche'},{id:'formel',label:'Formel'},{id:'talons',label:'Talons'},{id:'autres',label:'Sport / bain'},
-    {id:'pantalons-shorts',label:'Pantalon'},{id:'jupe-robe',label:'Jupe'},
-    {id:'epaules-nues',label:'Épaules nues'},{id:'dos-nu',label:'Dos nu'},
-  ]},
-  { label: 'Couleur', tags: [
-    {id:'metallique',label:'Métallique'},{id:'brillant',label:'Brillant'},
-    {id:'blanc',label:'Blanc'},{id:'noir',label:'Noir'},{id:'gris',label:'Gris'},
-    {id:'brun',label:'Brun'},{id:'bleu',label:'Bleu'},{id:'vert',label:'Vert'},
-    {id:'jaune',label:'Jaune'},{id:'orange',label:'Orange'},{id:'rouge',label:'Rouge'},
-    {id:'rose',label:'Rose'},{id:'violet',label:'Violet'},
-  ]},
-  { label: 'Matière', tags: [
-    {id:'soie',label:'Soie'},{id:'laine',label:'Laine'},{id:'synthetique',label:'Synthétique'},{id:'jersey',label:'Tricot'},
-  ]},
-  { label: 'Motif', tags: [
-    {id:'geometrique',label:'Géométrique'},{id:'fleuri',label:'Fleuri'},{id:'rayures',label:'Rayures / carreaux'},{id:'figuratif',label:'Figuratif'},{id:'noeud',label:'Nœud'}
-  ]},
-    { label: 'État & Taille', tags: [
-    {id:'etat',label:'État'},{id:'taille',label:'Taille'},{id:'trop-long',label:'Trop long'},
-  ]},
-];
+// Talons : tag « talons », ou escarpins / sabots (l'application considère ces deux types comme des talons,
+// y compris pour les pièces enregistrées avant l'ajout automatique du tag « talons »).
+function isHeels(item){ return item.tags.includes('talons') || item.tags.includes('escarpins') || item.tags.includes('sabots'); }
 
-function renderDiceFilterPills() {
-  const inclEl = document.getElementById('dice-incl-pills');
-  const exclEl = document.getElementById('dice-excl-pills');
-  if (!inclEl || !exclEl) return;
-  inclEl.innerHTML = DICE_INCL_GROUPS.map(g =>
-    `<div class="dice-filter-group">
-      <div class="dice-filter-row-scroll">${g.tags.map(t => {
-        const on = diceInclTags.has(t.id);
-        return `<button class="dice-tag-pill${on?' on-incl':''}" onclick="toggleDiceTag('incl','${t.id}',this)">${t.label}</button>`;
-      }).join('')}</div>
-    </div>`
-  ).join('');
-  exclEl.innerHTML = DICE_EXCL_GROUPS.map(g =>
-    `<div class="dice-filter-group">
-      <div class="dice-filter-row-scroll">${g.tags.map(t => {
-        const on = diceExclTags.has(t.id);
-        return `<button class="dice-tag-pill${on?' on-excl':''}" onclick="toggleDiceTag('excl','${t.id}',this)">${t.label}</button>`;
-      }).join('')}</div>
-    </div>`
-  ).join('');
+function toggleDiceFilters(){
+  const p=document.getElementById('dice-filter-panel');
+  const open_=p.style.display==='none';
+  p.style.display=open_?'block':'none';
+  if(open_) buildDiceFilterTrees();
+}
+function buildDiceFilterTrees(){
+  buildTaxUI(document.getElementById('dice-tax-incl'),[...diceInclTags],'diceI');
+  buildTaxUI(document.getElementById('dice-tax-excl'),[...diceExclTags],'diceE');
+  setDiceFilterMode(window._diceFilterMode||'incl');
+}
+function setDiceFilterMode(mode){
+  window._diceFilterMode=mode;
+  document.getElementById('dice-tax-incl').style.display=mode==='incl'?'block':'none';
+  document.getElementById('dice-tax-excl').style.display=mode==='excl'?'block':'none';
+  document.getElementById('dice-mode-incl').className='btn btn-sm '+(mode==='incl'?'btn-p':'btn-s');
+  document.getElementById('dice-mode-excl').className='btn btn-sm '+(mode==='excl'?'btn-p':'btn-s');
+}
+function applyDiceFilters(){
+  diceInclTags=new Set(getCheckedTags(document.getElementById('dice-tax-incl')));
+  diceExclTags=new Set(getCheckedTags(document.getElementById('dice-tax-excl')));
+  document.getElementById('dice-filter-panel').style.display='none';
+  renderDiceFilterSummary();
+  rollDice();
+}
+function renderDiceFilterSummary(){
+  const el=document.getElementById('dice-filter-summary'); if(!el) return;
+  const lbl=t=>{const n=findNodeById(t,TAXONOMY);return n?n.label:t;};
+  el.innerHTML=[...diceInclTags].map(t=>`<button class="f-pill active" onclick="removeDiceTag('incl','${t}')">+ ${lbl(t)} ×</button>`).join('')
+    +[...diceExclTags].map(t=>`<button class="f-pill neg-active" onclick="removeDiceTag('excl','${t}')">− ${lbl(t)} ×</button>`).join('');
+}
+function removeDiceTag(mode,t){
+  (mode==='incl'?diceInclTags:diceExclTags).delete(t);
+  renderDiceFilterSummary();
+  rollDice();
 }
 
-function toggleDiceTag(mode, id, btn) {
-  if (mode === 'incl') {
-    if (diceInclTags.has(id)) { diceInclTags.delete(id); btn.classList.remove('on-incl'); }
-    else { diceInclTags.add(id); btn.classList.add('on-incl'); }
-  } else {
-    if (diceExclTags.has(id)) { diceExclTags.delete(id); btn.classList.remove('on-excl'); }
-    else { diceExclTags.add(id); btn.classList.add('on-excl'); }
-  }
+// Types acceptés pour une colonne, selon l'état des filtres.
+// « Une pièce » sans « Bas » ⇒ exclusion de « Haut » : la colonne haut/une-pièce ne propose alors
+// que des une-pièce (c'est aussi le cas dès qu'un filtre « une pièce / robe / combinaison / tunique » est inclus).
+function diceTypesFor(colId, item){
+  const col=DICE_COLS_DEF.find(c=>c.id===colId);
+  if(!col) return [];
+  if(colId!=='haut-bas') return col.types;
+  const basActif=diceActiveCats.has('bas');
+  const wantsOnePiece=[...diceInclTags].some(t=>ONE_PIECE_FAMILY.has(t));
+  if(!basActif||wantsOnePiece) return ['une-piece'];
+  // Haut + Bas : un haut, sauf tuniques et combinaisons qui restent autorisées
+  if(item&&(item.tags.includes('tunique')||item.tags.includes('combinaison'))) return ['une-piece'];
+  return ['haut'];
+}
+
+function isDiceExcluded(item){
+  return [...diceExclTags].some(t=>{
+    if(t==='talons') return isHeels(item);
+    if(t==='etat') return item.tags.some(tt=>['tache','troue','recoudre','use','casse','peluches','reprise','decolore'].includes(tt));
+    if(t==='taille') return item.tags.some(tt=>['trop-petit','trop-grand','trop-court','mal-coupe'].includes(tt));
+    return item.tags.includes(t);
+  });
 }
 
 function scoreItem(item, colTypes) {
   if (!colTypes.some(t => item.tags.includes(t))) return null;
-  const autoNeg = ['trop-petit','trop-grand','trop-long','trop-court','mal-coupe',
-                   'tache','troue','recoudre','use','casse','peluches','reprise','decolore'];
-  if (autoNeg.some(t => item.tags.includes(t))) return null;
-// Couche supplémentaire : neutre si aucun tag saison ; exclue si elle a une saison différente
+  if (AUTO_NEG_TAGS.some(t => item.tags.includes(t))) return null;
+  // Couche supplémentaire : neutre si aucun tag saison ; exclue si elle a une saison différente
   const SAISONS = ['printemps','ete','automne','hiver'];
   const isCouche = item.tags.includes('couche');
   const couche_saisons = isCouche ? item.tags.filter(t => SAISONS.includes(t)) : [];
+  if (isDiceExcluded(item)) return null;
   if (isCouche) {
     const saisonsDemandees = [...diceInclTags].filter(t => SAISONS.includes(t));
-    if (couche_saisons.length === 0) {
-      // Pas de tag saison → neutre, on accepte (mais on vérifie les excl hors-saison)
-      if ([...diceExclTags].some(t => item.tags.includes(t))) return null;
-      return 0;
-    }
-    // A un ou des tags saison : si aucun ne correspond à ce qui est demandé → exclure
+    if (couche_saisons.length === 0) return 0; // pas de tag saison → neutre
     if (saisonsDemandees.length > 0 && !couche_saisons.some(s => saisonsDemandees.includes(s))) return null;
   }
-  if ([...diceExclTags].some(t => {
-    if (t === 'pantalons-shorts') return item.tags.includes('pantalons') || item.tags.includes('shorts');
-    if (t === 'jupe-robe') return item.tags.includes('jupe') || item.tags.includes('robe') || item.tags.includes('tunique');
-    if (t === 'etat') return item.tags.some(tt=>['tache','troue','recoudre','use','casse','peluches','reprise','decolore'].includes(tt));
-    if (t === 'taille') return item.tags.some(tt=>['trop-petit','trop-grand','trop-court','mal-coupe'].includes(tt));
-    return item.tags.includes(t);
-  })) return null;
   // Stricts : tous les items doivent avoir ces tags
   for (let t of diceInclTags) {
     if (STRICT_POSITIVE.has(t) && !item.tags.includes(t)) return null;
   }
+  // Talons inclus : toute paire de chaussures proposée doit avoir des talons
+  if (diceInclTags.has('talons') && item.tags.includes('chaussures') && !isHeels(item)) return null;
   // Saison : si l'item a au moins un tag saison, il doit avoir la bonne saison
   const saisonsDemandees = [...diceInclTags].filter(t => SAISON_TAGS.has(t));
   if (saisonsDemandees.length > 0 && !isCouche) {
     const itemSaisons = item.tags.filter(t => SAISON_TAGS.has(t));
     if (itemSaisons.length > 0 && !itemSaisons.some(s => saisonsDemandees.includes(s))) return null;
-    // Si l'item n'a pas de tag saison → neutre, accepté
   }
-  // Couleurs : filtre "tous les items" — score bonus uniquement (éliminatoire si score=0 et seuil)
   let score = 0;
   for (let t of diceInclTags) {
     if (item.tags.includes(t)) score++;
   }
 
-  // Point 4 (et Point 6 — bouton on/off + date choisie) — Bonus température : favoriser les
-  // vêtements portés à une température similaire à celle de la date choisie pour la tenue,
-  // uniquement si l'utilisateur a activé la prise en compte de la météo.
+  // Bonus température : favoriser les vêtements portés à une température similaire à celle de la
+  // date choisie, uniquement si la prise en compte de la météo est activée.
   const curTemp = diceUseWeather ? diceWeatherTemp : null;
   if (curTemp !== null && item.wearDates && item.wearDates.length) {
-    // Calculer la température moyenne aux dates où cet item a été porté
     const temps = item.wearDates.map(dateStr => {
-      // Chercher si la météo de cette date est stockée dans la tenue
       const o = Object.values(outfits).find(ot => ot.date === dateStr && ot.pieces && ot.pieces.includes(item.id));
-      return o && o.weatherTemp ? o.weatherTemp : null;
+      const info = o ? outfitWeatherInfo(o) : null;
+      return info && info.tmax !== null ? info.tmax : null;
     }).filter(t => t !== null);
     if (temps.length) {
       const avgTemp = temps.reduce((a,b)=>a+b,0) / temps.length;
       const diff = Math.abs(curTemp - avgTemp);
-      if (diff <= 3) score += 3;       // température très proche → fort bonus
-      else if (diff <= 7) score += 2;  // proche
-      else if (diff <= 12) score += 1; // acceptable
-      // au-delà de 12° d'écart → pas de bonus
+      if (diff <= 3) score += 3;
+      else if (diff <= 7) score += 2;
+      else if (diff <= 12) score += 1;
     }
   }
-
   return score;
 }
 
@@ -2447,7 +2548,8 @@ async function selectDiceWeatherDate(ds){
 async function openDice() {
   dicePinned = {};
   diceResult = {};
-  renderDiceFilterPills();
+  renderDiceFilterSummary();
+  const fp=document.getElementById('dice-filter-panel'); if(fp) fp.style.display='none';
   diceWeatherDate = fmtDate(new Date());
   const toggle = document.getElementById('dice-weather-toggle');
   if(toggle) toggle.checked = diceUseWeather;
@@ -2462,63 +2564,45 @@ async function openDice() {
 function rollDice() {
   const cols = activeDiceCols();
   const atLeastOne = [...diceInclTags].filter(t => AT_LEAST_ONE_POS.has(t));
-  const hautActif = diceActiveCats.has('haut-bas');
-  const basActif  = diceActiveCats.has('bas');
 
   cols.forEach(col => {
     // Garder les épinglés
     if (dicePinned[col.id] !== undefined) return;
 
-    let colTypes = [...col.types];
-
-    if (col.id === 'haut-bas') {
-      if (hautActif && !basActif) {
-        // Haut seul : ne proposer que des Une pièce
-        colTypes = ['une-piece'];
-      } else if (hautActif && basActif) {
-        // Haut + Bas : exclure Une pièce sauf tunique et combinaison
-        colTypes = ['haut'];
+    // Robe/combinaison choisie → pas de bas (sauf tunique/combinaison portées avec un bas)
+    if (col.id === 'bas') {
+      const hb = diceResult['haut-bas'];
+      if (hb && hb.tags.includes('une-piece') && !hb.tags.includes('tunique') && !hb.tags.includes('combinaison')) {
+        diceResult['bas'] = null;
+        return;
       }
     }
 
-    // Robe/combinaison sélectionnée → pas de bas
-    if (col.id === 'bas' && diceResult['haut-bas'] && diceResult['haut-bas']?.tags?.includes('une-piece')
-        && !diceResult['haut-bas']?.tags?.includes('tunique')
-        && !diceResult['haut-bas']?.tags?.includes('combinaison')) {
-      diceResult['bas'] = null;
-      return;
-    }
-
     const pool = items
-      .map(item => {
-        // Si haut+bas actifs, autoriser quand même tuniques et combinaisons dans haut-bas
-        let effectiveTypes = colTypes;
-        if (col.id === 'haut-bas' && hautActif && basActif) {
-          if (item.tags.includes('tunique') || item.tags.includes('combinaison')) {
-            effectiveTypes = ['une-piece'];
-          }
-        }
-        return { item, score: scoreItem(item, effectiveTypes) };
-      })
+      .map(item => ({ item, score: scoreItem(item, diceTypesFor(col.id, item)) }))
       .filter(x => x.score !== null);
     const prev = diceResult[col.id];
     const poolFiltered = pool.filter(x => x.item !== prev);
     diceResult[col.id] = pickFromPool(poolFiltered.length ? poolFiltered : pool);
   });
 
-  // At-least-one
+  // « Au moins un » : on cherche un remplaçant qui respecte aussi les exclusions et les types de colonne
   if (atLeastOne.length) {
     for (let t of atLeastOne) {
       if (!cols.some(col => diceResult[col.id] && diceResult[col.id].tags.includes(t))) {
         for (let col of cols) {
           if (dicePinned[col.id] !== undefined) continue;
-          const fb = items.find(it =>
-            it.tags.includes(t) && col.types.some(ct => it.tags.includes(ct))
-          );
+          const fb = items.find(it => it.tags.includes(t) && scoreItem(it, diceTypesFor(col.id, it)) !== null);
           if (fb) { diceResult[col.id] = fb; break; }
         }
       }
     }
+  }
+
+  // Une pièce (robe…) sans bas : pas de bas dans le résultat affiché
+  const hb = diceResult['haut-bas'];
+  if (hb && hb.tags.includes('une-piece') && !hb.tags.includes('tunique') && !hb.tags.includes('combinaison') && dicePinned['bas'] === undefined) {
+    diceResult['bas'] = null;
   }
 
   renderDice();
@@ -2557,11 +2641,17 @@ function swapDiceCol(colId) {
   if (dicePinned[colId] !== undefined) return;
   const col = DICE_COLS_DEF.find(c => c.id === colId);
   if (!col) return;
+  // Mêmes règles que le tirage : types de colonne, exclusions, talons, une-pièce sans haut…
   let pool = items
-    .map(it => ({ item: it, score: scoreItem(it, col.types) }))
+    .map(it => ({ item: it, score: scoreItem(it, diceTypesFor(colId, it)) }))
     .filter(x => x.score !== null && x.item !== diceResult[colId]);
   if (!pool.length) return;
   diceResult[colId] = pickFromPool(pool);
+  // Si on vient de choisir une robe, le bas disparaît
+  const hb = diceResult['haut-bas'];
+  if (colId === 'haut-bas' && hb && hb.tags.includes('une-piece') && !hb.tags.includes('tunique') && !hb.tags.includes('combinaison') && dicePinned['bas'] === undefined) {
+    diceResult['bas'] = null;
+  }
   renderDice();
 }
 
@@ -2570,7 +2660,9 @@ async function useDiceOutfit() {
   if (!picked.length) return;
   const d = fmtDate(today);
   const key = newOutfitKey();
-  outfits[key] = { pieces: picked.map(i => i.id), date: d, noDate: false, addedAt: Date.now() };
+  const dw = await getWeatherForDate(d);
+  const wt = dw && dw.daily && dw.daily.temperature_2m_max && dw.daily.temperature_2m_max[0] != null ? Math.round(dw.daily.temperature_2m_max[0]) : null;
+  outfits[key] = { pieces: picked.map(i => i.id), date: d, noDate: false, addedAt: Date.now(), weather: dw || null, city: weather.city, weatherTemp: wt };
   picked.forEach(item => {
     if (!item.wearDates.includes(d)) { item.wears++; item.wearDates.push(d); }
   });
@@ -2788,20 +2880,160 @@ function chartColors(n){
   return out;
 }
 
-// Graphe d'évolution mensuel (12 derniers mois) sur une catégorie de tags
-// series = [{label, id}] — on trace ports/mois
+// ════════════════════════════════════════════════
+// STATISTIQUES : constantes, camemberts interactifs, graphiques
+// ════════════════════════════════════════════════
+// Couleurs prises en compte dans les statistiques. Métallique, Brillant et Transparent n'y figurent
+// volontairement pas : ils ne comptent nulle part (ni dans une part, ni dans « Autres »).
+const STAT_COLOR_IDS=['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu'];
+const STAT_COLOR_LABELS=['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu'];
+const PIE_SEM={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
+// Regroupements optionnels des couleurs (cases à cocher sous le titre des graphiques de couleur)
+const COLOR_GROUPINGS={
+  vivid:{groups:[
+    {label:'Terne',ids:['blanc','noir','gris','brun'],color:'#B8B0A2'},
+    {label:'Coloré',ids:['vert','jaune','orange','rouge','rose','violet','bleu'],color:'#E0A458'}
+  ]},
+  temp:{groups:[
+    {label:'Chaudes',ids:['jaune','orange','rouge','rose','brun'],color:'#D98B5F'},
+    {label:'Froides',ids:['bleu','vert','violet'],color:'#6F97B5'},
+    {label:'Neutres',ids:['blanc','noir','gris'],color:'#A9A9A9'}
+  ]}
+};
+window._colorMode=window._colorMode||{usage:'',inv:'',evo:''};
 
+// ── Camembert interactif : cliquer sur une ligne de la légende masque/affiche la part ; les angles
+//    des parts restantes sont recalculés en direct. Tout masquer revient à tout afficher.
+window._pieReg=window._pieReg||{};
+function pieSvgInner(id){
+  const reg=window._pieReg[id]; if(!reg) return '';
+  const vis=reg.segs.filter((_,i)=>!reg.hidden.has(i));
+  const total=vis.reduce((a,s)=>a+s.count,0);
+  if(!total) return '';
+  const R=70,CX=75,CY=75;
+  if(vis.length===1) return `<circle cx="${CX}" cy="${CY}" r="${R}" fill="${vis[0].color}" stroke="var(--bg)" stroke-width="1.5"/>`;
+  let angle=-Math.PI/2,paths='';
+  vis.forEach(s=>{
+    const a=s.count/total*2*Math.PI;
+    const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a);
+    const lg=a>Math.PI?1:0;
+    paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${s.color}" stroke="var(--bg)" stroke-width="1.5"/>`;
+    angle+=a;
+  });
+  return paths;
+}
+function pieLegendHtml(id){
+  const reg=window._pieReg[id]; if(!reg) return '';
+  const total=reg.segs.reduce((a,s,i)=>reg.hidden.has(i)?a:a+s.count,0);
+  return reg.segs.map((s,i)=>{
+    const hid=reg.hidden.has(i);
+    const pct=hid||!total?'—':Math.round(s.count/total*100)+'%';
+    return `<div onclick="togglePieSeg('${id}',${i})" style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;cursor:pointer;opacity:${hid?0.35:1};transition:opacity .2s;"><span style="width:10px;height:10px;border-radius:2px;background:${s.color};flex-shrink:0;display:inline-block;border:1px solid color-mix(in srgb, var(--border) 40%, transparent);"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${pct} — ${Math.round(s.count)}</span></div>`;
+  }).join('');
+}
+function pieMarkup(segs){
+  if(!segs||!segs.length) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
+  const id='pie_'+Math.random().toString(36).slice(2,8);
+  window._pieReg[id]={segs,hidden:new Set()};
+  return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg id="${id}_svg" width="150" height="150" viewBox="0 0 150 150">${pieSvgInner(id)}</svg><div id="${id}_leg" style="flex:1;min-width:130px;">${pieLegendHtml(id)}</div></div>`;
+}
+function togglePieSeg(id,i){
+  const reg=window._pieReg[id]; if(!reg) return;
+  if(reg.hidden.has(i)) reg.hidden.delete(i); else reg.hidden.add(i);
+  if(reg.hidden.size>=reg.segs.length) reg.hidden.clear();
+  const svg=document.getElementById(id+'_svg'),leg=document.getElementById(id+'_leg');
+  if(svg) svg.innerHTML=pieSvgInner(id);
+  if(leg) leg.innerHTML=pieLegendHtml(id);
+}
 
+// Données d'un camembert générique (possession ou ports) à partir d'une liste d'ids de tags
+function buildPieSegs(kind, ids, labels, minPct, noOther, exclude){
+  const excludeList=exclude?(Array.isArray(exclude)?exclude:[exclude]):[];
+  const pool=excludeList.length?items.filter(i=>!excludeList.some(ex=>i.tags.includes(ex))):items;
+  const counts=ids.map(()=>0); let sansData=0;
+  pool.forEach(i=>{
+    const w=kind==='usage'?i.wears:1;
+    const shares=categoryShares(i,ids);
+    if(!shares){ if(!noOther) sansData+=w; return; }
+    ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]*w; });
+  });
+  const total=counts.reduce((a,b)=>a+b,0)+sansData;
+  if(!total) return null;
+  let autres=sansData; const merged={};
+  ids.forEach((id,j)=>{ merged[labels[j]]=(merged[labels[j]]||0)+counts[j]; });
+  const segs=[];
+  Object.entries(merged).forEach(([label,count])=>{ if(!count) return; if(count/total*100<minPct) autres+=count; else segs.push({label,count}); });
+  if(autres) segs.push({label:'Autres',count:autres});
+  const fb=chartColors(segs.length);
+  segs.forEach((sg,i)=>{ sg.color=PIE_SEM[sg.label]||fb[i]; });
+  return segs;
+}
 
+// Camembert des couleurs (possession ou ports), éventuellement regroupé (coloré/terne, chaudes/froides)
+function colorPieSegs(kind, grouping){
+  const COEFF={'chaussures':0.3,'exterieur':0.3,'accessoires':0.3}; // ports : accessoires/chaussures/extérieur pèsent moins
+  const ids=STAT_COLOR_IDS,labels=STAT_COLOR_LABELS;
+  const counts=ids.map(()=>0);
+  items.forEach(it=>{
+    if(it.tags.includes('transparent')) return;               // Transparent : ne compte pas du tout
+    const shares=categoryShares(it,ids);
+    if(!shares) return;                                        // Brillant/Métallique seul, ou sans couleur : ignoré
+    let w=1;
+    if(kind==='usage'){ const ce=Object.entries(COEFF).find(([c])=>it.tags.includes(c)); w=it.wears*(ce?ce[1]:1); }
+    ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]*w; });
+  });
+  const total=counts.reduce((a,b)=>a+b,0);
+  if(!total) return null;
+  if(grouping){
+    const segs=grouping.groups.map(g=>({label:g.label,color:g.color,count:g.ids.reduce((a,id)=>a+(counts[ids.indexOf(id)]||0),0)})).filter(g=>g.count>0);
+    return segs;
+  }
+  const minPct=kind==='usage'?3:5;
+  let autres=0; const segs=[];
+  ids.forEach((id,j)=>{ if(!counts[j]) return; if(counts[j]/total*100<minPct) autres+=counts[j]; else segs.push({label:labels[j],count:counts[j],color:PIE_SEM[labels[j]]}); });
+  if(autres) segs.push({label:'Autres',count:autres,color:PIE_SEM['Autres']});
+  return segs;
+}
+
+function colorControls(key){
+  const m=window._colorMode[key]||'';
+  const cb=(mode,label)=>`<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${m===mode?'checked':''} onchange="setColorMode('${key}','${mode}',this.checked)" style="accent-color:var(--accent);margin:0;">${label}</label>`;
+  return `<div style="display:flex;gap:16px;flex-wrap:wrap;margin:-2px 0 10px;font-family:var(--mono);font-size:11px;color:var(--muted);">${cb('vivid','coloré / terne')}${cb('temp','chaudes / froides')}</div>`;
+}
+function setColorMode(key,mode,on){
+  window._colorMode[key]=on?mode:'';
+  const el=document.getElementById('colsec_'+key);
+  if(el) el.innerHTML=colorSectionBody(key);
+}
+function colorEvoSeries(grouping){
+  const base=[['Noir','noir'],['Blanc','blanc'],['Gris','gris'],['Brun','brun'],['Bleu','bleu'],['Vert','vert'],['Jaune','jaune'],['Orange','orange'],['Rouge','rouge'],['Rose','rose'],['Violet','violet']];
+  const series=grouping
+    ? grouping.groups.map(g=>({label:g.label,id:'_g_'+g.label,tags:g.ids,color:g.color}))
+    : base.map(([label,id])=>({label,id}));
+  return series.filter(s=>(s.tags||[s.id]).some(t=>items.some(i=>i.tags.includes(t)&&i.wears>0&&!i.tags.includes('transparent'))));
+}
+function colorSectionBody(key){
+  const grouping=COLOR_GROUPINGS[window._colorMode[key]]||null;
+  let chart;
+  if(key==='evo'){
+    const series=colorEvoSeries(grouping);
+    chart=(series.length&&Object.keys(outfits).length)
+      ? lineChart(series,{percent:true,itemFilter:it=>!it.tags.includes('transparent')})
+      : '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
+  } else {
+    chart=pieMarkup(colorPieSegs(key,grouping));
+  }
+  return colorControls(key)+chart;
+}
+
+// Graphe d'évolution hebdomadaire (12 derniers mois) sur une catégorie de tags
+// series = [{label, id, tags?, color?}] — tags : liste « au moins un de » (sinon [id])
+// opts = {percent, itemFilter(item)→bool, temp:true (surface grisée = température max moyenne)}
 function lineChart(series, opts){
   opts = opts || {};
   const percent = !!opts.percent;
-  // stacked ignoré : toujours des courbes séparées
+  const itemOk = opts.itemFilter || (()=>true);
 
-  // ── Construire l'axe temporel exact ──────────────────────────────
-  // On récupère toutes les dates de port réelles, on les trie,
-  // et on construit des points hebdomadaires entre la plus ancienne
-  // et la plus récente.
   const datedOutfits = Object.values(outfits).filter(o=>o&&o.date&&o.pieces&&o.pieces.length);
   if(!datedOutfits.length) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
 
@@ -2810,9 +3042,8 @@ function lineChart(series, opts){
   const windowEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const windowStart = new Date(windowEnd);
   windowStart.setFullYear(windowStart.getFullYear() - 1);
-  windowStart.setDate(1); // premier du mois il y a 12 mois
+  windowStart.setDate(1);
 
-  // Semaines : lundi de chaque semaine dans la fenêtre
   function getMondayOf(dt){
     const d = new Date(dt);
     const day = d.getDay() || 7;
@@ -2820,38 +3051,28 @@ function lineChart(series, opts){
     d.setHours(0,0,0,0);
     return d;
   }
-
   const weeks = [];
   let cur = getMondayOf(windowStart);
-  while(cur <= windowEnd){
-    weeks.push(new Date(cur));
-    cur = new Date(cur);
-    cur.setDate(cur.getDate() + 7);
-  }
+  while(cur <= windowEnd){ weeks.push(new Date(cur)); cur = new Date(cur); cur.setDate(cur.getDate() + 7); }
   if(weeks.length < 2) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">pas assez de données</p>';
 
-  // Pour chaque semaine : quels outfits ont été portés dans cette semaine ?
-  function weekContains(mondayDate, outfit){
-    const d = new Date(outfit.date + 'T12:00:00');
-    const oMonday = getMondayOf(d);
-    return oMonday.getTime() === mondayDate.getTime();
-  }
+  // Tenues regroupées par semaine
+  const byWeek = new Map();
+  datedOutfits.forEach(o=>{
+    const k = getMondayOf(new Date(o.date + 'T12:00:00')).getTime();
+    if(!byWeek.has(k)) byWeek.set(k, []);
+    byWeek.get(k).push(o);
+  });
 
-  // ── Calcul des valeurs par série et par semaine ───────────────────
+  // Valeurs par série et par semaine : nb de tenues de la semaine contenant au moins une pièce de la série
   const rawData = series.map(s => {
+    const tags = s.tags || [s.id];
     return weeks.map(wk => {
-      const outfitsThisWeek = datedOutfits.filter(o => weekContains(wk, o));
-      if(!outfitsThisWeek.length) return 0;
-      // Nombre d'outfits de la semaine contenant au moins une pièce de cette série
-      return outfitsThisWeek.filter(o =>
-        o.pieces.some(pid => { const it = items.find(i=>i.id===pid); return it && it.tags.includes(s.id); })
-      ).length;
+      const os = byWeek.get(wk.getTime()) || [];
+      return os.filter(o => o.pieces.some(pid => { const it = items.find(i=>i.id===pid); return it && itemOk(it) && tags.some(t=>it.tags.includes(t)); })).length;
     });
   });
 
-  // ── Convertir en pourcentage si demandé ──────────────────────────
-  // (le calcul de la graduation maximale se fait maintenant dans renderInner(), en fonction des
-  // séries visibles uniquement — voir Point 7 plus bas)
   let renderData;
   if(percent){
     const weekTotals = weeks.map((_,wi) => rawData.reduce((sum,vals) => sum + vals[wi], 0));
@@ -2860,196 +3081,214 @@ function lineChart(series, opts){
     renderData = rawData;
   }
 
-  // ── Labels de l'axe X : un label par mois ────────────────────────
-  // On place le label au milieu de chaque mois
-  // Point 5 — en portrait, afficher une portion plus resserrée de l'axe X plutôt que de
-  // compresser tout l'historique dans la largeur de l'écran : chaque semaine garde une largeur
-  // confortable, et si le total dépasse la largeur visible, le défilement horizontal (déjà en
-  // place via overflow-x:auto) permet de voir le reste. Hauteur réduite pour un meilleur ratio.
-  const pxPerWeek = window.innerWidth > 700 ? 20 : 15; // plus large dispo en paysage (point 4)
-  const padL = 30, padB = 22, padT = 14, padR = 12;
+  // Température max moyenne par semaine (surface grisée), interpolée entre les semaines connues
+  let tempData = null;
+  if(opts.temp){
+    tempData = weeks.map(wk => {
+      const ts = (byWeek.get(wk.getTime()) || []).map(o => { const i = outfitWeatherInfo(o); return i && i.tmax !== null ? i.tmax : null; }).filter(t => t !== null);
+      return ts.length ? ts.reduce((a,b)=>a+b,0) / ts.length : null;
+    });
+    const known = tempData.map((t,i)=>t!==null?i:-1).filter(i=>i>=0);
+    if(known.length < 2) tempData = null;
+    else {
+      for(let k = 0; k < known.length - 1; k++){
+        const a = known[k], b = known[k+1];
+        for(let i = a + 1; i < b; i++) tempData[i] = tempData[a] + (tempData[b] - tempData[a]) * (i - a) / (b - a);
+      }
+    }
+  }
+
+  // Dimensions : l'axe Y (pourcentages) est dans un SVG séparé, fixe ; seule la zone du tracé défile.
+  const pxPerWeek = document.documentElement.classList.contains('is-landscape') ? 20 : 15;
+  const padL = 34, padB = 22, padT = 14, padR = 12;
   const contentW = (weeks.length - 1) * pxPerWeek;
   const W = Math.max(Math.min(window.innerWidth - 24, 460), padL + padR + contentW);
   const H = 170;
   const gW = W - padL - padR, gH = H - padT - padB;
-
-  // Fonction de conversion semaine → x
+  const vx0 = padL - 12, plotW = W - vx0;
   const totalWeeks = weeks.length - 1;
   const xOf = wi => padL + (wi / totalWeeks) * gW;
 
-  // ── Courbes lissées (Bézier cubique) ─────────────────────────────
   function smoothPath(pts){
-    // pts = [{x,y}, ...]
     if(pts.length < 2) return '';
     let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
     for(let i = 1; i < pts.length; i++){
-      const prev = pts[i-1];
-      const curr = pts[i];
-      // Tension : 0.3 donne une belle courbe sans trop d'oscillations
-      const tension = 0.3;
-      const cpx1 = prev.x + (curr.x - prev.x) * tension;
-      const cpy1 = prev.y;
-      const cpx2 = curr.x - (curr.x - prev.x) * tension;
-      const cpy2 = curr.y;
-      d += ` C${cpx1.toFixed(1)},${cpy1.toFixed(1)} ${cpx2.toFixed(1)},${cpy2.toFixed(1)} ${curr.x.toFixed(1)},${curr.y.toFixed(1)}`;
+      const prev = pts[i-1], curr = pts[i], tension = 0.3;
+      d += ` C${(prev.x + (curr.x - prev.x) * tension).toFixed(1)},${prev.y.toFixed(1)} ${(curr.x - (curr.x - prev.x) * tension).toFixed(1)},${curr.y.toFixed(1)} ${curr.x.toFixed(1)},${curr.y.toFixed(1)}`;
     }
     return d;
   }
 
-  // ── Couleurs sémantiques ──────────────────────────────────────────
   const SEM_LINE = {
     'Noir':'#1B1B1B','Blanc':'#C8C5BB','Gris':'#A9A9A9','Brun':'#A0784F',
     'Vert':'#7FA87A','Jaune':'#C4A847','Orange':'#D4875A','Rouge':'#B97171',
-    'Rose':'#B07A96','Violet':'#8D7CB5','Bleu':'#6F97B5','Métal.':'#B5A58B',
-    'Métallique':'#B5A58B','Brillant':'#D4C570',
+    'Rose':'#B07A96','Violet':'#8D7CB5','Bleu':'#6F97B5',
     'Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC'
   };
-  const colors = series.map((s,i) => SEM_LINE[s.label] || CHART_COLORS_LIGHT[i % 10]);
+  const colors = series.map((s,i) => s.color || SEM_LINE[s.label] || CHART_COLORS_LIGHT[i % 10]);
   const chartId = 'lc_'+Math.random().toString(36).slice(2,7);
 
-  // Labels mois sur l'axe X — indépendants des séries masquées, calculés une seule fois
   let xLabels = '';
   let lastLabelMonth = -1;
   weeks.forEach((wk, wi) => {
     if(wk.getMonth() !== lastLabelMonth){
       lastLabelMonth = wk.getMonth();
-      const label = wk.toLocaleDateString('fr', {month:'short'});
-      xLabels += `<text x="${xOf(wi).toFixed(1)}" y="${H-4}" text-anchor="middle" font-family="monospace" font-size="10" fill="currentColor" opacity=".6">${label}</text>`;
+      xLabels += `<text x="${xOf(wi).toFixed(1)}" y="${H-4}" text-anchor="middle" font-family="monospace" font-size="10" fill="currentColor" opacity=".6">${wk.toLocaleDateString('fr', {month:'short'})}</text>`;
     }
   });
 
-  // Point 7 — reconstruit le quadrillage ET les courbes en tenant compte uniquement des séries
-  // visibles : la graduation la plus haute doit refléter le taux le plus haut RÉELLEMENT affiché,
-  // pas une série qu'on vient de masquer.
+  // Surface grisée de température
+  let tempMin = null, tempMax = null;
+  if(tempData){ const v = tempData.filter(t=>t!==null); tempMin = Math.min(...v); tempMax = Math.max(...v); }
+  function tempAreaSvg(){
+    if(!tempData) return '';
+    const span = Math.max(tempMax - tempMin, 1), base = padT + gH;
+    const yT = t => padT + gH - (0.12 + 0.88 * (t - tempMin) / span) * gH;
+    let seg = [], out = '';
+    const flush = () => {
+      if(seg.length >= 2){
+        let d = `M${seg[0].x},${base}`;
+        seg.forEach(p => d += ` L${p.x},${p.y}`);
+        d += ` L${seg[seg.length-1].x},${base} Z`;
+        out += `<path d="${d}" fill="currentColor" opacity=".14"/>`;
+      }
+      seg = [];
+    };
+    tempData.forEach((t,wi) => { if(t === null){ flush(); return; } seg.push({x: xOf(wi).toFixed(1), y: yT(t).toFixed(1)}); });
+    flush();
+    return out;
+  }
+
+  // Choix du nombre de graduations pour que les libellés restent des entiers
+  function niceSteps(maxV){
+    // Pas « ronds » (5, 10, 20, 25, 50) donnant 2 à 7 graduations, au plus près de 4
+    let best = null;
+    [5,10,20,25,50].forEach(step => {
+      if(maxV % step === 0){
+        const n = maxV / step;
+        if(n >= 2 && n <= 7 && (best === null || Math.abs(n-4) < Math.abs(best-4))) best = n;
+      }
+    });
+    if(best !== null) return best;
+    for(const n of [4,3,5,2]) if(maxV % n === 0) return n;
+    return 1;
+  }
+
+  // Reconstruit axe Y + tracé en tenant compte uniquement des séries visibles : la graduation la plus
+  // haute reflète le taux le plus haut réellement affiché (arrondi au multiple de 5 supérieur).
   function renderInner(hiddenIdx){
     const visibleFlat = renderData.filter((_,si)=>!hiddenIdx.has(si)).flat();
-    let maxV;
+    let maxV, nSteps;
     if(percent){
       const actualMax = Math.max(...visibleFlat, 0);
       maxV = Math.min(100, Math.max(5, Math.ceil(actualMax / 5) * 5));
+      nSteps = niceSteps(maxV);
     } else {
-      maxV = Math.max(...visibleFlat, 1);
+      const mi = Math.max(Math.ceil(Math.max(...visibleFlat, 1)), 1);
+      if(mi <= 5){ maxV = mi; nSteps = mi; } else { maxV = Math.ceil(mi / 4) * 4; nSteps = 4; }
     }
     const yOf = v => padT + gH - (v / maxV * gH);
 
-    let yGrid = '';
-    const nSteps = 4;
+    let yLabels = '', grid = '';
     for(let i = 0; i <= nSteps; i++){
-      const v = maxV * i / nSteps;
-      const y = yOf(v);
+      const v = maxV * i / nSteps, y = yOf(v);
       const label = percent ? `${Math.round(v)}%` : Math.round(v);
-      yGrid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL+gW}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="0.5" opacity="${i===0?.25:.12}"/>`;
-      yGrid += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="9" fill="currentColor" opacity=".55">${label}</text>`;
+      grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL+gW}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="0.5" opacity="${i===0?.25:.12}"/>`;
+      yLabels += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="9" fill="currentColor" opacity=".55">${label}</text>`;
     }
     const baseline = `<line x1="${padL}" y1="${padT+gH}" x2="${padL+gW}" y2="${padT+gH}" stroke="currentColor" stroke-width="0.5" opacity=".2"/>`;
 
-    const pathsWithId = renderData.map((vals, si) => {
+    const paths = renderData.map((vals, si) => {
       const pts = vals.map((v, wi) => ({ x: xOf(wi), y: yOf(v) }));
-      const d = smoothPath(pts);
       const hideStyle = hiddenIdx.has(si) ? 'display:none;' : '';
-      const dotsHtml = pts.map((pt, wi) => vals[wi] > 0
-        ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors[si]}" opacity="0.8" class="${chartId}_s${si}" style="${hideStyle}"/>`
-        : '').join('');
-      return `<path d="${d}" class="${chartId}_s${si}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9" style="${hideStyle}"/>${dotsHtml}`;
+      const dots = pts.map((pt, wi) => vals[wi] > 0
+        ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors[si]}" opacity="0.8" style="${hideStyle}"/>` : '').join('');
+      return `<path d="${smoothPath(pts)}" fill="none" stroke="${colors[si]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9" style="${hideStyle}"/>${dots}`;
     }).join('');
 
-    return yGrid + baseline + pathsWithId + xLabels;
+    return { y: yLabels, plot: tempAreaSvg() + grid + baseline + paths + xLabels };
   }
 
   window._chartRegistry = window._chartRegistry || {};
-  window._chartRegistry[chartId] = { hidden: new Set(), rebuild: renderInner };
+  window._chartRegistry[chartId] = { hidden: new Set(), rebuild: renderInner, n: series.length };
 
-  // Légende scrollable et cliquable (cliquer pour masquer/afficher une courbe) — plus lisible et aérée
   const legend = series.map((s,i) =>
     `<span data-chart="${chartId}" data-idx="${i}" onclick="toggleChartSeries(this,'${chartId}',${i})" style="display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;margin-right:14px;margin-bottom:6px;white-space:nowrap;cursor:pointer;opacity:1;transition:opacity .2s;">` +
     `<span style="width:16px;height:4px;background:${colors[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`
   ).join('');
+  const tempNote = tempData
+    ? `<div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px;">▒ surface grisée : température max moyenne (${Math.round(tempMin)}° → ${Math.round(tempMax)}°)</div>` : '';
 
-  return `<div style="overflow-x:auto;"><svg id="${chartId}_svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="color:var(--text);display:block;">${renderInner(new Set())}</svg></div>` +
-    `<div style="margin-top:8px;display:flex;flex-wrap:wrap;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;">${legend}</div>`;
+  const init = renderInner(new Set());
+  return `<div style="display:flex;align-items:flex-start;">` +
+      `<svg id="${chartId}_ysvg" width="${padL}" height="${H}" viewBox="0 0 ${padL} ${H}" style="color:var(--text);display:block;flex-shrink:0;">${init.y}</svg>` +
+      `<div style="overflow-x:auto;flex:1;min-width:0;"><svg id="${chartId}_svg" width="${plotW}" height="${H}" viewBox="${vx0} 0 ${plotW} ${H}" style="color:var(--text);display:block;">${init.plot}</svg></div>` +
+    `</div>` +
+    `<div style="margin-top:8px;display:flex;flex-wrap:wrap;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch;">${legend}</div>` + tempNote;
 }
 
-// Point 12 (et point 7 : recalcul de l'axe Y sur les séries visibles) — cliquer sur une légende
-// pour masquer/afficher une courbe.
+// Cliquer sur une légende masque/affiche une courbe (axe Y recalculé). Tout masquer revient à tout afficher.
 function toggleChartSeries(legendEl, chartId, idx){
   const reg = window._chartRegistry && window._chartRegistry[chartId];
   if(!reg) return;
-  const hidden = legendEl.getAttribute('data-hidden') === '1';
-  legendEl.setAttribute('data-hidden', hidden ? '0' : '1');
-  legendEl.style.opacity = hidden ? '1' : '0.35';
-  if(hidden) reg.hidden.delete(idx); else reg.hidden.add(idx);
-  const svg = document.getElementById(chartId+'_svg');
-  if(svg) svg.innerHTML = reg.rebuild(reg.hidden);
+  if(reg.hidden.has(idx)) reg.hidden.delete(idx); else reg.hidden.add(idx);
+  if(reg.hidden.size >= reg.n) reg.hidden.clear();
+  document.querySelectorAll(`[data-chart="${chartId}"]`).forEach(el => {
+    el.style.opacity = reg.hidden.has(Number(el.getAttribute('data-idx'))) ? '0.35' : '1';
+  });
+  const out = reg.rebuild(reg.hidden);
+  const svg = document.getElementById(chartId+'_svg'), ysvg = document.getElementById(chartId+'_ysvg');
+  if(svg) svg.innerHTML = out.plot;
+  if(ysvg) ysvg.innerHTML = out.y;
+}
+
+// Graphique en colonnes : nombre de ports de sport par mois (jours distincts avec une pièce de sport portée)
+function sportColumnChart(){
+  const now = new Date(), months = [];
+  for(let i = 11; i >= 0; i--){
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, label:d.toLocaleDateString('fr',{month:'short'})});
+  }
+  const days = {};
+  Object.values(outfits).forEach(o=>{
+    if(!o||!o.date||!o.pieces) return;
+    if(!o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&it.tags.includes('sport');})) return;
+    const k = o.date.slice(0,7);
+    (days[k] = days[k] || new Set()).add(o.date);
+  });
+  const counts = months.map(m => days[m.key] ? days[m.key].size : 0);
+  if(!counts.some(v=>v>0)) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
+  const mi = Math.max(...counts), W = 360, H = 150, padL = 26, padB = 20, padT = 14, padR = 6;
+  let maxV, nSteps;
+  if(mi <= 5){ maxV = mi; nSteps = mi; } else { maxV = Math.ceil(mi / 4) * 4; nSteps = 4; }
+  const gW = W - padL - padR, gH = H - padT - padB, slot = gW / 12, bw = slot * 0.62;
+  const yOf = v => padT + gH - v / maxV * gH;
+  let g = '';
+  for(let i = 0; i <= nSteps; i++){
+    const v = maxV * i / nSteps, y = yOf(v);
+    g += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-width="0.5" opacity="${i===0?.25:.12}"/>`;
+    g += `<text x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-family="monospace" font-size="9" fill="currentColor" opacity=".55">${Math.round(v)}</text>`;
+  }
+  const bars = counts.map((v,i) => {
+    const x = padL + i * slot + (slot - bw) / 2, y = yOf(v);
+    return (v > 0 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(padT+gH-y).toFixed(1)}" rx="2" fill="var(--accent)" opacity=".85"/>` +
+      `<text x="${(x+bw/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="9" fill="currentColor" opacity=".7">${v}</text>` : '') +
+      `<text x="${(x+bw/2).toFixed(1)}" y="${H-5}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".55">${months[i].label}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:460px;color:var(--text);display:block;">${g}${bars}</svg>`;
 }
 
 function renderStats(mode){
   mode = mode || window._statsMode || 'usage';
   window._statsMode = mode;
-  // Mettre à jour les boutons
   document.getElementById('btn-stat-usage').className = 'btn ' + (mode==='usage'?'btn-p':'btn-s');
   document.getElementById('btn-stat-inv').className = 'btn ' + (mode==='inv'?'btn-p':'btn-s');
   const el=document.getElementById('stats-content');
   if(!items.length){el.innerHTML=emptyState('🕰','Pas encore de statistiques','ajoutez des vêtements et des tenues pour voir vos habitudes se dessiner');return;}
 
-  // Helpers
-  const pieInv = (ids, labels, minPct=5, noOther=false, exclude=null) => {
-    // Camembert basé sur la possession (tous items, pas de filtrage par wears)
-    const excludeList = exclude ? (Array.isArray(exclude) ? exclude : [exclude]) : [];
-    const pool = excludeList.length ? items.filter(i => !excludeList.some(ex => i.tags.includes(ex))) : items;
-    // Point 3 — répartition proportionnelle entre tags distincts d'une même catégorie
-    const counts = ids.map(()=>0);
-    let sansDataInv = 0;
-    pool.forEach(i=>{
-      const shares = categoryShares(i, ids);
-      if(!shares){ if(!noOther) sansDataInv += 1; return; }
-      ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]; });
-    });
-    const total = counts.reduce((a,b)=>a+b,0) + sansDataInv;
-    if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
-    let segs=[], autres=sansDataInv;
-    // Point 2 — regrouper les ids qui partagent le même libellé (ex. Métallique + Brillant)
-    // en une seule catégorie de statistique avant d'appliquer le seuil "Autres"
-    const mergedByLabel = {};
-    ids.forEach((id,j)=>{ mergedByLabel[labels[j]] = (mergedByLabel[labels[j]]||0) + counts[j]; });
-    Object.entries(mergedByLabel).forEach(([label,count])=>{ if(!count) return; const pct=count/total*100; if(pct<minPct) autres+=count; else segs.push({label,count}); });
-    if(autres) segs.push({label:'Autres',count:autres});
-    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Brillant':'#C2AF87','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
-    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
-    const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
-    segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
-    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${Math.round(s.count)}</span></div>`).join('');
-    return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
-  };
-
-  const pieUsage = (ids, labels, minPct=3, noOther=false, exclude=null) => {
-    // Camembert basé sur le nombre de ports (wears des items portés)
-    const excludeList = exclude ? (Array.isArray(exclude) ? exclude : [exclude]) : [];
-    const pool = excludeList.length ? items.filter(i => !excludeList.some(ex => i.tags.includes(ex))) : items;
-    // Point 3 — répartition proportionnelle entre tags distincts d'une même catégorie
-    const counts = ids.map(()=>0);
-    let sansDataUsage = 0;
-    pool.forEach(i=>{
-      const shares = categoryShares(i, ids);
-      if(!shares){ if(!noOther) sansDataUsage += i.wears; return; }
-      ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]*i.wears; });
-    });
-    const total = counts.reduce((a,b)=>a+b,0) + sansDataUsage;
-    if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
-    let segs=[], autres=sansDataUsage;
-    // Point 2 — regrouper les ids qui partagent le même libellé (ex. Métallique + Brillant)
-    // en une seule catégorie de statistique avant d'appliquer le seuil "Autres"
-    const mergedByLabel = {};
-    ids.forEach((id,j)=>{ mergedByLabel[labels[j]] = (mergedByLabel[labels[j]]||0) + counts[j]; });
-    Object.entries(mergedByLabel).forEach(([label,count])=>{ if(!count) return; const pct=count/total*100; if(pct<minPct) autres+=count; else segs.push({label,count}); });
-    if(autres) segs.push({label:'Autres',count:autres});
-    const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Brillant':'#C2AF87','Printemps':'#93C47D','Été':'#FFD966','Automne':'#E06666','Hiver':'#6FA8DC','Autres':'#8B8378'};
-    const fb=chartColors(segs.length); const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
-    const R=70,CX=75,CY=75; let angle=-Math.PI/2,paths='';
-    segs.forEach((s,i)=>{ const a=s.count/total*2*Math.PI; const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a); const lg=a>Math.PI?1:0; paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a; });
-    const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${Math.round(s.count)}</span></div>`).join('');
-    return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
-  };
-
+  // Camembert générique (possession = 'inv', ports = 'usage'), légende cliquable
+  const pie = (kind, ids, labels, minPct, noOther, exclude) => pieMarkup(buildPieSegs(kind, ids, labels, minPct, noOther, exclude));
+  const noData = '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
   let html = '';
 
   if (mode === 'usage') {
@@ -3060,131 +3299,58 @@ function renderStats(mode){
       `<div class="bar-row"><span class="bar-label">Jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length} / ${items.length}</span></div>`,
       sorted[0]?`<div class="bar-row"><span class="bar-label">Le plus porté</span><span class="bar-val">${sorted[0].wears} ×</span></div>`:'',
     ].join(''));
-    html+=section('origine (ports)', pieUsage(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
-    // Couleur portée : pondérer moins les chaussures, extérieur et accessoires (coeff 0.3)
-    html+=section('couleur (ports)', (()=>{
-      const COEFF={'chaussures':0.3,'exterieur':0.3,'accessoires':0.3};
-      const ids=['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu','metallique','brillant'];
-      const labels=['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu','Brillant','Brillant'];
-      // Point 3 — répartition proportionnelle entre couleurs distinctes d'un même vêtement
-      const counts=ids.map(()=>0);
-      items.forEach(it=>{
-        const shares=categoryShares(it, ids);
-        if(!shares) return;
-        const coeffEntry=Object.entries(COEFF).find(([cat])=>it.tags.includes(cat));
-        const coeff=coeffEntry?coeffEntry[1]:1;
-        ids.forEach((id,j)=>{ if(shares[id]) counts[j]+=shares[id]*it.wears*coeff; });
-      });
-      const total=counts.reduce((a,b)=>a+b,0);
-      if(!total) return '<p style="font-family:var(--mono);font-size:11px;color:var(--muted)">aucune donnée</p>';
-      // Point 2 — Métallique et Brillant regroupés en une seule catégorie de statistique
-      const SEMANTIC_PIE={'Blanc':'#F7F6F4','Noir':'#1B1B1B','Gris':'#A9A9A9','Brun':'#A0784F','Vert':'#B6D7A8','Jaune':'#FFE599','Orange':'#F9CB9C','Rouge':'#EA9999','Rose':'#D5A6BD','Violet':'#B4A7D6','Bleu':'#A2C4C9','Brillant':'#C2AF87'};
-      let segs=[],autres=0;
-      // Regrouper les ids qui partagent le même libellé avant d'appliquer le seuil "Autres"
-      const mergedByLabel={};
-      ids.forEach((id,j)=>{ mergedByLabel[labels[j]]=(mergedByLabel[labels[j]]||0)+counts[j]; });
-      Object.entries(mergedByLabel).forEach(([label,count])=>{if(!count)return;const pct=count/total*100;if(pct<3)autres+=count;else segs.push({label,count});});
-      if(autres)segs.push({label:'Autres',count:autres});
-      const fb=chartColors(segs.length);const colors=segs.map((s,i)=>SEMANTIC_PIE[s.label]||fb[i]);
-      const R=70,CX=75,CY=75;let angle=-Math.PI/2,paths='';
-      segs.forEach((s,i)=>{const a=s.count/total*2*Math.PI;const x1=CX+R*Math.cos(angle),y1=CY+R*Math.sin(angle),x2=CX+R*Math.cos(angle+a),y2=CY+R*Math.sin(angle+a);const lg=a>Math.PI?1:0;paths+=`<path d="M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${lg} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;angle+=a;});
-      const legend=segs.map((s,i)=>`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;font-family:var(--mono);font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:${colors[i]};flex-shrink:0;display:inline-block;"></span><span style="color:var(--text)">${s.label}</span><span style="color:var(--muted);margin-left:auto;">${Math.round(s.count/total*100)}% — ${s.count.toFixed(0)}</span></div>`).join('');
-      return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg><div style="flex:1;min-width:130px;">${legend}</div></div>`;
-    })());
-    html+=section('type de vêtement (ports)', pieUsage(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires','autres'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires','Activités'],3,false,['sous-vetements']));
-    html+=section('saison (ports)', pieUsage(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
-    html+=section('matière (ports)', pieUsage(['soie','laine','synthetique','cuir','coton','lin','fourrure'],['Soie','Laine','Synthétique','Cuir','Coton','Lin','Fourrure'],3,false,['accessoires','chaussures']));
-    // Graphes d'évolution
-    const couleurSeries=[{label:'Noir',id:'noir'},{label:'Blanc',id:'blanc'},{label:'Gris',id:'gris'},{label:'Brun',id:'brun'},{label:'Bleu',id:'bleu'},{label:'Vert',id:'vert'},{label:'Jaune',id:'jaune'},{label:'Orange',id:'orange'},{label:'Rouge',id:'rouge'},{label:'Rose',id:'rose'},{label:'Violet',id:'violet'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
-    if(couleurSeries.length&&Object.keys(outfits).length) html+=section('évolution des couleurs portées',lineChart(couleurSeries,{percent:true,stacked:false}));
-    const saisonSeries=[{label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},{label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
-    if(saisonSeries.length&&Object.keys(outfits).length) html+=section('évolution des saisons portées',lineChart(saisonSeries,{percent:true,stacked:false}));
-    // Évolution sport (nombre de ports par mois)
-    const sportItems=items.filter(i=>i.tags.includes('sport')&&i.wears>0);
-    if(sportItems.length&&Object.keys(outfits).length) html+=section('évolution sport (ports/mois)',lineChart([{label:'Sport',id:'sport'}],{percent:false,stacked:false}));
+    html+=section('origine (ports)', pie('usage',['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main'],3,false,null));
+    html+=section('couleur (ports)', `<div id="colsec_usage">${colorSectionBody('usage')}</div>`);
+    html+=section('type de vêtement (ports)', pie('usage',['haut','bas','une-piece','couche','exterieur','chaussures','accessoires','autres'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires','Activités'],3,false,['sous-vetements']));
+    html+=section('saison (ports)', pie('usage',['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true,null));
+    html+=section('matière (ports)', pie('usage',['soie','laine','synthetique','cuir','coton','lin','fourrure'],['Soie','Laine','Synthétique','Cuir','Coton','Lin','Fourrure'],3,false,['accessoires','chaussures']));
 
-// Talons, Formel & tags spéciaux
+    // ── Graphes d'évolution
     if(Object.keys(outfits).length){
-      const COMPOSITE2={
-        '_metallique-brillant':['metallique','brillant'],
-        '_fourrure-soie-velours':['fourrure','soie','velours'],
-        '_dentelle-perles-transp-noeud':['dentelle','perles','transp-tex','noeud'],
-      };
-      const specialSeries = [
-        {label:'Talons', id:'talons'},
-        {label:'Formel', id:'formel'},
-        {label:'Décolleté', id:'decollete'},
-        {label:'Ensemble', id:'ensemble'},
-        {label:'Brillant', id:'_metallique-brillant'},
-        {label:'Fourrure, plumes, soie, velours', id:'_fourrure-soie-velours'},
-        {label:'Dentelle, perles, transparences, nœud', id:'_dentelle-perles-transp-noeud'},
-      ].filter(s=>{
-        if(!s.id.startsWith('_')) return items.some(i=>i.tags.includes(s.id)&&i.wears>0);
-        return true;
-      });
-      if(specialSeries.length){
-        // Même axe mois que lineChart : septembre → août
-        const now2=new Date();
-        const startYear2=now2.getMonth()>=8?now2.getFullYear():now2.getFullYear()-1;
-        const months2=[];
-        for(let i=0;i<12;i++){const d=new Date(startYear2,8+i,1);months2.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleDateString('fr',{month:'short'})});}
-        const getWeekKey2=d=>{const dt=new Date(d+'T12:00:00');const day=dt.getDay()||7;const mon=new Date(dt);mon.setDate(dt.getDate()-day+1);return `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,'0')}-${String(mon.getDate()).padStart(2,'0')}`;};
-        const datedOutfits2=Object.values(outfits).filter(o=>o&&o.date&&o.pieces&&o.pieces.length);
-        const data2=specialSeries.map(s=>{
-          const testTags=COMPOSITE2[s.id]||[s.id];
-          return months2.map(m=>{
-            const weeksInMonth=new Set(datedOutfits2.filter(o=>o.date.startsWith(m.key)).map(o=>getWeekKey2(o.date)));
-            let count=0;
-            weeksInMonth.forEach(wk=>{
-              const worn=datedOutfits2.some(o=>{
-                if(getWeekKey2(o.date)!==wk)return false;
-                return o.pieces.some(pid=>{const it=items.find(i=>i.id===pid);return it&&testTags.some(t=>it.tags.includes(t));});
-              });
-              if(worn)count++;
-            });
-            return count;
-          });
-        });
-        if(data2.some(d=>d.some(v=>v>0))){
-          const SEM2={'Talons':'#ea9999','Formel':'#b4a7d6','Décolleté':'#d5a6bd','Ensemble':'#9fc5e8','Brillant':'#ffe599','Fourrure, plumes, soie, velours':'#f9cb9c','Dentelle, perles, transparences, nœud':'#b6d7a8'};
-          const colors2=specialSeries.map(s=>SEM2[s.label]||'#999');
-          const allVals2=data2.flat();const maxV2=Math.max(...allVals2,1);
-          const W2=window.innerWidth>480?440:window.innerWidth-40;const H2=130,padL2=20,padB2=18,padT2=8,padR2=8;
-          const gW2=W2-padL2-padR2,gH2=H2-padT2-padB2;const xStep2=gW2/(months2.length-1);
-          let paths2='',dots2='';
-          data2.forEach((vals,si)=>{
-            const ptObjs=vals.map((v,xi)=>({x:padL2+xi*xStep2, y:padT2+gH2-(v/maxV2*gH2)}));
-            // Bézier cubique lissé
-            let d2=`M${ptObjs[0].x.toFixed(1)},${ptObjs[0].y.toFixed(1)}`;
-            for(let i=1;i<ptObjs.length;i++){
-              const p=ptObjs[i-1],c=ptObjs[i],t=0.3;
-              const cpx1=p.x+(c.x-p.x)*t,cpy1=p.y,cpx2=c.x-(c.x-p.x)*t,cpy2=c.y;
-              d2+=` C${cpx1.toFixed(1)},${cpy1.toFixed(1)} ${cpx2.toFixed(1)},${cpy2.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)}`;
-            }
-            paths2+=`<path d="${d2}" fill="none" stroke="${colors2[si]}" stroke-width="2" stroke-linecap="round" opacity="0.9"/>`;
-            ptObjs.forEach((pt,xi)=>{if(vals[xi]>0)dots2+=`<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.5" fill="${colors2[si]}" opacity="0.8"/>`;});
-          });
-          const xLabels2=months2.map((m,xi)=>`<text x="${padL2+xi*xStep2}" y="${H2-2}" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor" opacity=".5">${xi%2===0?m.label:''}</text>`).join('');
-          const legend2=specialSeries.map((s,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;margin-right:8px;"><span style="width:12px;height:3px;background:${colors2[i]};display:inline-block;border-radius:2px;"></span>${s.label}</span>`).join('');
-          html+=section('symptôme soirée',`<div style="overflow-x:auto;"><svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}" style="color:var(--text);display:block;">${paths2}${dots2}${xLabels2}</svg></div><div style="margin-top:4px;display:flex;flex-wrap:wrap;overflow-x:auto;gap:0;scrollbar-width:none;padding-bottom:2px;">${legend2}</div>`);
-        }
-      }
+      if(colorEvoSeries(null).length) html+=section('évolution des couleurs portées', `<div id="colsec_evo">${colorSectionBody('evo')}</div>`);
+
+      const saisonSeries=[{label:'Printemps',id:'printemps'},{label:'Été',id:'ete'},{label:'Automne',id:'automne'},{label:'Hiver',id:'hiver'}].filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
+      if(saisonSeries.length) html+=section('évolution des saisons portées',lineChart(saisonSeries,{percent:true}));
+
+      // Matières, avec la température en arrière-plan (surface grisée)
+      const MAT_COLORS={'Soie':'#D5A6BD','Laine':'#A0784F','Synthétique':'#6F97B5','Cuir':'#5E4B3C','Coton':'#9DBB8B','Lin':'#C4A847','Fourrure':'#B07A96'};
+      const matSeries=[['Soie','soie'],['Laine','laine'],['Synthétique','synthetique'],['Cuir','cuir'],['Coton','coton'],['Lin','lin'],['Fourrure','fourrure']]
+        .map(([label,id])=>({label,id,color:MAT_COLORS[label]}))
+        .filter(s=>items.some(i=>i.tags.includes(s.id)&&i.wears>0));
+      if(matSeries.length) html+=section('évolution des matières portées',lineChart(matSeries,{percent:true,temp:true}));
+
+      // Sport : colonnes (nombre de ports par mois)
+      if(items.some(i=>i.tags.includes('sport')&&i.wears>0)) html+=section('sport (ports/mois)',sportColumnChart());
+
+      // Symptôme soirée : même présentation que les autres courbes, mais décompte additif (non proportionnel)
+      const SEM2={'Talons':'#ea9999','Formel':'#b4a7d6','Décolleté':'#d5a6bd','Ensemble':'#9fc5e8','Brillant':'#e0c24a','Fourrure, plumes, soie, velours':'#f9cb9c','Dentelle, perles, transparences, nœud':'#b6d7a8'};
+      const specialSeries=[
+        {label:'Talons',id:'_talons',tags:['talons','escarpins','sabots']},
+        {label:'Formel',id:'formel'},
+        {label:'Décolleté',id:'decollete'},
+        {label:'Ensemble',id:'ensemble'},
+        {label:'Brillant',id:'_brillant',tags:['metallique','brillant']},
+        {label:'Fourrure, plumes, soie, velours',id:'_fourrure',tags:['fourrure','soie','velours']},
+        {label:'Dentelle, perles, transparences, nœud',id:'_dentelle',tags:['dentelle','perles','transp-tex','noeud']},
+      ].map(s=>({...s,color:SEM2[s.label]}))
+       .filter(s=>(s.tags||[s.id]).some(t=>items.some(i=>i.tags.includes(t)&&i.wears>0)));
+      if(specialSeries.length) html+=section('symptôme soirée',lineChart(specialSeries,{percent:false}));
     }
 
     const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
     if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
 
   } else {
-    // Mode INVENTAIRE : ce qui est owned, sans tenir compte des ports
+    // Mode INVENTAIRE : ce qui est possédé, sans tenir compte des ports
     html+=section('inventaire',[
       `<div class="bar-row"><span class="bar-label">Total</span><span class="bar-val">${items.length} pièces</span></div>`,
       `<div class="bar-row"><span class="bar-label">Jamais portés</span><span class="bar-val">${items.filter(i=>i.wears===0).length}</span></div>`,
     ].join(''));
-    html+=section('origine (inventaire)', pieInv(['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main']));
-    html+=section('couleur (inventaire)', pieInv(['blanc','noir','gris','brun','vert','jaune','orange','rouge','rose','violet','bleu','metallique','brillant'],['Blanc','Noir','Gris','Brun','Vert','Jaune','Orange','Rouge','Rose','Violet','Bleu','Brillant','Brillant']));
-    html+=section('type de vêtement (inventaire)', pieInv(['haut','bas','une-piece','couche','exterieur','chaussures','accessoires','autres'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires','Activités'],5,false,['sous-vetements']));
-    html+=section('saison (inventaire)', pieInv(['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true));
-    html+=section('matière (inventaire)', pieInv(['soie','laine','synthetique','cuir','coton','lin','fourrure'],['Soie','Laine','Synthétique','Cuir','Coton','Lin','Fourrure'],3,false,['accessoires','chaussures']));
+    html+=section('origine (inventaire)', pie('inv',['heritage','cadeau','achete','trouve','fait-main'],['Héritage','Cadeau','Acheté','Trouvé','Fait main'],5,false,null));
+    html+=section('couleur (inventaire)', `<div id="colsec_inv">${colorSectionBody('inv')}</div>`);
+    html+=section('type de vêtement (inventaire)', pie('inv',['haut','bas','une-piece','couche','exterieur','chaussures','accessoires','autres'],['Haut','Bas','Une pièce','Couche','Extérieur','Chaussures','Accessoires','Activités'],5,false,['sous-vetements']));
+    html+=section('saison (inventaire)', pie('inv',['printemps','ete','automne','hiver'],['Printemps','Été','Automne','Hiver'],0,true,null));
+    html+=section('matière (inventaire)', pie('inv',['soie','laine','synthetique','cuir','coton','lin','fourrure'],['Soie','Laine','Synthétique','Cuir','Coton','Lin','Fourrure'],3,false,['accessoires','chaussures']));
     const negItems=items.filter(i=>i.tags.some(t=>isNegTag(t)));
     if(negItems.length) html+=section('à traiter',`<p style="font-family:var(--mono);font-size:12px;color:var(--muted)">${negItems.length} pièce(s) avec état/taille problématique</p>`);
   }
@@ -3548,6 +3714,38 @@ function open(id){closeAll();document.getElementById(id).classList.add('open');}
 function closeAll(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open'));}
 document.querySelectorAll('.overlay').forEach(o=>{o.addEventListener('pointerdown',e=>{if(e.target===o)closeAll();});});
 function switchTab(tab){['inv','cal'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('screen-'+t).classList.toggle('active',t===tab);});const fab=document.getElementById('fab');fab.style.display='flex';if(tab==='inv'){fab.onclick=openAdd;}else{fab.onclick=()=>openOutfitDay(fmtDate(new Date()));}if(tab==='cal')renderCalendar();}
+
+// Adapte le canevas de tenue (4:5) si la largeur disponible change (rotation de l'écran)
+window.addEventListener('resize',()=>{
+  const ov=document.getElementById('ov-outfit');
+  if(!ov||!ov.classList.contains('open')||!canvas||!window._canvasCssW) return;
+  const wrap=document.getElementById('canvas-wrap');
+  const w=wrap.offsetWidth;
+  if(!w||Math.abs(w-window._canvasCssW)<2) return;
+  const k=w/window._canvasCssW;
+  canvasPieces.forEach(p=>{p.x*=k;p.y*=k;p.w*=k;p.h*=k;});
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(w*1.25*dpr);
+  ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  window._canvasCssW=w;
+  drawCanvas();
+});
+
+// Orientation : la vue paysage n'est activée que si l'appareil est réellement tourné.
+// (La media query CSS "orientation: landscape" se déclenche aussi en portrait quand le clavier
+// virtuel réduit la hauteur de la fenêtre — d'où une mise en page paysage non voulue.)
+function updateOrientationClass(){
+  let land;
+  if(screen.orientation && screen.orientation.type) land = screen.orientation.type.indexOf('landscape')===0;
+  else land = (screen.width||0) > (screen.height||0);
+  const root=document.documentElement;
+  root.classList.toggle('is-landscape', !!land);
+  root.classList.toggle('is-short', !!land && window.innerHeight<=420);
+}
+updateOrientationClass();
+window.addEventListener('resize',updateOrientationClass);
+window.addEventListener('orientationchange',updateOrientationClass);
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',updateOrientationClass);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 openDB().then(loadData).then(()=>{renderInventory();updateWeatherBtn();});
